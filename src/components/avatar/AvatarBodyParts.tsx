@@ -25,13 +25,13 @@ export function AvatarHead({
     <group name="avatar-head-group" {...groupProps}>
       {/* Neck */}
       <mesh position={[0, -0.095, -0.006]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.042, 0.048, 0.09, 18]} />
+        <cylinderGeometry args={[0.042, 0.048, 0.09, 14]} />
         <meshStandardMaterial color={SKIN_COLOR} roughness={0.64} metalness={0.02} />
       </mesh>
 
       {/* Cranium */}
       <mesh position={[0, 0.008, -0.004]} scale={[0.088, 0.102, 0.096]} castShadow receiveShadow>
-        <sphereGeometry args={[1, 24, 20]} />
+        <sphereGeometry args={[1, 16, 14]} />
         <meshStandardMaterial color={SKIN_COLOR} roughness={0.62} metalness={0.02} />
       </mesh>
 
@@ -39,7 +39,7 @@ export function AvatarHead({
       <RoundedBox
         args={[0.118, 0.095, 0.115]}
         radius={0.038}
-        smoothness={4}
+        smoothness={2}
         position={[0, -0.036, 0.015]}
         rotation={[0.14, 0, 0]}
         castShadow
@@ -52,10 +52,9 @@ export function AvatarHead({
       <RoundedBox
         args={[0.02, 0.038, 0.026]}
         radius={0.008}
-        smoothness={3}
+        smoothness={2}
         position={[0, -0.012, 0.086]}
         rotation={[-0.22, 0, 0]}
-        castShadow
       >
         <meshStandardMaterial color="#ce9472" roughness={0.64} />
       </RoundedBox>
@@ -67,9 +66,8 @@ export function AvatarHead({
           position={[ex, -0.006, -0.008]}
           rotation={[0, idx === 0 ? -0.2 : 0.2, 0]}
           scale={[0.014, 0.028, 0.02]}
-          castShadow
         >
-          <sphereGeometry args={[1, 12, 10]} />
+          <sphereGeometry args={[1, 10, 8]} />
           <meshStandardMaterial color="#cb906e" roughness={0.65} />
         </mesh>
       ))}
@@ -79,17 +77,17 @@ export function AvatarHead({
         <group key={idx} position={[ex, 0.005, 0.078]}>
           {/* Sclera */}
           <mesh scale={[0.013, 0.0085, 0.006]}>
-            <sphereGeometry args={[1, 12, 10]} />
+            <sphereGeometry args={[1, 10, 8]} />
             <meshStandardMaterial color="#f5f7fa" roughness={0.25} />
           </mesh>
           {/* Dark brown iris */}
           <mesh position={[0, 0, 0.0038]} scale={[0.0068, 0.0068, 0.004]}>
-            <sphereGeometry args={[1, 12, 10]} />
+            <sphereGeometry args={[1, 10, 8]} />
             <meshStandardMaterial color="#2a1d17" roughness={0.2} />
           </mesh>
           {/* Pupil */}
           <mesh position={[0, 0, 0.0062]} scale={[0.0036, 0.0036, 0.003]}>
-            <sphereGeometry args={[1, 10, 8]} />
+            <sphereGeometry args={[1, 8, 6]} />
             <meshStandardMaterial color="#090a0d" roughness={0.15} />
           </mesh>
           {/* Eyebrow */}
@@ -119,14 +117,14 @@ export function AvatarHead({
       <group position={[0, 0.02, -0.006]}>
         {/* Main crown hair cap */}
         <mesh position={[0, 0.025, -0.006]} scale={[0.094, 0.088, 0.104]} castShadow>
-          <sphereGeometry args={[1, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
+          <sphereGeometry args={[1, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
           <meshStandardMaterial color={HAIR_COLOR} roughness={0.82} metalness={0.05} />
         </mesh>
         {/* Back taper */}
         <RoundedBox
           args={[0.156, 0.115, 0.075]}
           radius={0.032}
-          smoothness={3}
+          smoothness={2}
           position={[0, -0.02, -0.062]}
           rotation={[0.18, 0, 0]}
           castShadow
@@ -139,10 +137,9 @@ export function AvatarHead({
             key={idx}
             args={[0.024, 0.085, 0.082]}
             radius={0.01}
-            smoothness={3}
+            smoothness={2}
             position={[sx, 0.005, -0.01]}
             rotation={[0, 0, idx === 0 ? -0.1 : 0.1]}
-            castShadow
           >
             <meshStandardMaterial color={HAIR_COLOR} roughness={0.84} />
           </RoundedBox>
@@ -165,10 +162,9 @@ export function AvatarHead({
             key={idx}
             args={lock.s}
             radius={0.018}
-            smoothness={3}
+            smoothness={2}
             position={[lock.x, lock.y, lock.z]}
             rotation={lock.rot}
-            castShadow
           >
             <meshStandardMaterial color="#1f222d" roughness={0.8} metalness={0.06} />
           </RoundedBox>
@@ -194,7 +190,7 @@ export function AvatarHoodieTorso({
       <RoundedBox
         args={[0.29, 0.135, 0.175]}
         radius={0.048}
-        smoothness={4}
+        smoothness={2}
         position={[0, 0.01, 0]}
         castShadow
         receiveShadow
@@ -206,7 +202,7 @@ export function AvatarHoodieTorso({
       <RoundedBox
         args={[0.325, 0.34, 0.185]}
         radius={0.058}
-        smoothness={4}
+        smoothness={2}
         position={[0, 0.21, 0.004]}
         castShadow
         receiveShadow
@@ -218,7 +214,7 @@ export function AvatarHoodieTorso({
       <RoundedBox
         args={[0.37, 0.115, 0.172]}
         radius={0.048}
-        smoothness={4}
+        smoothness={2}
         position={[0, 0.365, -0.002]}
         castShadow
         receiveShadow
@@ -261,9 +257,8 @@ export function AvatarHoodieTorso({
       <RoundedBox
         args={[0.23, 0.125, 0.025]}
         radius={0.012}
-        smoothness={3}
+        smoothness={2}
         position={[0, 0.12, 0.088]}
-        castShadow
       >
         <meshStandardMaterial color="#191c24" roughness={0.86} />
       </RoundedBox>
@@ -272,11 +267,11 @@ export function AvatarHoodieTorso({
       {[-0.032, 0.032].map((dx, idx) => (
         <group key={idx} position={[dx, 0.31, 0.098]} rotation={[0.04, 0, idx === 0 ? 0.04 : -0.04]}>
           <mesh position={[0, -0.05, 0]}>
-            <cylinderGeometry args={[0.0035, 0.0035, 0.1, 8]} />
+            <cylinderGeometry args={[0.0035, 0.0035, 0.1, 6]} />
             <meshStandardMaterial color={HOODIE_ACCENT_WHITE} roughness={0.65} />
           </mesh>
           <mesh position={[0, -0.102, 0]}>
-            <cylinderGeometry args={[0.004, 0.004, 0.016, 8]} />
+            <cylinderGeometry args={[0.004, 0.004, 0.016, 6]} />
             <meshStandardMaterial color={HOODIE_ACCENT_CYAN} roughness={0.35} />
           </mesh>
         </group>
@@ -286,7 +281,7 @@ export function AvatarHoodieTorso({
       <RoundedBox
         args={[0.195, 0.075, 0.115]}
         radius={0.032}
-        smoothness={4}
+        smoothness={2}
         position={[0, showHead ? 0.415 : 0.39, -0.065]}
         rotation={[-0.25, 0, 0]}
         castShadow
@@ -315,23 +310,23 @@ export function ArmSegment({
     <group>
       {/* Joint cap at origin */}
       <mesh castShadow receiveShadow>
-        <sphereGeometry args={[topRadius * 0.98, 16, 14]} />
+        <sphereGeometry args={[topRadius * 0.98, 12, 10]} />
         <meshStandardMaterial color={HOODIE_COLOR} roughness={0.84} />
       </mesh>
       {/* Sleeve tube along -Y */}
       <mesh position={[0, -length / 2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[topRadius, bottomRadius, length, 18]} />
+        <cylinderGeometry args={[topRadius, bottomRadius, length, 14]} />
         <meshStandardMaterial color={HOODIE_COLOR} roughness={0.84} metalness={0.04} />
       </mesh>
       {/* Subtle cyan/white sleeve stripe on upper arm or ribbed cuff on forearm */}
       {isForearm ? (
-        <mesh position={[0, -length + 0.02, 0]} castShadow>
-          <cylinderGeometry args={[bottomRadius + 0.003, bottomRadius + 0.001, 0.034, 16]} />
+        <mesh position={[0, -length + 0.02, 0]}>
+          <cylinderGeometry args={[bottomRadius + 0.003, bottomRadius + 0.001, 0.034, 12]} />
           <meshStandardMaterial color={HOODIE_DARK} roughness={0.88} />
         </mesh>
       ) : (
         <mesh position={[0, -length * 0.42, 0]}>
-          <cylinderGeometry args={[topRadius * 0.95, bottomRadius * 1.05, 0.012, 16]} />
+          <cylinderGeometry args={[topRadius * 0.95, bottomRadius * 1.05, 0.012, 12]} />
           <meshStandardMaterial color={HOODIE_ACCENT_CYAN} roughness={0.45} />
         </mesh>
       )}
@@ -348,15 +343,15 @@ export function AvatarHand({ side }: { side: 'left' | 'right' }) {
   return (
     <group>
       {/* Wrist */}
-      <mesh castShadow>
-        <sphereGeometry args={[0.024, 12, 10]} />
+      <mesh>
+        <sphereGeometry args={[0.024, 10, 8]} />
         <meshStandardMaterial color={SKIN_COLOR} roughness={0.64} />
       </mesh>
       {/* Palm */}
       <RoundedBox
         args={[0.056, 0.058, 0.022]}
         radius={0.009}
-        smoothness={3}
+        smoothness={2}
         position={[0, -0.032, 0]}
         castShadow
         receiveShadow
@@ -366,14 +361,14 @@ export function AvatarHand({ side }: { side: 'left' | 'right' }) {
       {/* Four softly curled fingers (curl toward palmar -Z side) */}
       {[-0.02, -0.007, 0.006, 0.019].map((fx, idx) => (
         <group key={idx} position={[fx, -0.06, -0.002]} rotation={[0.32, 0, 0]}>
-          <RoundedBox args={[0.011, 0.034, 0.011]} radius={0.0045} smoothness={2} position={[0, -0.014, 0]} castShadow>
+          <RoundedBox args={[0.011, 0.034, 0.011]} radius={0.0045} smoothness={1} position={[0, -0.014, 0]}>
             <meshStandardMaterial color={SKIN_COLOR} roughness={0.64} />
           </RoundedBox>
         </group>
       ))}
       {/* Thumb (angled outward on medial side, curled slightly toward -Z) */}
       <group position={[thumbX, -0.028, -0.006]} rotation={[0.28, 0, side === 'left' ? -0.45 : 0.45]}>
-        <RoundedBox args={[0.012, 0.028, 0.012]} radius={0.005} smoothness={2} position={[0, -0.012, 0]} castShadow>
+        <RoundedBox args={[0.012, 0.028, 0.012]} radius={0.005} smoothness={1} position={[0, -0.012, 0]}>
           <meshStandardMaterial color={SKIN_COLOR} roughness={0.64} />
         </RoundedBox>
       </group>
@@ -398,16 +393,16 @@ export function LegSegment({
   return (
     <group>
       <mesh castShadow receiveShadow>
-        <sphereGeometry args={[topRadius * 0.96, 16, 14]} />
+        <sphereGeometry args={[topRadius * 0.96, 12, 10]} />
         <meshStandardMaterial color={JOGGER_COLOR} roughness={0.86} />
       </mesh>
       <mesh position={[0, -length / 2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[topRadius, bottomRadius, length, 18]} />
+        <cylinderGeometry args={[topRadius, bottomRadius, length, 14]} />
         <meshStandardMaterial color={JOGGER_COLOR} roughness={0.86} metalness={0.03} />
       </mesh>
       {isCalf && (
-        <mesh position={[0, -length + 0.024, 0]} castShadow>
-          <cylinderGeometry args={[bottomRadius + 0.004, bottomRadius + 0.002, 0.038, 16]} />
+        <mesh position={[0, -length + 0.024, 0]}>
+          <cylinderGeometry args={[bottomRadius + 0.004, bottomRadius + 0.002, 0.038, 12]} />
           <meshStandardMaterial color="#101218" roughness={0.9} />
         </mesh>
       )}
@@ -423,15 +418,15 @@ export function AvatarSneaker() {
   return (
     <group name="avatar-sneaker">
       {/* Ankle collar */}
-      <mesh position={[0, -0.018, -0.008]} castShadow>
-        <cylinderGeometry args={[0.042, 0.045, 0.044, 16]} />
+      <mesh position={[0, -0.018, -0.008]}>
+        <cylinderGeometry args={[0.042, 0.045, 0.044, 12]} />
         <meshStandardMaterial color={SNEAKER_UPPER} roughness={0.72} />
       </mesh>
       {/* Main sneaker upper */}
       <RoundedBox
         args={[0.088, 0.052, 0.215]}
         radius={0.022}
-        smoothness={4}
+        smoothness={2}
         position={[0, -0.04, 0.042]}
         castShadow
         receiveShadow
@@ -442,9 +437,8 @@ export function AvatarSneaker() {
       <RoundedBox
         args={[0.092, 0.024, 0.224]}
         radius={0.01}
-        smoothness={3}
+        smoothness={2}
         position={[0, -0.062, 0.042]}
-        castShadow
         receiveShadow
       >
         <meshStandardMaterial color={SNEAKER_SOLE} roughness={0.42} metalness={0.04} />

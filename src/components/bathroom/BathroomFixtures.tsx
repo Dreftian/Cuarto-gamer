@@ -81,21 +81,24 @@ const SHOWER_NOZZLE_OFFSETS: readonly [number, number][] = [
   [-0.1, 0.1],
   [0, 0.1],
   [0.1, 0.1],
-  [-0.05, -0.05],
-  [0.05, -0.05],
-  [-0.05, 0.05],
-  [0.05, 0.05],
 ];
 
 const DROPLET_SEEDS: readonly { x: number; z: number; phase: number; speed: number }[] = Array.from(
-  { length: 24 },
+  { length: 14 },
   (_, i) => ({
     x: (((i * 37) % 100) / 100 - 0.5) * 0.24,
     z: (((i * 61) % 100) / 100 - 0.5) * 0.24,
-    phase: (i * 0.17) % 1,
+    phase: (i * 0.19) % 1,
     speed: 1.55 + (i % 5) * 0.18,
   }),
 );
+
+const DUMMY_DROPLET = new THREE.Object3D();
+
+function isMobileOrTouchDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth < 900 || navigator.maxTouchPoints > 0;
+}
 
 /**
  * Mueble de baño flotante con lavabo tipo vessel, grifería cascada negra mate,
@@ -117,14 +120,18 @@ export function BathroomVanityAndMirror() {
     onActivate: () => toggle('bathroomMirrorLed'),
   });
 
+  const bathroomZone = ROOM_ZONES.bathroom;
   const vanityZone = ROOM_ZONES.bathroomVanity;
   const mirrorZone = ROOM_ZONES.bathroomMirror;
 
-  const vanityCenterZ = vanityZone.center[2]; // 3.35
-  const mirrorCenterY = mirrorZone.center[1]; // 1.575
-  const mirrorCenterZ = mirrorZone.center[2]; // 3.35
-  const mirrorW = mirrorZone.size[2] - 0.04; // 0.86
-  const mirrorH = mirrorZone.size[1] - 0.05; // 1.00
+  const leftWallX = bathroomZone.min[0]; // -0.10
+  const vanityCenterZ = vanityZone.center[2]; // 3.75
+  const vanityDepthX = 0.58;
+  const vanityWidthZ = vanityZone.size[2] - 0.02; // 1.38
+  const mirrorCenterY = mirrorZone.center[1]; // 1.585
+  const mirrorCenterZ = mirrorZone.center[2]; // 3.75
+  const mirrorW = mirrorZone.size[2] - 0.04; // 1.16
+  const mirrorH = mirrorZone.size[1] - 0.05; // 1.02
 
   const mirrorGeos = useMemo(
     () => ({
@@ -164,6 +171,10 @@ export function BathroomVanityAndMirror() {
 
   const vanityHighlight = vanityHit.isHovered || vanityHit.isSelected ? 0.12 : 0;
   const mirrorHighlight = mirrorHit.isHovered || mirrorHit.isSelected;
+  const isTouchOrMobile = useMemo(() => isMobileOrTouchDevice(), []);
+  const cabinetCenterX = leftWallX + 0.01 + vanityDepthX / 2; // 0.20
+  const drawerFrontX = leftWallX + 0.01 + vanityDepthX + 0.012; // 0.502
+  const drawerW = (vanityWidthZ - 0.024) / 2;
 
   return (
     <group name="bathroom-vanity-and-mirror">
@@ -171,10 +182,10 @@ export function BathroomVanityAndMirror() {
       <group name="floating-vanity" {...vanityHit.handlers}>
         {/* Cuerpo principal en nogal oscuro suspendido (Y: 0.44..0.74) */}
         <RoundedBox
-          args={[0.51, 0.3, 0.98]}
+          args={[vanityDepthX, 0.3, vanityWidthZ]}
           radius={0.01}
           smoothness={2}
-          position={[0.21, 0.59, vanityCenterZ]}
+          position={[cabinetCenterX, 0.59, vanityCenterZ]}
           castShadow
           receiveShadow
         >
@@ -187,9 +198,9 @@ export function BathroomVanityAndMirror() {
         </RoundedBox>
 
         {/* Dos frentes de cajón modernos blanco satinado con separación minimalista */}
-        {[-0.242, 0.242].map((dz, idx) => (
-          <group key={idx} position={[0.472, 0.59, vanityCenterZ + dz]}>
-            <RoundedBox args={[0.022, 0.278, 0.472]} radius={0.006} smoothness={2} castShadow>
+        {[-(drawerW / 2 + 0.008), drawerW / 2 + 0.008].map((dz, idx) => (
+          <group key={idx} position={[drawerFrontX, 0.59, vanityCenterZ + dz]}>
+            <RoundedBox args={[0.022, 0.278, drawerW]} radius={0.006} smoothness={1}>
               <meshStandardMaterial
                 color="#eceff4"
                 roughness={0.32}
@@ -200,15 +211,15 @@ export function BathroomVanityAndMirror() {
             </RoundedBox>
             {/* Ranura uñero superior negra mate */}
             <mesh position={[0.008, 0.124, 0]}>
-              <boxGeometry args={[0.012, 0.018, 0.36]} />
+              <boxGeometry args={[0.012, 0.018, drawerW - 0.14]} />
               <meshStandardMaterial color="#181a20" roughness={0.5} metalness={0.4} />
             </mesh>
           </group>
         ))}
 
         {/* Luz LED inferior del mueble flotante */}
-        <mesh position={[0.2, 0.436, vanityCenterZ]}>
-          <boxGeometry args={[0.38, 0.008, 0.9]} />
+        <mesh position={[cabinetCenterX, 0.436, vanityCenterZ]}>
+          <boxGeometry args={[0.42, 0.008, vanityWidthZ - 0.08]} />
           <meshStandardMaterial
             color={bathroomLight ? '#67e8f9' : '#181a20'}
             emissive={bathroomLight ? '#38bdf8' : '#000000'}
@@ -218,10 +229,10 @@ export function BathroomVanityAndMirror() {
 
         {/* Cubierta de piedra oscura vetada (Y: 0.74..0.78) */}
         <RoundedBox
-          args={[0.54, 0.04, 1.0]}
+          args={[vanityDepthX + 0.04, 0.04, vanityWidthZ + 0.02]}
           radius={0.008}
-          smoothness={2}
-          position={[0.225, 0.76, vanityCenterZ]}
+          smoothness={1}
+          position={[cabinetCenterX + 0.015, 0.76, vanityCenterZ]}
           castShadow
           receiveShadow
         >
@@ -234,39 +245,39 @@ export function BathroomVanityAndMirror() {
           />
         </RoundedBox>
 
-        {/* Lavabo Vessel Cerámico Blanco (Y: 0.78..0.895) */}
-        <group position={[0.29, 0.78, vanityCenterZ]} name="vessel-sink">
+        {/* Lavabo Vessel Cerámico Blanco amplio (Y: 0.78..0.895) */}
+        <group position={[leftWallX + 0.37, 0.78, vanityCenterZ]} name="vessel-sink">
           {/* Base exterior */}
-          <RoundedBox args={[0.33, 0.022, 0.48]} radius={0.008} smoothness={2} position={[0, 0.011, 0]} castShadow>
+          <RoundedBox args={[0.37, 0.022, 0.6]} radius={0.008} smoothness={1} position={[0, 0.011, 0]}>
             <meshStandardMaterial color="#f8fafc" roughness={0.14} metalness={0.04} />
           </RoundedBox>
           {/* Paredes laterales esculpidas */}
-          <RoundedBox args={[0.026, 0.105, 0.48]} radius={0.01} smoothness={2} position={[-0.152, 0.062, 0]} castShadow>
+          <RoundedBox args={[0.028, 0.105, 0.6]} radius={0.01} smoothness={1} position={[-0.171, 0.062, 0]} castShadow>
             <meshStandardMaterial color="#ffffff" roughness={0.12} metalness={0.04} />
           </RoundedBox>
-          <RoundedBox args={[0.026, 0.105, 0.48]} radius={0.01} smoothness={2} position={[0.152, 0.062, 0]} castShadow>
+          <RoundedBox args={[0.028, 0.105, 0.6]} radius={0.01} smoothness={1} position={[0.171, 0.062, 0]} castShadow>
             <meshStandardMaterial color="#ffffff" roughness={0.12} metalness={0.04} />
           </RoundedBox>
-          <RoundedBox args={[0.33, 0.105, 0.026]} radius={0.01} smoothness={2} position={[0, 0.062, -0.227]} castShadow>
+          <RoundedBox args={[0.37, 0.105, 0.028]} radius={0.01} smoothness={1} position={[0, 0.062, -0.286]}>
             <meshStandardMaterial color="#ffffff" roughness={0.12} metalness={0.04} />
           </RoundedBox>
-          <RoundedBox args={[0.33, 0.105, 0.026]} radius={0.01} smoothness={2} position={[0, 0.062, 0.227]} castShadow>
+          <RoundedBox args={[0.37, 0.105, 0.028]} radius={0.01} smoothness={1} position={[0, 0.062, 0.286]}>
             <meshStandardMaterial color="#ffffff" roughness={0.12} metalness={0.04} />
           </RoundedBox>
           {/* Interior cerámico y desagüe negro mate */}
           <mesh position={[0, 0.023, 0]}>
-            <boxGeometry args={[0.28, 0.006, 0.43]} />
+            <boxGeometry args={[0.32, 0.006, 0.54]} />
             <meshStandardMaterial color="#e8edf5" roughness={0.18} />
           </mesh>
           <mesh position={[0, 0.027, 0]}>
-            <cylinderGeometry args={[0.022, 0.022, 0.005, 20]} />
+            <cylinderGeometry args={[0.024, 0.024, 0.005, 14]} />
             <meshStandardMaterial color="#181a20" roughness={0.35} metalness={0.75} />
           </mesh>
 
           {/* Espejo de agua dentro del lavabo cuando la llave está abierta */}
           {faucetWater && (
             <mesh ref={faucetSplashRef} rotation={[-Math.PI / 2, 0, 0]} position={[-0.08, 0.032, 0]}>
-              <ringGeometry args={[0.012, 0.075, 24]} />
+              <ringGeometry args={[0.012, 0.085, 16]} />
               <meshStandardMaterial
                 color="#bae6fd"
                 transparent
@@ -279,24 +290,24 @@ export function BathroomVanityAndMirror() {
         </group>
 
         {/* Grifería Cascada Alta Negro Mate */}
-        <group position={[0.06, 0.78, vanityCenterZ]} name="waterfall-faucet">
+        <group position={[leftWallX + 0.14, 0.78, vanityCenterZ]} name="waterfall-faucet">
           {/* Base escudete */}
-          <mesh position={[0, 0.006, 0]} castShadow>
+          <mesh position={[0, 0.006, 0]}>
             <boxGeometry args={[0.048, 0.012, 0.048]} />
             <meshStandardMaterial color="#15171c" roughness={0.32} metalness={0.85} />
           </mesh>
           {/* Cuerpo vertical */}
-          <mesh position={[0, 0.125, 0]} castShadow>
+          <mesh position={[0, 0.125, 0]}>
             <boxGeometry args={[0.034, 0.24, 0.034]} />
             <meshStandardMaterial color="#181a20" roughness={0.34} metalness={0.85} />
           </mesh>
           {/* Pico cascada */}
-          <mesh position={[0.078, 0.228, 0]} castShadow>
+          <mesh position={[0.078, 0.228, 0]}>
             <boxGeometry args={[0.14, 0.014, 0.034]} />
             <meshStandardMaterial color="#181a20" roughness={0.32} metalness={0.88} />
           </mesh>
           {/* Maneral lateral */}
-          <mesh ref={faucetLeverRef} position={[0, 0.16, 0.028]} castShadow>
+          <mesh ref={faucetLeverRef} position={[0, 0.16, 0.028]}>
             <boxGeometry args={[0.055, 0.012, 0.014]} />
             <meshStandardMaterial color="#272a33" roughness={0.28} metalness={0.9} />
           </mesh>
@@ -304,7 +315,7 @@ export function BathroomVanityAndMirror() {
 
         {/* Chorro de agua animado del lavamanos */}
         {faucetWater && (
-          <group position={[0.185, 0.904, vanityCenterZ]}>
+          <group position={[leftWallX + 0.265, 0.904, vanityCenterZ]}>
             <mesh ref={faucetStreamRef}>
               <boxGeometry args={[0.012, 0.195, 0.026]} />
               <meshStandardMaterial
@@ -322,31 +333,31 @@ export function BathroomVanityAndMirror() {
         )}
 
         {/* Dispensador de jabón ámbar/negro */}
-        <group position={[0.16, 0.78, vanityCenterZ - 0.37]}>
-          <mesh position={[0, 0.055, 0]} castShadow>
-            <cylinderGeometry args={[0.032, 0.034, 0.11, 20]} />
+        <group position={[leftWallX + 0.2, 0.78, vanityCenterZ - 0.5]}>
+          <mesh position={[0, 0.055, 0]}>
+            <cylinderGeometry args={[0.032, 0.034, 0.11, 14]} />
             <meshStandardMaterial color="#78350f" roughness={0.22} metalness={0.1} transparent opacity={0.88} />
           </mesh>
-          <mesh position={[0, 0.122, 0]} castShadow>
-            <cylinderGeometry args={[0.012, 0.014, 0.028, 14]} />
+          <mesh position={[0, 0.122, 0]}>
+            <cylinderGeometry args={[0.012, 0.014, 0.028, 12]} />
             <meshStandardMaterial color="#14161a" roughness={0.35} metalness={0.85} />
           </mesh>
-          <mesh position={[0.018, 0.132, 0]} castShadow>
+          <mesh position={[0.018, 0.132, 0]}>
             <boxGeometry args={[0.034, 0.008, 0.01]} />
             <meshStandardMaterial color="#14161a" roughness={0.35} metalness={0.85} />
           </mesh>
         </group>
 
         {/* Toallas de mano dobladas sobre bandeja oscura */}
-        <group position={[0.25, 0.78, vanityCenterZ + 0.36]}>
+        <group position={[leftWallX + 0.29, 0.78, vanityCenterZ + 0.49]}>
           <mesh position={[0, 0.008, 0]} receiveShadow>
             <boxGeometry args={[0.2, 0.014, 0.24]} />
             <meshStandardMaterial color="#17191f" roughness={0.75} />
           </mesh>
-          <RoundedBox args={[0.16, 0.036, 0.19]} radius={0.012} smoothness={2} position={[0, 0.032, 0]} castShadow>
+          <RoundedBox args={[0.16, 0.036, 0.19]} radius={0.012} smoothness={1} position={[0, 0.032, 0]}>
             <meshStandardMaterial color="#2b303a" roughness={0.92} />
           </RoundedBox>
-          <RoundedBox args={[0.145, 0.032, 0.175]} radius={0.012} smoothness={2} position={[0, 0.065, 0]} castShadow>
+          <RoundedBox args={[0.145, 0.032, 0.175]} radius={0.012} smoothness={1} position={[0, 0.065, 0]}>
             <meshStandardMaterial color="#f1f5f9" roughness={0.9} />
           </RoundedBox>
         </group>
@@ -354,7 +365,7 @@ export function BathroomVanityAndMirror() {
 
       {/* ==================== ESPEJO LED RETROILUMINADO ==================== */}
       <group
-        position={[-0.018, mirrorCenterY, mirrorCenterZ]}
+        position={[leftWallX + 0.032, mirrorCenterY, mirrorCenterZ]}
         name="backlit-bathroom-mirror"
         {...mirrorHit.handlers}
       >
@@ -378,7 +389,6 @@ export function BathroomVanityAndMirror() {
           geometry={mirrorGeos.backplate}
           rotation={[0, Math.PI / 2, 0]}
           position={[-0.008, 0, 0]}
-          castShadow
         >
           <meshStandardMaterial
             color={mirrorHighlight ? '#38bdf8' : '#14171f'}
@@ -387,18 +397,27 @@ export function BathroomVanityAndMirror() {
           />
         </mesh>
 
-        {/* Superficie reflectante del espejo (mira hacia +X) */}
+        {/* Superficie reflectante del espejo (MeshReflectorMaterial en desktop, physical en móvil/tablet) */}
         <mesh geometry={mirrorGeos.glass} rotation={[0, Math.PI / 2, 0]} position={[0.002, 0, 0]}>
-          <MeshReflectorMaterial
-            mirror={0.9}
-            blur={[24, 24]}
-            resolution={256}
-            mixBlur={0.18}
-            mixStrength={1}
-            roughness={0.04}
-            metalness={0.92}
-            color={mirrorHighlight ? '#eef8ff' : '#e2e8f0'}
-          />
+          {isTouchOrMobile ? (
+            <meshPhysicalMaterial
+              color={mirrorHighlight ? '#eef8ff' : '#d8e3f0'}
+              metalness={0.94}
+              roughness={0.04}
+              envMapIntensity={1.5}
+            />
+          ) : (
+            <MeshReflectorMaterial
+              mirror={0.9}
+              blur={[0, 0]}
+              resolution={256}
+              mixBlur={0}
+              mixStrength={1}
+              roughness={0.04}
+              metalness={0.92}
+              color={mirrorHighlight ? '#eef8ff' : '#e2e8f0'}
+            />
+          )}
         </mesh>
 
         {bathroomMirrorLed && (
@@ -421,11 +440,12 @@ export function BathroomVanityAndMirror() {
 export function BathroomToilet() {
   const toiletHit = useBathroomInteraction({ itemId: 'bathroom-toilet' });
   const toiletZone = ROOM_ZONES.bathroomToilet;
-  const centerZ = toiletZone.center[2]; // 4.46
+  const leftWallX = ROOM_ZONES.bathroom.min[0]; // -0.10
+  const centerZ = toiletZone.center[2]; // 5.365
   const highlight = toiletHit.isHovered || toiletHit.isSelected ? 0.14 : 0;
 
   return (
-    <group name="bathroom-toilet" position={[0, 0, centerZ]} {...toiletHit.handlers}>
+    <group name="bathroom-toilet" position={[leftWallX + 0.05, 0, centerZ]} {...toiletHit.handlers}>
       {/* Base cerámica envolvente de una pieza */}
       <RoundedBox
         args={[0.56, 0.36, 0.38]}
@@ -496,11 +516,11 @@ export function BathroomToilet() {
           <meshStandardMaterial color="#15171c" roughness={0.38} metalness={0.85} />
         </mesh>
         <mesh position={[0.055, 0, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.008, 0.008, 0.13, 12]} />
+          <cylinderGeometry args={[0.008, 0.008, 0.13, 10]} />
           <meshStandardMaterial color="#15171c" roughness={0.38} metalness={0.85} />
         </mesh>
-        <mesh position={[0.055, 0, 0.06]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <cylinderGeometry args={[0.048, 0.048, 0.1, 20]} />
+        <mesh position={[0.055, 0, 0.06]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.048, 0.048, 0.1, 14]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.88} />
         </mesh>
       </group>
@@ -522,7 +542,7 @@ export function BathroomShower() {
     onActivate: () => toggle('showerWater'),
   });
 
-  const dropletsRef = useRef<(THREE.Mesh | null)[]>([]);
+  const dropletsInstancedRef = useRef<THREE.InstancedMesh>(null);
   const streamCoreRef = useRef<THREE.Group>(null);
   const splashDiscRef = useRef<THREE.Mesh>(null);
 
@@ -540,29 +560,33 @@ export function BathroomShower() {
       splashDiscRef.current.scale.set(s, s, 1);
     }
 
-    dropletsRef.current.forEach((mesh, idx) => {
-      if (!mesh) return;
-      const seed = DROPLET_SEEDS[idx];
-      const cycle = (t * seed.speed + seed.phase) % 1;
-      mesh.position.y = 2.28 - cycle * 2.22;
-      mesh.position.x = seed.x;
-      mesh.position.z = seed.z;
-    });
+    if (dropletsInstancedRef.current) {
+      for (let idx = 0; idx < DROPLET_SEEDS.length; idx++) {
+        const seed = DROPLET_SEEDS[idx];
+        const cycle = (t * seed.speed + seed.phase) % 1;
+        DUMMY_DROPLET.position.set(seed.x, 2.28 - cycle * 2.22, seed.z);
+        DUMMY_DROPLET.updateMatrix();
+        dropletsInstancedRef.current.setMatrixAt(idx, DUMMY_DROPLET.matrix);
+      }
+      dropletsInstancedRef.current.instanceMatrix.needsUpdate = true;
+    }
   });
 
   const showerZone = ROOM_ZONES.bathroomShower;
   const bathroomZone = ROOM_ZONES.bathroom;
-  const showerMinX = showerZone.min[0]; // 0.92
-  const showerMinZ = showerZone.min[2]; // 4.00
-  const showerMaxZ = showerZone.max[2]; // 5.13
-  const showerCenterX = showerZone.center[0]; // 1.45
-  const showerCenterZ = showerZone.center[2]; // 4.565
-  const showerWidth = showerZone.size[0]; // 1.06
-  const showerDepth = showerZone.size[2]; // 1.13
-  const rightWallX = bathroomZone.max[0]; // 2.00
-  const backWallZ = bathroomZone.max[2]; // 5.15
-  const headX = showerCenterX + 0.04; // 1.49
-  const headZ = showerCenterZ + 0.12; // 4.685
+  const showerMinX = showerZone.min[0]; // 1.22
+  const showerMinZ = showerZone.min[2]; // 4.35
+  const showerMaxZ = showerZone.max[2]; // 5.93
+  const showerCenterX = showerZone.center[0]; // 1.90
+  const showerCenterZ = showerZone.center[2]; // 5.14
+  const showerWidth = showerZone.size[0]; // 1.36
+  const showerDepth = showerZone.size[2]; // 1.58
+  const rightWallX = bathroomZone.max[0]; // 2.60
+  const backWallZ = bathroomZone.max[2]; // 5.95
+  const frontGlassW = 0.72;
+  const frontOpenW = showerWidth - frontGlassW;
+  const headX = showerCenterX - 0.06; // 1.84
+  const headZ = showerCenterZ - 0.04; // 5.10
 
   const glassHighlight = showerHit.isHovered || showerHit.isSelected;
   const frameColor = glassHighlight ? '#38bdf8' : '#14161b';
@@ -580,16 +604,40 @@ export function BathroomShower() {
         <meshStandardMaterial color="#12141a" roughness={0.45} metalness={0.5} />
       </mesh>
       {/* Coladera lineal acero cepillado negro junto a pared trasera */}
-      <mesh position={[showerCenterX, 0.022, showerMaxZ - 0.12]} receiveShadow>
-        <boxGeometry args={[showerWidth - 0.18, 0.005, 0.065]} />
+      <mesh position={[showerCenterX - 0.12, 0.022, showerMaxZ - 0.12]} receiveShadow>
+        <boxGeometry args={[0.92, 0.005, 0.065]} />
         <meshStandardMaterial color="#272b35" roughness={0.28} metalness={0.85} />
       </mesh>
 
+      {/* Banca de piedra pizarra integrada en la ducha (X:[2.22, 2.58], Z:[5.22, 5.92]) */}
+      <group position={[rightWallX - 0.19, 0, showerMaxZ - 0.36]} name="shower-stone-bench">
+        <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.34, 0.4, 0.68]} />
+          <meshStandardMaterial color="#1a1e26" roughness={0.58} metalness={0.1} />
+        </mesh>
+        <RoundedBox
+          args={[0.37, 0.045, 0.71]}
+          radius={0.008}
+          smoothness={2}
+          position={[-0.01, 0.422, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#232833" roughness={0.36} metalness={0.12} />
+        </RoundedBox>
+        {bathroomLight && (
+          <mesh position={[-0.172, 0.39, 0]}>
+            <boxGeometry args={[0.01, 0.012, 0.64]} />
+            <meshStandardMaterial color="#7dd3fc" emissive="#38bdf8" emissiveIntensity={1.2} />
+          </mesh>
+        )}
+      </group>
+
       {/* ==================== CANCEL DE CRISTAL TEMPLADO + MARCO NEGRO ==================== */}
       {/* Mampara lateral (separa sanitario y ducha) */}
-      <group position={[showerMinX + 0.01, 1.13, showerCenterZ]}>
+      <group position={[showerMinX + 0.01, 1.15, showerCenterZ]}>
         <mesh>
-          <boxGeometry args={[0.012, 2.2, showerDepth - 0.03]} />
+          <boxGeometry args={[0.012, 2.24, showerDepth - 0.03]} />
           <meshStandardMaterial
             color="#bce7ee"
             transparent
@@ -600,28 +648,28 @@ export function BathroomShower() {
           />
         </mesh>
         {/* Perfiles U negro mate */}
-        <mesh position={[0, -1.1, 0]}>
+        <mesh position={[0, -1.12, 0]}>
           <boxGeometry args={[0.024, 0.024, showerDepth - 0.01]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
-        <mesh position={[0, 1.1, 0]}>
+        <mesh position={[0, 1.12, 0]}>
           <boxGeometry args={[0.024, 0.024, showerDepth - 0.01]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
         <mesh position={[0, 0, -(showerDepth - 0.02) / 2]}>
-          <boxGeometry args={[0.024, 2.22, 0.024]} />
+          <boxGeometry args={[0.024, 2.26, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
         <mesh position={[0, 0, (showerDepth - 0.02) / 2]}>
-          <boxGeometry args={[0.024, 2.22, 0.024]} />
+          <boxGeometry args={[0.024, 2.26, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
       </group>
 
-      {/* Mampara frontal Z = 4.01 (X: 0.93..1.51, acceso abierto en X: 1.51..2.00) */}
-      <group position={[showerMinX + 0.3, 1.13, showerMinZ + 0.01]}>
+      {/* Mampara frontal Z = 4.36 (X: 1.23..1.95, acceso amplio en X: 1.95..2.58) */}
+      <group position={[showerMinX + frontGlassW / 2 + 0.01, 1.15, showerMinZ + 0.01]}>
         <mesh>
-          <boxGeometry args={[0.56, 2.2, 0.012]} />
+          <boxGeometry args={[frontGlassW, 2.24, 0.012]} />
           <meshStandardMaterial
             color="#bce7ee"
             transparent
@@ -632,27 +680,27 @@ export function BathroomShower() {
           />
         </mesh>
         {/* Marco perimetral negro mate */}
-        <mesh position={[0, -1.1, 0]}>
-          <boxGeometry args={[0.58, 0.024, 0.024]} />
+        <mesh position={[0, -1.12, 0]}>
+          <boxGeometry args={[frontGlassW + 0.02, 0.024, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
-        <mesh position={[0, 1.1, 0]}>
-          <boxGeometry args={[0.58, 0.024, 0.024]} />
+        <mesh position={[0, 1.12, 0]}>
+          <boxGeometry args={[frontGlassW + 0.02, 0.024, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
-        <mesh position={[0.285, 0, 0]}>
-          <boxGeometry args={[0.024, 2.22, 0.024]} />
+        <mesh position={[frontGlassW / 2, 0, 0]}>
+          <boxGeometry args={[0.024, 2.26, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
         {/* Barra estabilizadora superior cruzando hacia pared derecha */}
-        <mesh position={[0.53, 1.1, 0]}>
-          <boxGeometry args={[0.49, 0.018, 0.018]} />
+        <mesh position={[frontGlassW / 2 + frontOpenW / 2, 1.12, 0]}>
+          <boxGeometry args={[frontOpenW, 0.018, 0.018]} />
           <meshStandardMaterial color={frameColor} roughness={0.38} metalness={0.85} />
         </mesh>
       </group>
 
       {/* ==================== NICHO EMPOTRADO ILUMINADO CON BOTELLAS ==================== */}
-      <group position={[1.6, 1.27, backWallZ + 0.025]} name="shower-shampoo-niche">
+      <group position={[1.9, 1.27, backWallZ + 0.025]} name="shower-shampoo-niche">
         {/* Fondo del nicho empotrado */}
         <mesh position={[0, 0, 0.045]} receiveShadow>
           <boxGeometry args={[0.52, 0.42, 0.016]} />
@@ -696,12 +744,12 @@ export function BathroomShower() {
           { x: 0.14, h: 0.16, r: 0.03, color: '#cbd5e1', pump: false },
         ].map((b, idx) => (
           <group key={idx} position={[b.x, -0.195 + b.h / 2, -0.005]}>
-            <mesh castShadow>
-              <cylinderGeometry args={[b.r, b.r, b.h, 18]} />
+            <mesh>
+              <cylinderGeometry args={[b.r, b.r, b.h, 12]} />
               <meshStandardMaterial color={b.color} roughness={0.28} metalness={0.08} />
             </mesh>
             <mesh position={[0, b.h / 2 + 0.016, 0]}>
-              <cylinderGeometry args={[0.01, 0.012, 0.032, 12]} />
+              <cylinderGeometry args={[0.01, 0.012, 0.032, 10]} />
               <meshStandardMaterial color="#111318" roughness={0.4} metalness={0.75} />
             </mesh>
             {b.pump && (
@@ -717,15 +765,15 @@ export function BathroomShower() {
       {/* ==================== REGADERA TIPO LLUVIA + TELEFONO MANUAL ==================== */}
       {/* Brazo superior y cabezal lluvia */}
       <group position={[headX, 2.34, headZ]} name="rainfall-showerhead">
-        <mesh position={[0, 0.25, 0]} castShadow>
-          <cylinderGeometry args={[0.014, 0.014, 0.5, 16]} />
+        <mesh position={[0, 0.25, 0]}>
+          <cylinderGeometry args={[0.014, 0.014, 0.5, 12]} />
           <meshStandardMaterial color="#15171c" roughness={0.32} metalness={0.88} />
         </mesh>
         <mesh position={[0, 0.495, 0]}>
-          <cylinderGeometry args={[0.034, 0.034, 0.01, 20]} />
+          <cylinderGeometry args={[0.034, 0.034, 0.01, 14]} />
           <meshStandardMaterial color="#15171c" roughness={0.32} metalness={0.88} />
         </mesh>
-        <RoundedBox args={[0.34, 0.018, 0.34]} radius={0.006} smoothness={2} castShadow>
+        <RoundedBox args={[0.34, 0.018, 0.34]} radius={0.006} smoothness={1} castShadow>
           <meshStandardMaterial color="#16181e" roughness={0.28} metalness={0.9} />
         </RoundedBox>
         <mesh position={[0, -0.01, 0]}>
@@ -736,25 +784,25 @@ export function BathroomShower() {
 
       {/* Mezcladora termostática + regadera de mano en pared derecha (X = rightWallX - 0.02) */}
       <group position={[rightWallX - 0.02, 1.12, showerCenterZ + 0.08]} name="shower-mixer-and-wand">
-        <RoundedBox args={[0.018, 0.24, 0.1]} radius={0.006} smoothness={2}>
+        <RoundedBox args={[0.018, 0.24, 0.1]} radius={0.006} smoothness={1}>
           <meshStandardMaterial color="#15171c" roughness={0.32} metalness={0.88} />
         </RoundedBox>
         <mesh position={[-0.025, 0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.022, 0.022, 0.04, 18]} />
+          <cylinderGeometry args={[0.022, 0.022, 0.04, 12]} />
           <meshStandardMaterial color="#232730" roughness={0.28} metalness={0.9} />
         </mesh>
         <mesh position={[-0.025, -0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.022, 0.022, 0.04, 18]} />
+          <cylinderGeometry args={[0.022, 0.022, 0.04, 12]} />
           <meshStandardMaterial color="#232730" roughness={0.28} metalness={0.9} />
         </mesh>
 
         {/* Barra vertical y teléfono manual */}
         <mesh position={[-0.035, 0.34, -0.22]}>
-          <cylinderGeometry args={[0.009, 0.009, 0.62, 12]} />
+          <cylinderGeometry args={[0.009, 0.009, 0.62, 10]} />
           <meshStandardMaterial color="#181a20" roughness={0.32} metalness={0.88} />
         </mesh>
         <mesh position={[-0.065, 0.45, -0.22]} rotation={[0, 0, 0.22]}>
-          <cylinderGeometry args={[0.014, 0.01, 0.22, 14]} />
+          <cylinderGeometry args={[0.014, 0.01, 0.22, 10]} />
           <meshStandardMaterial color="#181a20" roughness={0.32} metalness={0.88} />
         </mesh>
       </group>
@@ -766,7 +814,7 @@ export function BathroomShower() {
           <group ref={streamCoreRef}>
             {SHOWER_NOZZLE_OFFSETS.map(([nx, nz], idx) => (
               <mesh key={idx} position={[nx, 1.18, nz]}>
-                <cylinderGeometry args={[0.0032, 0.0024, 2.28, 6]} />
+                <cylinderGeometry args={[0.0032, 0.0024, 2.28, 5]} />
                 <meshStandardMaterial
                   color="#bae6fd"
                   emissive="#38bdf8"
@@ -779,30 +827,25 @@ export function BathroomShower() {
             ))}
           </group>
 
-          {/* Gotas animadas cayendo */}
-          {DROPLET_SEEDS.map((seed, idx) => (
-            <mesh
-              key={idx}
-              ref={(el) => {
-                dropletsRef.current[idx] = el;
-              }}
-              position={[seed.x, 1.2, seed.z]}
-            >
-              <cylinderGeometry args={[0.004, 0.002, 0.075, 6]} />
-              <meshStandardMaterial
-                color="#e0f2fe"
-                emissive="#7dd3fc"
-                emissiveIntensity={0.35}
-                transparent
-                opacity={0.7}
-                roughness={0.05}
-              />
-            </mesh>
-          ))}
+          {/* Gotas animadas en una sola instancia (1 draw call) */}
+          <instancedMesh
+            ref={dropletsInstancedRef}
+            args={[undefined, undefined, DROPLET_SEEDS.length]}
+          >
+            <cylinderGeometry args={[0.004, 0.002, 0.075, 5]} />
+            <meshStandardMaterial
+              color="#e0f2fe"
+              emissive="#7dd3fc"
+              emissiveIntensity={0.35}
+              transparent
+              opacity={0.7}
+              roughness={0.05}
+            />
+          </instancedMesh>
 
           {/* Halo de salpicadura en el piso húmedo */}
           <mesh ref={splashDiscRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
-            <ringGeometry args={[0.06, 0.26, 28]} />
+            <ringGeometry args={[0.06, 0.26, 18]} />
             <meshStandardMaterial
               color="#bae6fd"
               transparent
@@ -815,3 +858,120 @@ export function BathroomShower() {
     </group>
   );
 }
+
+/**
+ * Toallero mural metálico oscuro con toallas dobladas, banca de listones y tapete
+ * absorbente en la pared derecha (X:[2.22, 2.58], Z:[3.10, 4.05]).
+ */
+export function BathroomTowelBench() {
+  const textures = useMemo(() => getRoomTextures(), []);
+  const rightWallX = ROOM_ZONES.bathroom.max[0]; // 2.60
+
+  return (
+    <group name="bathroom-towel-rack-and-bench">
+      {/* Banca minimalista de nogal y acero negro mate (X:[2.24, 2.58], Z:[3.12, 4.02]) */}
+      <group position={[2.41, 0, 3.57]} name="bathroom-slatted-bench">
+        {/* Patas en U de acero negro */}
+        {[-0.36, 0.36].map((dz, idx) => (
+          <group key={idx} position={[0, 0, dz]}>
+            <mesh position={[-0.14, 0.21, 0]} castShadow>
+              <boxGeometry args={[0.026, 0.42, 0.026]} />
+              <meshStandardMaterial color="#14161c" roughness={0.38} metalness={0.85} />
+            </mesh>
+            <mesh position={[0.14, 0.21, 0]} castShadow>
+              <boxGeometry args={[0.026, 0.42, 0.026]} />
+              <meshStandardMaterial color="#14161c" roughness={0.38} metalness={0.85} />
+            </mesh>
+            <mesh position={[0, 0.015, 0]}>
+              <boxGeometry args={[0.3, 0.02, 0.026]} />
+              <meshStandardMaterial color="#14161c" roughness={0.38} metalness={0.85} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* 4 listones de nogal oscuro sobre el asiento */}
+        {[-0.12, -0.04, 0.04, 0.12].map((dx, idx) => (
+          <RoundedBox
+            key={idx}
+            args={[0.064, 0.028, 0.88]}
+            radius={0.005}
+            smoothness={2}
+            position={[dx, 0.434, 0]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial
+              map={textures.woodDoor.map}
+              roughnessMap={textures.woodDoor.roughnessMap}
+              color="#634632"
+              roughness={0.55}
+            />
+          </RoundedBox>
+        ))}
+
+        {/* Toalla extra doblada sobre la banca */}
+        <RoundedBox args={[0.22, 0.042, 0.3]} radius={0.014} smoothness={1} position={[0, 0.468, 0.2]}>
+          <meshStandardMaterial color="#e2e8f0" roughness={0.92} />
+        </RoundedBox>
+      </group>
+
+      {/* Tapete de baño acanalado carbón delante de la banca y acceso a regadera */}
+      <RoundedBox
+        args={[0.52, 0.014, 0.78]}
+        radius={0.006}
+        smoothness={1}
+        position={[1.92, 0.009, 3.68]}
+        receiveShadow
+      >
+        <meshStandardMaterial
+          map={textures.rug.map}
+          roughnessMap={textures.rug.roughnessMap}
+          color="#464b56"
+          roughness={0.95}
+        />
+      </RoundedBox>
+
+      {/* Toallero mural metálico oscuro con repisa y toallas (pared derecha X = 2.60) */}
+      <group position={[rightWallX - 0.075, 1.38, 3.57]} name="wall-towel-rack">
+        {/* Rieles verticales */}
+        {[-0.3, 0.3].map((dz, idx) => (
+          <mesh key={idx} position={[0.045, 0, dz]}>
+            <boxGeometry args={[0.02, 0.68, 0.02]} />
+            <meshStandardMaterial color="#151820" roughness={0.34} metalness={0.88} />
+          </mesh>
+        ))}
+
+        {/* Repisa superior porta-toallas */}
+        <mesh position={[-0.04, 0.31, 0]}>
+          <boxGeometry args={[0.18, 0.016, 0.62]} />
+          <meshStandardMaterial color="#181b22" roughness={0.34} metalness={0.86} />
+        </mesh>
+
+        {/* Pilas de toallas dobladas sobre la repisa superior */}
+        <RoundedBox args={[0.15, 0.055, 0.24]} radius={0.015} smoothness={1} position={[-0.04, 0.348, -0.15]}>
+          <meshStandardMaterial color="#272c36" roughness={0.92} />
+        </RoundedBox>
+        <RoundedBox args={[0.14, 0.05, 0.22]} radius={0.015} smoothness={1} position={[-0.04, 0.398, -0.15]}>
+          <meshStandardMaterial color="#f1f5f9" roughness={0.9} />
+        </RoundedBox>
+        <RoundedBox args={[0.15, 0.055, 0.24]} radius={0.015} smoothness={1} position={[-0.04, 0.348, 0.15]}>
+          <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+        </RoundedBox>
+
+        {/* 3 barras horizontales y toalla colgante */}
+        {[0.12, -0.06, -0.24].map((by, idx) => (
+          <mesh key={idx} position={[-0.01, by, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.009, 0.009, 0.6, 10]} />
+            <meshStandardMaterial color="#1b1f27" roughness={0.32} metalness={0.88} />
+          </mesh>
+        ))}
+
+        {/* Toalla de baño gris carbón colgada en barra central */}
+        <RoundedBox args={[0.024, 0.42, 0.38]} radius={0.01} smoothness={1} position={[-0.022, -0.25, -0.06]}>
+          <meshStandardMaterial color="#323846" roughness={0.92} />
+        </RoundedBox>
+      </group>
+    </group>
+  );
+}
+

@@ -41,7 +41,7 @@ function createRainbowRingTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Single rainbow RGB ring fan (local front faces +Z).
+ * Single rainbow RGB ring fan (local front faces +Z, optimized segment counts).
  */
 function RgbRingFan({
   position,
@@ -86,18 +86,15 @@ function RgbRingFan({
 
   return (
     <group position={position} rotation={rotation}>
-      {/* Brushed white/silver fan frame */}
-      <RoundedBox args={[radius * 2.08, radius * 2.08, 0.018]} radius={0.005} smoothness={2}>
+      <RoundedBox args={[radius * 2.08, radius * 2.08, 0.018]} radius={0.005} smoothness={1}>
         <meshStandardMaterial color="#d2d8e2" roughness={0.42} metalness={0.18} />
       </RoundedBox>
-      {/* Inner dark shroud for crisp rainbow ring contrast */}
       <mesh position={[0, 0, 0.008]}>
-        <ringGeometry args={[radius * 0.72, radius * 0.96, 32]} />
+        <ringGeometry args={[radius * 0.72, radius * 0.96, 18]} />
         <meshStandardMaterial color="#151820" roughness={0.6} side={THREE.DoubleSide} />
       </mesh>
-      {/* Vivid multi-color rainbow RGB outer ring (visible from both sides) */}
       <mesh position={[0, 0, 0.01]}>
-        <torusGeometry args={[radius * 0.84, 0.0052, 10, 36]} />
+        <torusGeometry args={[radius * 0.84, 0.0052, 8, 20]} />
         <meshStandardMaterial
           ref={ringRef}
           map={pcRgb ? rainbowTex : null}
@@ -109,7 +106,7 @@ function RgbRingFan({
         />
       </mesh>
       <mesh position={[0, 0, -0.01]}>
-        <torusGeometry args={[radius * 0.84, 0.0052, 10, 36]} />
+        <torusGeometry args={[radius * 0.84, 0.0052, 8, 20]} />
         <meshStandardMaterial
           map={pcRgb ? rainbowTex : null}
           emissiveMap={pcRgb ? rainbowTex : null}
@@ -119,10 +116,9 @@ function RgbRingFan({
           toneMapped={false}
         />
       </mesh>
-      {/* Spinning fan blades & glowing hub */}
       <group ref={bladesRef} position={[0, 0, 0.002]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.24, radius * 0.24, 0.013, 16]} />
+          <cylinderGeometry args={[radius * 0.24, radius * 0.24, 0.013, 12]} />
           <meshStandardMaterial
             ref={hubRef}
             color={pcRgb ? '#ff2d95' : '#2b2f38'}
@@ -131,13 +127,13 @@ function RgbRingFan({
             toneMapped={false}
           />
         </mesh>
-        {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+        {[0, 1, 2, 3, 4, 5].map((idx) => (
           <mesh
             key={idx}
-            rotation={[0.35, 0, (idx * Math.PI * 2) / 7]}
+            rotation={[0.35, 0, (idx * Math.PI * 2) / 6]}
             position={[
-              Math.cos((idx * Math.PI * 2) / 7) * radius * 0.46,
-              Math.sin((idx * Math.PI * 2) / 7) * radius * 0.46,
+              Math.cos((idx * Math.PI * 2) / 6) * radius * 0.46,
+              Math.sin((idx * Math.PI * 2) / 6) * radius * 0.46,
               0,
             ]}
           >
@@ -152,7 +148,6 @@ function RgbRingFan({
 
 /**
  * Detailed wedge-sculpted miniature white & black supercar on top of the PC.
- * Built facing +Z locally; rotated so nose points toward -Z (wardrobe) and profile faces +X.
  */
 function MiniatureLamborghini({
   position,
@@ -166,21 +161,21 @@ function MiniatureLamborghini({
   const bodyGeo = useMemo(() => {
     const s = new THREE.Shape();
     s.moveTo(-0.135, 0.013);
-    s.lineTo(0.136, 0.013); // Flat splitter bottom
-    s.lineTo(0.142, 0.025); // Sharp low nose
-    s.lineTo(0.078, 0.041); // Sculpted hood
-    s.lineTo(0.018, 0.066); // Raked windshield
-    s.lineTo(-0.046, 0.066); // Roofline
-    s.lineTo(-0.126, 0.044); // Fastback engine deck
-    s.lineTo(-0.138, 0.021); // Rear diffuser
+    s.lineTo(0.136, 0.013);
+    s.lineTo(0.142, 0.025);
+    s.lineTo(0.078, 0.041);
+    s.lineTo(0.018, 0.066);
+    s.lineTo(-0.046, 0.066);
+    s.lineTo(-0.126, 0.044);
+    s.lineTo(-0.138, 0.021);
     s.closePath();
 
     const g = new THREE.ExtrudeGeometry(s, {
       depth: 0.104,
       bevelEnabled: true,
-      bevelThickness: 0.006,
+      bevelThickness: 0.005,
       bevelSize: 0.004,
-      bevelSegments: 3,
+      bevelSegments: 2,
     });
     g.translate(0, 0, -0.052);
     g.rotateY(Math.PI / 2);
@@ -194,12 +189,10 @@ function MiniatureLamborghini({
       scale={car.isHighlighted ? 1.07 : 1}
       {...car.bind}
     >
-      {/* Carbon-black aero splitter & side skirts */}
-      <RoundedBox args={[0.118, 0.009, 0.282]} radius={0.003} smoothness={2} position={[0, 0.013, 0]} castShadow>
+      <RoundedBox args={[0.118, 0.009, 0.282]} radius={0.003} smoothness={1} position={[0, 0.013, 0]}>
         <meshStandardMaterial color="#121419" roughness={0.42} metalness={0.35} />
       </RoundedBox>
-      {/* Sculpted metallic-pearl white body */}
-      <mesh geometry={bodyGeo} castShadow receiveShadow>
+      <mesh geometry={bodyGeo}>
         <meshStandardMaterial
           color="#edf1f6"
           roughness={0.18}
@@ -208,37 +201,32 @@ function MiniatureLamborghini({
           emissiveIntensity={car.isHighlighted ? 0.2 : 0}
         />
       </mesh>
-      {/* Tinted cockpit canopy */}
       <RoundedBox
         args={[0.086, 0.018, 0.112]}
-        radius={0.007}
-        smoothness={3}
+        radius={0.006}
+        smoothness={1}
         position={[0, 0.056, 0.012]}
         rotation={[0.08, 0, 0]}
       >
         <meshStandardMaterial color="#0f1218" roughness={0.1} metalness={0.75} />
       </RoundedBox>
-      {/* Black rear engine louvers */}
       <mesh position={[0, 0.052, -0.078]} rotation={[-0.24, 0, 0]}>
         <boxGeometry args={[0.076, 0.005, 0.068]} />
         <meshStandardMaterial color="#14171f" roughness={0.5} metalness={0.4} />
       </mesh>
-      {/* Side black air intakes & sculpted door crease */}
       {[-0.057, 0.057].map((sx, idx) => (
         <group key={idx} position={[sx, 0.032, -0.018]}>
           <mesh>
             <boxGeometry args={[0.005, 0.016, 0.054]} />
             <meshStandardMaterial color="#101217" roughness={0.55} />
           </mesh>
-          {/* Side mirror */}
           <mesh position={[idx === 0 ? -0.008 : 0.008, 0.016, 0.048]}>
             <boxGeometry args={[0.014, 0.007, 0.01]} />
             <meshStandardMaterial color="#181b22" roughness={0.3} />
           </mesh>
         </group>
       ))}
-      {/* Aggressive black GT rear wing & uprights */}
-      <RoundedBox args={[0.118, 0.005, 0.026]} radius={0.002} smoothness={2} position={[0, 0.07, -0.124]} castShadow>
+      <RoundedBox args={[0.118, 0.005, 0.026]} radius={0.002} smoothness={1} position={[0, 0.07, -0.124]}>
         <meshStandardMaterial color="#111318" roughness={0.35} metalness={0.45} />
       </RoundedBox>
       {[-0.032, 0.032].map((ux, idx) => (
@@ -247,19 +235,16 @@ function MiniatureLamborghini({
           <meshStandardMaterial color="#111318" roughness={0.45} />
         </mesh>
       ))}
-      {/* Front LED Y-headlights */}
       {[-0.038, 0.038].map((hx, idx) => (
         <mesh key={idx} position={[hx, 0.026, 0.141]}>
           <boxGeometry args={[0.018, 0.004, 0.004]} />
           <meshStandardMaterial color="#e0f2fe" emissive="#bae6fd" emissiveIntensity={1.15} toneMapped={false} />
         </mesh>
       ))}
-      {/* Rear LED taillight bar */}
       <mesh position={[0, 0.036, -0.138]}>
         <boxGeometry args={[0.094, 0.005, 0.004]} />
         <meshStandardMaterial color="#ff1e38" emissive="#ff1e38" emissiveIntensity={1.25} toneMapped={false} />
       </mesh>
-      {/* 4 Spoked Wheels */}
       {[
         [-0.057, 0.021, 0.082],
         [0.057, 0.021, 0.082],
@@ -267,17 +252,13 @@ function MiniatureLamborghini({
         [0.057, 0.021, -0.082],
       ].map(([wx, wy, wz], idx) => (
         <group key={idx} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh castShadow>
-            <cylinderGeometry args={[0.021, 0.021, 0.016, 20]} />
+          <mesh>
+            <cylinderGeometry args={[0.021, 0.021, 0.016, 14]} />
             <meshStandardMaterial color="#111317" roughness={0.75} />
           </mesh>
           <mesh>
-            <cylinderGeometry args={[0.013, 0.013, 0.017, 14]} />
+            <cylinderGeometry args={[0.013, 0.013, 0.017, 12]} />
             <meshStandardMaterial color="#cbd5e1" roughness={0.22} metalness={0.88} />
-          </mesh>
-          <mesh>
-            <cylinderGeometry args={[0.004, 0.004, 0.018, 10]} />
-            <meshStandardMaterial color="#181a20" roughness={0.4} metalness={0.7} />
           </mesh>
         </group>
       ))}
@@ -286,11 +267,12 @@ function MiniatureLamborghini({
 }
 
 /**
- * Panoramic white tempered-glass gaming PC on the right end of the desk (-Z):
- * - Tempered-glass side window faces +X (toward room & chair)
- * - 3 vertical rainbow RGB front fans face -Z (toward wardrobe)
+ * Panoramic white tempered-glass gaming PC positioned at [-2.01, DESK_TOP_Y, -2.34]
+ * inside ROOM_ZONES.gamingPc (X:[-2.27,-1.75], Z:[-2.55,-2.13]):
+ * - Tempered-glass side window faces +X (toward room/chair)
+ * - 3 vertical rainbow RGB front fans face -Z + 3 inner-side fans
  * - 1 rear rainbow RGB fan at +Z (toward monitors)
- * - Dark interior motherboard/GPU/AIO/RAM/cables + top white/black Lamborghini model
+ * - Scale car on top facing +Z (toward monitors)
  */
 export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
   const storePcRgb = useRoomStore((s) => s.pcRgb);
@@ -307,7 +289,6 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
   const pcLightRef = useRef<THREE.PointLight>(null);
   const tempColor = useMemo(() => new THREE.Color(), []);
 
-  // Curved AIO tubes from CPU block up to top radiator (in YZ plane facing +X)
   const aioTubes = useMemo(() => {
     const c1 = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.02, 0.255, 0.01),
@@ -322,12 +303,11 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
       new THREE.Vector3(0.01, 0.425, -0.05),
     ]);
     return [
-      new THREE.TubeGeometry(c1, 20, 0.0055, 8, false),
-      new THREE.TubeGeometry(c2, 20, 0.0055, 8, false),
+      new THREE.TubeGeometry(c1, 14, 0.0055, 6, false),
+      new THREE.TubeGeometry(c2, 14, 0.0055, 6, false),
     ];
   }, []);
 
-  // Braided white 24-pin ATX & GPU power cable curves
   const braidedCables = useMemo(() => {
     const atx = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-0.075, 0.25, -0.05),
@@ -341,8 +321,8 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
       new THREE.Vector3(0.02, 0.09, -0.03),
     ]);
     return [
-      new THREE.TubeGeometry(atx, 16, 0.008, 8, false),
-      new THREE.TubeGeometry(pcie, 16, 0.006, 8, false),
+      new THREE.TubeGeometry(atx, 12, 0.008, 6, false),
+      new THREE.TubeGeometry(pcie, 12, 0.006, 6, false),
     ];
   }, []);
 
@@ -373,25 +353,22 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
     }
   });
 
-  // Fits cleanly inside ROOM_ZONES.gamingPc: X[-2.02, -1.50], Y[0.76, 1.38], Z[0.98, 1.38]
-  // Case spans X:[-1.89, -1.63] (0.26m), Z:[0.985, 1.375] (0.39m), Y:[0.76, 1.22] (0.46m)
+  // Fits cleanly inside ROOM_ZONES.gamingPc: X:[-2.27,-1.75], Y:[0.76,1.38], Z:[-2.55,-2.13]
   return (
-    <group position={[-1.76, DESK_TOP_Y, 1.18]}>
+    <group position={[-2.01, DESK_TOP_Y, -2.34]}>
       <group {...pc.bind}>
-        {/* 4 Case feet */}
         {[
           [-0.1, -0.165],
           [-0.1, 0.165],
           [0.1, -0.165],
           [0.1, 0.165],
         ].map(([fx, fz], idx) => (
-          <mesh key={idx} position={[fx, 0.01, fz]} castShadow>
-            <cylinderGeometry args={[0.017, 0.019, 0.02, 16]} />
+          <mesh key={idx} position={[fx, 0.01, fz]}>
+            <cylinderGeometry args={[0.017, 0.019, 0.02, 12]} />
             <meshStandardMaterial color="#cfd6e0" roughness={0.4} metalness={0.4} />
           </mesh>
         ))}
 
-        {/* Bottom white steel deck + PSU shroud */}
         <mesh position={[0, 0.032, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.255, 0.024, 0.39]} />
           <meshStandardMaterial
@@ -402,13 +379,11 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
             emissiveIntensity={pc.isHighlighted ? 0.12 : 0}
           />
         </mesh>
-        {/* Inner lower PSU shroud */}
         <mesh position={[-0.015, 0.072, 0.02]}>
           <boxGeometry args={[0.2, 0.056, 0.32]} />
           <meshStandardMaterial color="#e5e9f0" roughness={0.45} metalness={0.12} />
         </mesh>
 
-        {/* Top white steel panel + magnetic dust mesh */}
         <mesh position={[0, 0.448, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.255, 0.024, 0.39]} />
           <meshStandardMaterial color="#e0e5ee" roughness={0.38} metalness={0.18} />
@@ -418,24 +393,20 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
           <meshStandardMaterial color="#b4bcc8" roughness={0.68} metalness={0.2} />
         </mesh>
 
-        {/* Left-back steel wall (at -X, against desk wall) */}
-        <mesh position={[-0.118, 0.24, 0]} castShadow receiveShadow>
+        <mesh position={[-0.118, 0.24, 0]} receiveShadow>
           <boxGeometry args={[0.018, 0.395, 0.39]} />
           <meshStandardMaterial color="#d4dae4" roughness={0.42} metalness={0.18} />
         </mesh>
-        {/* Dark charcoal interior liner on -X wall so components & RGB pop */}
         <mesh position={[-0.106, 0.24, 0]}>
           <boxGeometry args={[0.006, 0.37, 0.365]} />
           <meshStandardMaterial color="#14171f" roughness={0.65} metalness={0.2} />
         </mesh>
 
-        {/* Rear white frame at +Z (toward monitors) */}
-        <mesh position={[0, 0.24, 0.186]} castShadow receiveShadow>
+        <mesh position={[0, 0.24, 0.186]}>
           <boxGeometry args={[0.255, 0.395, 0.018]} />
           <meshStandardMaterial color="#d6dce6" roughness={0.42} metalness={0.18} />
         </mesh>
 
-        {/* White structural corner trim posts */}
         <mesh position={[0.12, 0.24, 0.186]}>
           <boxGeometry args={[0.014, 0.395, 0.014]} />
           <meshStandardMaterial color="#e0e5ee" roughness={0.36} metalness={0.2} />
@@ -445,19 +416,17 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
           <meshStandardMaterial color="#e0e5ee" roughness={0.36} metalness={0.2} />
         </mesh>
 
-        {/* === INTERNAL HARDWARE (VISIBLE THROUGH +X TEMPERED GLASS) === */}
-        {/* ATX Motherboard mounted on -X tray facing +X */}
+        {/* === INTERNAL HARDWARE === */}
         <mesh position={[-0.088, 0.25, 0.03]}>
           <boxGeometry args={[0.016, 0.3, 0.24]} />
           <meshStandardMaterial color="#12151c" roughness={0.55} metalness={0.3} />
         </mesh>
-        {/* Top AIO Radiator */}
         <mesh position={[-0.01, 0.418, -0.02]}>
           <boxGeometry args={[0.12, 0.03, 0.26]} />
           <meshStandardMaterial color="#cbd2dc" roughness={0.45} metalness={0.3} />
         </mesh>
 
-        {/* 1 Rear Rainbow RGB Fan at +Z (facing -Z toward case interior/monitors) */}
+        {/* 1 Rear Rainbow RGB Fan at +Z (toward monitors) */}
         <RgbRingFan
           position={[-0.015, 0.315, 0.165]}
           rotation={[0, Math.PI, 0]}
@@ -467,7 +436,7 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
           rainbowTex={rainbowTex}
         />
 
-        {/* 3 Vertical Rainbow RGB Front Fans at -Z (facing -Z toward wardrobe, glowing both sides) */}
+        {/* 3 Vertical Rainbow RGB Front Fans at -Z */}
         {[0.12, 0.24, 0.36].map((fy, idx) => (
           <RgbRingFan
             key={idx}
@@ -480,7 +449,7 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
           />
         ))}
 
-        {/* 3 Vertical Inner-Side Rainbow RGB Fans facing +X (clearly visible through side glass) */}
+        {/* 3 Vertical Inner-Side Rainbow RGB Fans facing +X */}
         {[0.12, 0.24, 0.36].map((fy, idx) => (
           <RgbRingFan
             key={`side-${idx}`}
@@ -495,11 +464,11 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
 
         {/* AIO Liquid Cooler CPU Pump Block + Curved Tubes */}
         <mesh position={[-0.068, 0.265, 0.035]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.032, 0.034, 0.026, 24]} />
+          <cylinderGeometry args={[0.032, 0.034, 0.026, 16]} />
           <meshStandardMaterial color="#1c2028" roughness={0.3} metalness={0.6} />
         </mesh>
         <mesh position={[-0.054, 0.265, 0.035]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.024, 0.004, 10, 24]} />
+          <torusGeometry args={[0.024, 0.004, 8, 16]} />
           <meshStandardMaterial
             ref={pumpRgbRef}
             color={pcRgb ? '#a855f7' : '#2a2d35'}
@@ -514,7 +483,6 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
           </mesh>
         ))}
 
-        {/* 2 RGB RAM Modules */}
         {[-0.015, -0.03].map((rz, idx) => (
           <mesh key={idx} position={[-0.068, 0.27, rz]}>
             <boxGeometry args={[0.022, 0.088, 0.007]} />
@@ -528,16 +496,14 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
           </mesh>
         ))}
 
-        {/* Braided PSU Cables */}
         {braidedCables.map((geo, idx) => (
           <mesh key={idx} geometry={geo}>
             <meshStandardMaterial color="#e2e8f0" roughness={0.65} />
           </mesh>
         ))}
 
-        {/* Chunky Horizontal GPU extending toward +X with RGB Accent Strip */}
         <group position={[-0.02, 0.165, 0.02]}>
-          <RoundedBox args={[0.105, 0.04, 0.23]} radius={0.006} smoothness={2} castShadow>
+          <RoundedBox args={[0.105, 0.04, 0.23]} radius={0.006} smoothness={1}>
             <meshStandardMaterial color="#d8dee8" roughness={0.32} metalness={0.35} />
           </RoundedBox>
           <mesh position={[0.054, 0.005, 0]}>
@@ -552,7 +518,6 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
           </mesh>
         </group>
 
-        {/* Toned-down Internal RGB Point Light */}
         {pcRgb && (
           <pointLight
             ref={pcLightRef}
@@ -589,7 +554,7 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
         </mesh>
       </group>
 
-      {/* === MINIATURE WHITE/BLACK LAMBORGHINI ON TOP OF PC (NOSE POINTING +Z TOWARD MONITORS) === */}
+      {/* === MINIATURE WHITE/BLACK LAMBORGHINI ON TOP OF PC (FACING +Z TOWARD MONITORS) === */}
       <MiniatureLamborghini position={[0, 0.46, 0]} rotationY={0} />
     </group>
   );

@@ -19,11 +19,12 @@ export interface CeilingAndLightsProps {
 const tempColor = new THREE.Color();
 
 /**
- * Techo e iluminación arquitectónica derivados de ROOM_DIMENSIONS y ROOM_ZONES:
- * - Losas de techo gris carbón alrededor del cajón empotrado del cielo estrellado
- * - Panel Techo Galaxia con moldura de cornisa biselada, marco LED cian y estrellas centelleantes
- * - 3 canales LED RGB continuos (magenta, violeta, cian) sobre X:[-2.1, 2.0]
- * - 4 focos empotrados redondos con bisel metálico y deflector oscuro
+ * Techo e iluminación arquitectónica V4:
+ * - Losas de techo gris carbón sobre X:[-2.35, 2.35] Z:[-2.65, 2.65]
+ * - Panel Techo Galaxia (ROOM_ZONES.starfieldPanel X:[-1.85,0.15] Z:[-2.20,-0.25]) sobre clóset y silla gamer
+ * - 3 canales LED RGB paralelos continuos (cian x=0.78, violeta x=1.25, magenta x=1.72)
+ *   cruzando desde la pared del fondo (Z=-2.65) hasta Z=+0.35 sobre la cama
+ * - 4 focos empotrados redondos (CEILING_SPOTLIGHT_POSITIONS)
  */
 export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const textures = useMemo(() => getRoomTextures(), []);
@@ -53,9 +54,14 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const backOuterZ = zMin - wallThickness;
   const frontOuterZ = zMax + wallThickness;
 
-  // Nube de estrellas centelleantes dentro del cajón empotrado
+  // 3 tiras continuas en el techo corriendo a lo largo de Z desde -2.65 hasta +0.35
+  const ceilingStripMinZ = zMin;
+  const ceilingStripMaxZ = 0.35;
+  const ceilingStripLenZ = ceilingStripMaxZ - ceilingStripMinZ;
+  const ceilingStripCenterZ = (ceilingStripMinZ + ceilingStripMaxZ) / 2;
+
   const starGeo = useMemo(() => {
-    const count = 210;
+    const count = 180;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     let seed = 4049;
@@ -90,7 +96,7 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const starPointsSecondaryRef = useRef<THREE.Points>(null);
   const perimeterMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const stripMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
-  const stripLightRefs = useRef<(THREE.PointLight | null)[]>([]);
+  const stripFillLightRef = useRef<THREE.PointLight>(null);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -112,20 +118,23 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
       mat.emissiveIntensity = starfield ? 2.2 : 0.03;
     });
 
-    CONTINUOUS_RGB_STRIPS.forEach((_, idx) => {
+    CONTINUOUS_RGB_STRIPS.forEach((strip, idx) => {
       const mat = stripMatRefs.current[idx];
-      const light = stripLightRefs.current[idx];
-      const baseHex = profile.stripColors[idx];
-      const c = applyDynamicStripColor(tempColor, baseHex, rgbHueShift, t, isParty, idx);
+      const colorIdx = strip.id === 'cyan' ? 2 : strip.id === 'violet' ? 1 : 0;
+      const baseHex = profile.stripColors[colorIdx];
+      const c = applyDynamicStripColor(tempColor, baseHex, rgbHueShift, t, isParty, colorIdx);
 
       if (mat) {
         mat.color.copy(c);
         mat.emissive.copy(c);
         mat.emissiveIntensity = ceilingStrips ? profile.stripIntensity : 0.04;
       }
-      if (light) {
-        light.color.copy(c);
-        light.intensity = ceilingStrips ? profile.stripIntensity * 0.28 * lightScale : 0;
+
+      if (idx === 1 && stripFillLightRef.current) {
+        stripFillLightRef.current.color.copy(c);
+        stripFillLightRef.current.intensity = ceilingStrips
+          ? profile.stripIntensity * 0.45 * lightScale
+          : 0;
       }
     });
   });
@@ -164,7 +173,7 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
         <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
       </mesh>
 
-      {/* PANEL TECHO GALAXIA EMPOTRADO */}
+      {/* PANEL TECHO GALAXIA EMPOTRADO (sobre clóset y silla gamer) */}
       <group
         name="starfield-ceiling"
         onClick={(e) => {
@@ -214,7 +223,7 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           <meshStandardMaterial color="#0c0e14" roughness={0.85} />
         </mesh>
 
-        {/* Moldura exterior oscura de acabado alrededor de la cornisa */}
+        {/* Moldura exterior oscura */}
         {[
           {
             pos: [starZone.center[0], yMax - 0.004, starZone.min[2] - 0.012] as const,
@@ -239,7 +248,7 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           </mesh>
         ))}
 
-        {/* Marco LED cian luminoso en el borde interior de la cornisa */}
+        {/* Marco LED cian luminoso */}
         {[
           {
             pos: [starZone.center[0], yMax - 0.004, starZone.min[2] + 0.014] as const,
@@ -294,7 +303,7 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
         </points>
 
         <pointLight
-          position={[starZone.center[0], yMax - 0.14, starZone.center[2]]}
+          position={[starZone.center[0], yMax - 0.16, starZone.center[2]]}
           color="#22d3ee"
           intensity={starfield ? 0.44 * lightScale : 0}
           distance={3.8}
@@ -302,55 +311,58 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
         />
       </group>
 
-      {/* 3 CANALES LED RGB CONTINUOS EN EL TECHO (X:[-2.1, 2.0]) */}
-      {CONTINUOUS_RGB_STRIPS.map((strip, idx) => (
-        <group
-          key={strip.id}
-          position={[roomCenterX, yMax - 0.004, strip.z]}
-          name={`ceiling-strip-${strip.id}`}
-        >
-          <mesh position={[0, 0.003, 0]}>
-            <boxGeometry args={[width - 0.004, 0.01, strip.width + 0.016]} />
-            <meshStandardMaterial color="#0b0c10" roughness={0.68} metalness={0.5} />
-          </mesh>
-          <mesh>
-            <boxGeometry args={[width - 0.008, 0.008, strip.width]} />
-            <meshStandardMaterial
-              ref={(el) => {
-                stripMatRefs.current[idx] = el;
-              }}
-              color={profile.stripColors[idx]}
-              emissive={profile.stripColors[idx]}
-              emissiveIntensity={ceilingStrips ? profile.stripIntensity : 0.04}
-              toneMapped={!ceilingStrips}
-            />
-          </mesh>
-          <pointLight
-            ref={(el) => {
-              stripLightRefs.current[idx] = el;
-            }}
-            position={[0, -0.14, 0]}
-            color={profile.stripColors[idx]}
-            intensity={ceilingStrips ? profile.stripIntensity * 0.28 * lightScale : 0}
-            distance={3.6}
-            decay={2}
-          />
-        </group>
-      ))}
+      {/* 3 CANALES LED RGB PARALELOS EN EL TECHO (cian x=0.78, violeta x=1.25, magenta x=1.72, Z:[-2.65,0.35]) */}
+      {CONTINUOUS_RGB_STRIPS.map((strip, idx) => {
+        const colorIdx = strip.id === 'cyan' ? 2 : strip.id === 'violet' ? 1 : 0;
+        return (
+          <group
+            key={strip.id}
+            position={[strip.x, yMax - 0.004, ceilingStripCenterZ]}
+            name={`ceiling-strip-${strip.id}`}
+          >
+            <mesh position={[0, 0.003, 0]}>
+              <boxGeometry args={[strip.width + 0.016, 0.01, ceilingStripLenZ - 0.004]} />
+              <meshStandardMaterial color="#0b0c10" roughness={0.68} metalness={0.5} />
+            </mesh>
+            <mesh>
+              <boxGeometry args={[strip.width, 0.008, ceilingStripLenZ - 0.008]} />
+              <meshStandardMaterial
+                ref={(el) => {
+                  stripMatRefs.current[idx] = el;
+                }}
+                color={profile.stripColors[colorIdx]}
+                emissive={profile.stripColors[colorIdx]}
+                emissiveIntensity={ceilingStrips ? profile.stripIntensity : 0.04}
+                toneMapped={!ceilingStrips}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Luz de relleno única compartida para las 3 tiras sobre la cama */}
+      <pointLight
+        ref={stripFillLightRef}
+        position={[1.25, yMax - 0.25, ceilingStripCenterZ]}
+        color={profile.stripColors[1]}
+        intensity={ceilingStrips ? profile.stripIntensity * 0.45 * lightScale : 0}
+        distance={4.0}
+        decay={2}
+      />
 
       {/* 4 FOCOS EMPOTRADOS REDONDOS CON BISEL METÁLICO ESCALONADO */}
       {CEILING_SPOTLIGHT_POSITIONS.map((pos, idx) => (
         <group key={idx} position={[pos[0], pos[1], pos[2]]} name={`ceiling-spotlight-${idx}`}>
           <mesh>
-            <cylinderGeometry args={[0.062, 0.066, 0.01, 28]} />
+            <cylinderGeometry args={[0.062, 0.066, 0.01, 18]} />
             <meshStandardMaterial color="#1d2028" roughness={0.42} metalness={0.68} />
           </mesh>
           <mesh position={[0, 0.002, 0]}>
-            <cylinderGeometry args={[0.044, 0.048, 0.014, 24]} />
+            <cylinderGeometry args={[0.044, 0.048, 0.014, 16]} />
             <meshStandardMaterial color="#0c0e12" roughness={0.8} metalness={0.3} />
           </mesh>
           <mesh position={[0, -0.004, 0]}>
-            <cylinderGeometry args={[0.036, 0.036, 0.006, 24]} />
+            <cylinderGeometry args={[0.036, 0.036, 0.006, 16]} />
             <meshStandardMaterial
               color={spotlights ? '#fff8ef' : '#262932'}
               emissive={profile.spotlightColor}
@@ -359,10 +371,10 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
             />
           </mesh>
           <pointLight
-            position={[0, -0.12, 0]}
+            position={[0, -0.14, 0]}
             color={profile.spotlightColor}
             intensity={spotlights ? profile.spotlightIntensity * lightScale : 0}
-            distance={5.4}
+            distance={5.6}
             decay={1.8}
           />
         </group>

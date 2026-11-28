@@ -16,10 +16,6 @@ interface TriangleSpec {
   isAmber: boolean;
 }
 
-/**
- * Composición Nanoleaf 'M' de 18 paneles triangulares fiel a frame_016.png:
- * Mosaico alternado ámbar-naranja y blanco cálido con uniones oscuras delgadas.
- */
 const NANOLEAF_M_TRIANGLES: readonly TriangleSpec[] = [
   { row: 0, col: 0, isAmber: false },
   { row: 0, col: 1, isAmber: true },
@@ -41,9 +37,6 @@ const NANOLEAF_M_TRIANGLES: readonly TriangleSpec[] = [
   { row: 3, col: 7, isAmber: false },
 ];
 
-/**
- * Construye un panel triangular equilátero biselado en el plano YZ (extruido hacia +X).
- */
 function createNanoleafTriangleGeometry(sideLength: number, pointingUp: boolean): THREE.ExtrudeGeometry {
   const h = (sideLength * Math.sqrt(3)) / 2;
   const shape = new THREE.Shape();
@@ -62,7 +55,7 @@ function createNanoleafTriangleGeometry(sideLength: number, pointingUp: boolean)
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: 0.015,
     bevelEnabled: true,
-    bevelSegments: 2,
+    bevelSegments: 1,
     steps: 1,
     bevelSize: 0.004,
     bevelThickness: 0.004,
@@ -71,9 +64,6 @@ function createNanoleafTriangleGeometry(sideLength: number, pointingUp: boolean)
   return geo;
 }
 
-/**
- * Relieve geométrico 3D de diamantes/pirámides facetadas en negro carbón.
- */
 function createFacetedReliefGeometry(widthZ: number, heightY: number, cols: number, rows: number): THREE.BufferGeometry {
   const positions: number[] = [];
   const cellW = widthZ / cols;
@@ -114,9 +104,6 @@ function createFacetedReliefGeometry(widthZ: number, heightY: number, cols: numb
   return geo;
 }
 
-/**
- * Hexágono acústico 3D biselado extruido hacia -X para la pared derecha del TV.
- */
 function createHexAcousticGeometry(radius: number, depth: number): THREE.ExtrudeGeometry {
   const shape = new THREE.Shape();
   for (let i = 0; i < 6; i++) {
@@ -131,23 +118,54 @@ function createHexAcousticGeometry(radius: number, depth: number): THREE.Extrude
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
-    bevelSegments: 2,
+    bevelSegments: 1,
     steps: 1,
-    bevelSize: 0.0045,
-    bevelThickness: 0.0045,
+    bevelSize: 0.004,
+    bevelThickness: 0.004,
   });
   geo.rotateY(-Math.PI / 2);
+  return geo;
+}
+
+/**
+ * Crea un plano vertical con gradiente horizontal cian -> púrpura en vértices
+ * para el baño de luz LED en el hueco central de la pared del fondo (X:[-0.28, 0.44]).
+ */
+function createCyanPurpleWashGeometry(width: number, height: number): THREE.BufferGeometry {
+  const geo = new THREE.PlaneGeometry(width, height, 6, 1);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cLeft = new THREE.Color('#00f0ff');
+  const cMid = new THREE.Color('#6366f1');
+  const cRight = new THREE.Color('#9333ea');
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const u = (pos.getX(i) + width / 2) / width;
+    if (u < 0.5) {
+      tmp.copy(cLeft).lerp(cMid, u * 2);
+    } else {
+      tmp.copy(cMid).lerp(cRight, (u - 0.5) * 2);
+    }
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+  }
+
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   return geo;
 }
 
 const tempColor = new THREE.Color();
 
 /**
- * Tratamientos arquitectónicos de paredes alineados con ROOM_ZONES:
- * - Pared izquierda sobre escritorio: Nanoleaf 'M' de 18 paneles triangulares + conectores oscuros
- * - Pared izquierda detrás de monitores: panel 3D negro de diamantes con marco LED dorado y luz roja inferior
- * - Pared izquierda detrás de cama (ROOM_ZONES.bed): panel oscuro vertical con 3 tiras RGB escalonadas y baño púrpura en AMBOS costados (cortinas y buró)
- * - Pared derecha zona TV (ROOM_ZONES.tvScreen): paneles hexagonales 3D biselados + 3 tiras verticales RGB + retroiluminación sutil
+ * Tratamientos arquitectónicos de paredes V4 (optimizados para GPU / 60 FPS):
+ * - Pared izquierda (X=-2.35): Nanoleaf 'M' + panel 3D negro de diamantes con marco LED dorado y luz roja inferior
+ * - Pared del fondo (Z=-2.65):
+ *   - Hueco centro-izquierdo X:[-0.28,0.44]: baño LED gradiente cian -> púrpura
+ *   - Detrás de cama X:[0.48,2.02]: panel oscuro + 3 tiras RGB escalonadas (cian, violeta, magenta) hasta techo
+ *   - Esquina derecha X:[2.08,2.34]: tira LED vertical púrpura
+ * - Pared derecha (X=+2.35): paneles hexagonales 3D biselados flanqueando ROOM_ZONES.tvScreen
  */
 export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafProps) {
   const lightingPreset = useRoomStore((s) => s.lightingPreset);
@@ -165,13 +183,13 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
   const profile = LIGHTING_PRESET_PROFILES[lightingPreset];
   const isParty = lightingPreset === 'rgb-party';
 
-  const { xMin, xMax, yMax } = ROOM_DIMENSIONS;
+  const { xMin, xMax, zMin, yMax } = ROOM_DIMENSIONS;
   const nanoleafZone = ROOM_ZONES.nanoleaf;
   const deskPanelZone = ROOM_ZONES.deskFeaturePanel;
   const bedZone = ROOM_ZONES.bed;
   const tvZone = ROOM_ZONES.tvScreen;
 
-  const sideLen = 0.175;
+  const sideLen = 0.182;
   const panelGap = 0.009;
   const triH = (sideLen * Math.sqrt(3)) / 2;
 
@@ -216,11 +234,13 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
       createFacetedReliefGeometry(
         deskPanelZone.size[2] - 0.06,
         deskPanelZone.size[1] - 0.05,
-        13,
+        14,
         6,
       ),
     [deskPanelZone],
   );
+
+  const cyanPurpleWashGeo = useMemo(() => createCyanPurpleWashGeometry(0.72, 2.74), []);
 
   const hexRadius = 0.118;
   const hexGeo = useMemo(() => createHexAcousticGeometry(hexRadius, 0.017), []);
@@ -243,17 +263,16 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
       }
     };
 
-    // Flanco izquierdo del TV (entre vitrina Z<=-2.27 y TV Z=-2.18)
-    addCluster(-2.24, -1.9);
-    // Flanco derecho del TV (entre TV Z=-0.42 y espejo Z=1.12)
-    addCluster(-0.46, 1.06);
+    // Flanco izquierdo del TV (entre vitrina Z<=-0.02 y borde TV Z=0.14)
+    addCluster(0.02, 0.28);
+    // Flanco derecho del TV (entre TV Z=1.74 y espejo Z=2.32)
+    addCluster(1.64, 2.24);
     return items;
   }, [xMax]);
 
   const nanoleafMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const nanoleafLightRef = useRef<THREE.PointLight>(null);
-  const leftStripRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
-  const rightStripRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
+  const backStripRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -290,7 +309,7 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
     });
 
     if (nanoleafLightRef.current) {
-      nanoleafLightRef.current.intensity = active ? 0.65 * glowScale : 0;
+      nanoleafLightRef.current.intensity = active ? 0.72 * glowScale : 0;
       if (nanoleafMode === 'cyan-purple') {
         nanoleafLightRef.current.color.set('#38bdf8');
       } else if (nanoleafMode === 'rainbow') {
@@ -300,22 +319,17 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
       }
     }
 
-    CONTINUOUS_RGB_STRIPS.forEach((_, idx) => {
-      const baseHex = profile.stripColors[idx];
-      const c = applyDynamicStripColor(tempColor, baseHex, rgbHueShift, t, isParty, idx);
+    // 3 tiras RGB en la pared del fondo (orden izquierda->derecha: cyan=2, violet=1, magenta=0 en profile.stripColors)
+    CONTINUOUS_RGB_STRIPS.forEach((strip, idx) => {
+      const profileColorIdx = strip.id === 'cyan' ? 2 : strip.id === 'violet' ? 1 : 0;
+      const baseHex = profile.stripColors[profileColorIdx];
+      const c = applyDynamicStripColor(tempColor, baseHex, rgbHueShift, t, isParty, profileColorIdx);
 
-      const leftMat = leftStripRefs.current[idx];
-      if (leftMat) {
-        leftMat.color.copy(c);
-        leftMat.emissive.copy(c);
-        leftMat.emissiveIntensity = ceilingStrips ? profile.stripIntensity : 0.04;
-      }
-
-      const rightMat = rightStripRefs.current[idx];
-      if (rightMat) {
-        rightMat.color.copy(c);
-        rightMat.emissive.copy(c);
-        rightMat.emissiveIntensity = ceilingStrips ? profile.stripIntensity : 0.04;
+      const backMat = backStripRefs.current[idx];
+      if (backMat) {
+        backMat.color.copy(c);
+        backMat.emissive.copy(c);
+        backMat.emissiveIntensity = ceilingStrips ? profile.stripIntensity : 0.04;
       }
     });
   });
@@ -323,18 +337,14 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
   const isNanoleafHighlighted = selectedItem === 'nanoleaf' || hoveredItem === 'nanoleaf';
   const nanoleafActive = nanoleaf && nanoleafMode !== 'off';
 
-  // Panel oscuro de cabecera alineado exactamente con ROOM_ZONES.bed (Z:[-2.45, -0.90])
-  const bedPanelMinZ = bedZone.min[2];
-  const bedPanelMaxZ = bedZone.max[2];
-  const bedPanelWidthZ = bedPanelMaxZ - bedPanelMinZ;
-  const bedPanelCenterZ = bedZone.center[2];
-
-  // Alturas inferiores escalonadas en pared de cabecera fieles a media_1795884149102_90394d8e.jpg
-  const leftStripBottomY: readonly number[] = [1.56, 1.28, 0.98];
+  const bedPanelWidthX = bedZone.size[0]; // 1.54m (X:[0.48, 2.02])
+  const bedPanelCenterX = bedZone.center[0]; // 1.25
+  // Alturas escalonadas de las 3 tiras verticales subiendo al techo Y=2.85: cian más baja, violeta media, magenta más alta
+  const backStripBottomY: readonly number[] = [0.98, 1.28, 1.58];
 
   return (
     <group name="wall-panels-and-nanoleaf">
-      {/* 1. PARED IZQUIERDA: NANOLEAF 'M' DE 18 TRIÁNGULOS + CONECTORES OSCUROS */}
+      {/* 1. PARED IZQUIERDA (X=-2.35): NANOLEAF 'M' DE 18 TRIÁNGULOS + CONECTORES OSCUROS */}
       <group
         name="nanoleaf-m"
         onClick={(e) => {
@@ -365,7 +375,6 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
             key={`${tri.row}-${tri.col}`}
             geometry={tri.isUp ? triUpGeo : triDownGeo}
             position={[xMin + 0.004, tri.y, tri.z]}
-            castShadow
           >
             <meshStandardMaterial
               ref={(el) => {
@@ -382,10 +391,10 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
 
         <pointLight
           ref={nanoleafLightRef}
-          position={[xMin + 0.34, nanoleafZone.center[1], nanoleafZone.center[2]]}
+          position={[xMin + 0.36, nanoleafZone.center[1], nanoleafZone.center[2]]}
           color="#ff9944"
-          intensity={nanoleafActive ? 0.65 * glowScale : 0}
-          distance={2.6}
+          intensity={nanoleafActive ? 0.72 * glowScale : 0}
+          distance={2.8}
           decay={2}
         />
       </group>
@@ -400,7 +409,7 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
           <meshStandardMaterial color="#101217" roughness={0.65} metalness={0.2} />
         </mesh>
 
-        <mesh geometry={facetedGeo} position={[0.006, 0, 0]} castShadow receiveShadow>
+        <mesh geometry={facetedGeo} position={[0.006, 0, 0]} receiveShadow>
           <meshStandardMaterial color="#161820" roughness={0.38} metalness={0.32} />
         </mesh>
 
@@ -438,7 +447,7 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
           </group>
         ))}
 
-        {/* Resplandor LED rojo intenso inferior detrás de los monitores */}
+        {/* Resplandor LED rojo intenso inferior detrás de monitores */}
         <mesh position={[0.016, -deskPanelZone.size[1] / 2 + 0.018, 0]}>
           <boxGeometry args={[0.014, 0.016, deskPanelZone.size[2] - 0.08]} />
           <meshStandardMaterial
@@ -448,151 +457,131 @@ export function WallPanelsAndNanoleaf({ glowScale = 1 }: WallPanelsAndNanoleafPr
             toneMapped={false}
           />
         </mesh>
-        <pointLight
-          position={[0.24, -0.24, 0.15]}
-          color="#ff1e38"
-          intensity={0.75 * glowScale}
-          distance={1.8}
-          decay={2}
-        />
-        <pointLight
-          position={[0.26, 0.28, 0]}
-          color="#ffaa38"
-          intensity={0.52 * glowScale}
-          distance={2.1}
-          decay={2}
-        />
       </group>
 
-      {/* 3. PARED IZQUIERDA (ZONA CAMA): PANEL CARBÓN DETRÁS DE ROOM_ZONES.bed + 3 TIRAS RGB + DOBLE BAÑO PÚRPURA */}
-      <group name="bed-wall-panels">
-        {/* Panel vertical oscuro cubriendo exactamente el ancho de la cama (Z:[-2.45, -0.90]) */}
-        <mesh position={[xMin + 0.008, 1.675, bedPanelCenterZ]} receiveShadow>
-          <boxGeometry args={[0.016, 2.35, bedPanelWidthZ]} />
-          <meshStandardMaterial color="#1a1c24" roughness={0.84} metalness={0.05} />
+      {/* 3. PARED DEL FONDO (Z=-2.65): BAÑO CIAN->PÚRPURA + PANEL CAMA CON 3 TIRAS ESCALONADAS + ESQUINA PÚRPURA */}
+      <group name="back-wall-bed-panels">
+        {/* Hueco centro-izquierdo X:[-0.28, 0.44]: baño LED vertical con gradiente cian -> púrpura */}
+        <mesh geometry={cyanPurpleWashGeo} position={[0.08, 1.44, zMin + 0.004]}>
+          <meshBasicMaterial
+            vertexColors
+            transparent
+            opacity={bedBacklight ? 0.55 : 0}
+          />
+        </mesh>
+        <mesh position={[-0.27, 1.44, zMin + 0.006]}>
+          <boxGeometry args={[0.02, 2.72, 0.008]} />
+          <meshStandardMaterial
+            color="#00f0ff"
+            emissive="#00f0ff"
+            emissiveIntensity={bedBacklight ? 2.1 : 0.02}
+            toneMapped={!bedBacklight}
+          />
+        </mesh>
+        <mesh position={[0.45, 1.44, zMin + 0.006]}>
+          <boxGeometry args={[0.022, 2.72, 0.008]} />
+          <meshStandardMaterial
+            color="#a855f7"
+            emissive="#9333ea"
+            emissiveIntensity={bedBacklight ? 2.4 : 0.02}
+            toneMapped={!bedBacklight}
+          />
         </mesh>
 
-        {/* 3 tiras RGB verticales continuas centradas sobre cama y cabecera */}
+        {/* Panel vertical negro/carbón detrás de la cama (X:[0.48, 2.02], Z=-2.65) */}
+        <mesh position={[bedPanelCenterX, 1.675, zMin + 0.008]} receiveShadow>
+          <boxGeometry args={[bedPanelWidthX, 2.35, 0.016]} />
+          <meshStandardMaterial color="#181a22" roughness={0.84} metalness={0.05} />
+        </mesh>
+
+        {/* 3 tiras LED verticales escalonadas (cian x=0.78, violeta x=1.25, magenta x=1.72) hasta techo */}
         {CONTINUOUS_RGB_STRIPS.map((strip, idx) => {
-          const bottomY = leftStripBottomY[idx] ?? 1.0;
+          const bottomY = backStripBottomY[idx] ?? 1.0;
           const stripH = yMax - bottomY;
+          const colorIdx = strip.id === 'cyan' ? 2 : strip.id === 'violet' ? 1 : 0;
           return (
-            <group key={strip.id} position={[xMin + 0.014, bottomY + stripH / 2, strip.z]}>
-              <mesh>
-                <boxGeometry args={[0.008, stripH, strip.width]} />
-                <meshStandardMaterial
-                  ref={(el) => {
-                    leftStripRefs.current[idx] = el;
-                  }}
-                  color={profile.stripColors[idx]}
-                  emissive={profile.stripColors[idx]}
-                  emissiveIntensity={ceilingStrips ? profile.stripIntensity : 0.04}
-                  toneMapped={!ceilingStrips}
-                />
-              </mesh>
-            </group>
-          );
-        })}
-
-        {/* Baño púrpura/violeta luminoso en AMBOS lados: lado buró (Z:-0.90..-0.40) y lado cortina (Z:-2.75..-2.45) */}
-        <mesh position={[xMin + 0.005, 1.44, bedPanelMaxZ + 0.012]}>
-          <boxGeometry args={[0.008, 2.74, 0.024]} />
-          <meshStandardMaterial
-            color="#c048ff"
-            emissive="#a855f7"
-            emissiveIntensity={bedBacklight ? 2.5 : 0.02}
-            toneMapped={!bedBacklight}
-          />
-        </mesh>
-        <mesh position={[xMin + 0.005, 1.44, bedPanelMinZ - 0.012]}>
-          <boxGeometry args={[0.008, 2.74, 0.024]} />
-          <meshStandardMaterial
-            color="#c048ff"
-            emissive="#a855f7"
-            emissiveIntensity={bedBacklight ? 2.35 : 0.02}
-            toneMapped={!bedBacklight}
-          />
-        </mesh>
-        <mesh position={[xMin + 0.007, 0.96, bedPanelCenterZ]}>
-          <boxGeometry args={[0.01, 0.022, bedPanelWidthZ]} />
-          <meshStandardMaterial
-            color="#a855f7"
-            emissive="#a855f7"
-            emissiveIntensity={bedBacklight ? 1.8 : 0.02}
-            toneMapped={!bedBacklight}
-          />
-        </mesh>
-
-        {/* Luces púrpura iluminando las paredes neutras laterales a la cabecera */}
-        <pointLight
-          position={[xMin + 0.28, 1.45, -0.65]}
-          color="#b84dff"
-          intensity={bedBacklight ? 1.05 * glowScale : 0}
-          distance={2.6}
-          decay={2}
-        />
-        <pointLight
-          position={[xMin + 0.28, 1.45, -2.58]}
-          color="#a855f7"
-          intensity={bedBacklight ? 0.9 * glowScale : 0}
-          distance={2.4}
-          decay={2}
-        />
-      </group>
-
-      {/* 4. PARED DERECHA (ZONA TV): PANELES HEXAGONALES 3D + 3 TIRAS VERTICALES RGB DETRÁS DEL TV */}
-      <group name="tv-wall-panels">
-        {/* Panel oscuro central detrás de TV (Z:[-1.92, -0.44]) */}
-        <mesh position={[xMax - 0.005, 1.69, tvZone.center[2]]} receiveShadow>
-          <boxGeometry args={[0.01, 2.31, tvZone.size[2] - 0.14]} />
-          <meshStandardMaterial color="#14161d" roughness={0.86} />
-        </mesh>
-
-        {/* Retroiluminación púrpura sutil en costados del panel TV (media_1795884200286_fdb1d3c7.jpg) */}
-        <mesh position={[xMax - 0.006, 1.72, tvZone.min[2] + 0.06]}>
-          <boxGeometry args={[0.008, 2.18, 0.02]} />
-          <meshStandardMaterial
-            color="#a855f7"
-            emissive="#a855f7"
-            emissiveIntensity={bedBacklight ? 1.8 : 0.02}
-            toneMapped={!bedBacklight}
-          />
-        </mesh>
-        <mesh position={[xMax - 0.006, 1.72, tvZone.max[2] - 0.04]}>
-          <boxGeometry args={[0.008, 2.18, 0.02]} />
-          <meshStandardMaterial
-            color="#a855f7"
-            emissive="#a855f7"
-            emissiveIntensity={bedBacklight ? 1.8 : 0.02}
-            toneMapped={!bedBacklight}
-          />
-        </mesh>
-
-        {/* 3 tiras verticales RGB alineadas con las tiras del techo y detrás del TV */}
-        {CONTINUOUS_RGB_STRIPS.map((strip, idx) => (
-          <group key={strip.id} position={[xMax - 0.008, (0.54 + yMax) / 2, strip.z]}>
-            <mesh position={[0.003, 0, 0]}>
-              <boxGeometry args={[0.01, yMax - 0.54, strip.width + 0.014]} />
-              <meshStandardMaterial color="#0b0c10" roughness={0.7} />
-            </mesh>
-            <mesh>
-              <boxGeometry args={[0.008, yMax - 0.54, strip.width]} />
+            <mesh
+              key={strip.id}
+              position={[strip.x, bottomY + stripH / 2, zMin + 0.014]}
+            >
+              <boxGeometry args={[strip.width, stripH, 0.008]} />
               <meshStandardMaterial
                 ref={(el) => {
-                  rightStripRefs.current[idx] = el;
+                  backStripRefs.current[idx] = el;
                 }}
-                color={profile.stripColors[idx]}
-                emissive={profile.stripColors[idx]}
+                color={profile.stripColors[colorIdx]}
+                emissive={profile.stripColors[colorIdx]}
                 emissiveIntensity={ceilingStrips ? profile.stripIntensity : 0.04}
                 toneMapped={!ceilingStrips}
               />
             </mesh>
-          </group>
-        ))}
+          );
+        })}
 
-        {/* Paneles hexagonales 3D flanqueando el TV */}
+        {/* Esquina derecha X:[2.08, 2.34]: tira vertical LED púrpura */}
+        <mesh position={[2.06, 1.44, zMin + 0.006]}>
+          <boxGeometry args={[0.024, 2.72, 0.008]} />
+          <meshStandardMaterial
+            color="#c048ff"
+            emissive="#a855f7"
+            emissiveIntensity={bedBacklight ? 2.4 : 0.02}
+            toneMapped={!bedBacklight}
+          />
+        </mesh>
+        <mesh position={[2.21, 1.44, zMin + 0.004]}>
+          <planeGeometry args={[0.26, 2.72]} />
+          <meshBasicMaterial
+            color="#9333ea"
+            transparent
+            opacity={bedBacklight ? 0.36 : 0}
+          />
+        </mesh>
+
+        {/* 2 luces de relleno amplias (en lugar de múltiples pointLights pequeños) */}
+        <pointLight
+          position={[0.1, 1.48, zMin + 0.36]}
+          color="#7c5cff"
+          intensity={bedBacklight ? 1.15 * glowScale : 0}
+          distance={3.0}
+          decay={2}
+        />
+        <pointLight
+          position={[2.08, 1.46, zMin + 0.32]}
+          color="#a855f7"
+          intensity={bedBacklight ? 0.9 * glowScale : 0}
+          distance={2.6}
+          decay={2}
+        />
+      </group>
+
+      {/* 4. PARED DERECHA (X=+2.35): PANELES HEXAGONALES 3D BISELADOS FLANQUEANDO EL TV */}
+      <group name="tv-wall-panels">
+        <mesh position={[xMax - 0.005, 1.69, tvZone.center[2]]} receiveShadow>
+          <boxGeometry args={[0.01, 2.31, tvZone.size[2]]} />
+          <meshStandardMaterial color="#14161d" roughness={0.86} />
+        </mesh>
+
+        <mesh position={[xMax - 0.006, 1.7, tvZone.min[2] + 0.02]}>
+          <boxGeometry args={[0.008, 2.18, 0.018]} />
+          <meshStandardMaterial
+            color="#a855f7"
+            emissive="#a855f7"
+            emissiveIntensity={bedBacklight ? 1.6 : 0.02}
+            toneMapped={!bedBacklight}
+          />
+        </mesh>
+        <mesh position={[xMax - 0.006, 1.7, tvZone.max[2] - 0.02]}>
+          <boxGeometry args={[0.008, 2.18, 0.018]} />
+          <meshStandardMaterial
+            color="#a855f7"
+            emissive="#a855f7"
+            emissiveIntensity={bedBacklight ? 1.6 : 0.02}
+            toneMapped={!bedBacklight}
+          />
+        </mesh>
+
         {hexPositions.map((pos, idx) => (
-          <mesh key={idx} geometry={hexGeo} position={pos} castShadow receiveShadow>
+          <mesh key={idx} geometry={hexGeo} position={pos} receiveShadow>
             <meshStandardMaterial color="#171920" roughness={0.5} metalness={0.25} />
           </mesh>
         ))}

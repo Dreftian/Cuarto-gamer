@@ -10,16 +10,21 @@ import {
   Droplets,
   Eye,
   EyeOff,
+  Film,
   Footprints,
+  Gauge,
   HelpCircle,
   Lamp,
   Lightbulb,
   Monitor,
   Palette,
+  Pause,
+  Play,
   RotateCcw,
   ShowerHead,
   Sliders,
   Sparkles,
+  Square,
   Tv,
   User,
   X,
@@ -30,10 +35,11 @@ import {
   type CameraPresetId,
   type LightingPreset,
   type NanoleafMode,
+  type QualityMode,
   type RoomToggleKey,
 } from '../../types/room';
 import { LIGHTING_PRESET_PROFILES, useRoomStore } from '../../state/roomStore';
-import { RECENTER_CAMERA_EVENT } from '../scene/CameraRig';
+import { RECENTER_CAMERA_EVENT, RESTART_VIDEO_TOUR_EVENT } from '../scene/CameraRig';
 import { MobileControls } from './MobileControls';
 
 const CAMERA_ORDER: readonly CameraPresetId[] = [
@@ -63,6 +69,12 @@ const LIGHTING_SWATCHES: Record<LightingPreset, readonly [string, string, string
   daylight: ['#e0f2fe', '#f8fafc', '#cbd5e1'],
   'rgb-party': ['#ff2d95', '#00f0ff', '#22c55e'],
 };
+
+const QUALITY_OPTIONS: readonly { id: QualityMode; label: string }[] = [
+  { id: 'auto', label: 'Auto' },
+  { id: 'high', label: 'Alta' },
+  { id: 'performance', label: 'Fluida' },
+];
 
 interface ToggleItemConfig {
   key: RoomToggleKey;
@@ -115,6 +127,10 @@ export function HUD() {
     walkMode,
     avatarPose,
     avatarCameraView,
+    qualityMode,
+    videoTourActive,
+    videoTourPaused,
+    videoTourLabel,
     rgbHueShift,
     hoveredItem,
     selectedItem,
@@ -126,6 +142,10 @@ export function HUD() {
     setCameraPreset,
     setWalkMode,
     setRgbHueShift,
+    setQualityMode,
+    startVideoTour,
+    stopVideoTour,
+    toggleVideoTourPause,
     selectItem,
     resetDefaults,
   } = state;
@@ -133,6 +153,10 @@ export function HUD() {
   const handleSelectCamera = (preset: CameraPresetId) => {
     setCameraPreset(preset);
     window.dispatchEvent(new CustomEvent(RECENTER_CAMERA_EVENT));
+  };
+
+  const handleRestartVideo = () => {
+    window.dispatchEvent(new CustomEvent(RESTART_VIDEO_TOUR_EVENT));
   };
 
   // Atajos de teclado globales
@@ -163,6 +187,13 @@ export function HUD() {
       if (key === 'f') {
         e.preventDefault();
         setWalkMode(!useRoomStore.getState().walkMode);
+      } else if (key === 'r') {
+        e.preventDefault();
+        if (useRoomStore.getState().videoTourActive) {
+          stopVideoTour();
+        } else {
+          startVideoTour();
+        }
       } else if (key === 'h') {
         e.preventDefault();
         setHudCollapsed((prev) => !prev);
@@ -189,6 +220,8 @@ export function HUD() {
       } else if (e.key === 'Escape') {
         if (useRoomStore.getState().selectedItem) {
           selectItem(null);
+        } else if (useRoomStore.getState().videoTourActive) {
+          stopVideoTour();
         } else if (useRoomStore.getState().walkMode) {
           setWalkMode(false);
         } else if (useRoomStore.getState().avatarPose !== 'none') {
@@ -201,7 +234,16 @@ export function HUD() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [cycleNanoleaf, selectItem, setAvatarPose, setWalkMode, toggle, toggleAvatarView]);
+  }, [
+    cycleNanoleaf,
+    selectItem,
+    setAvatarPose,
+    setWalkMode,
+    startVideoTour,
+    stopVideoTour,
+    toggle,
+    toggleAvatarView,
+  ]);
 
   const hoveredMeta = hoveredItem ? INTERACTIVE_ITEMS[hoveredItem] : null;
 
@@ -261,8 +303,23 @@ export function HUD() {
             </div>
           </div>
 
-          {/* Barra rápida de acciones y poses */}
+          {/* Barra rápida de acciones, Modo Video y poses */}
           <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
+            {/* Botón Modo Video */}
+            <button
+              type="button"
+              onClick={() => (videoTourActive ? stopVideoTour() : startVideoTour())}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold backdrop-blur-md transition sm:px-3 ${
+                videoTourActive
+                  ? 'border-fuchsia-400/70 bg-gradient-to-r from-fuchsia-600/35 to-cyan-500/30 text-white shadow-[0_0_20px_rgba(217,70,239,0.3)]'
+                  : 'border-white/15 bg-zinc-950/68 text-zinc-100 hover:border-fuchsia-400/45 hover:bg-fuchsia-500/15'
+              }`}
+              title="Recorrido cinematográfico automático (R)"
+            >
+              <Film className={`h-3.5 w-3.5 ${videoTourActive ? 'text-fuchsia-300' : 'text-cyan-300'}`} />
+              <span>{videoTourActive ? 'Salir de Video' : 'Modo Video'}</span>
+            </button>
+
             {/* Botón Sentarse */}
             <button
               type="button"
@@ -297,7 +354,7 @@ export function HUD() {
               </span>
             </button>
 
-            {/* Alternar 1ra / 3ra Persona cuando el personaje está activo */}
+            {/* Alternar 1ra / 3ra Persona */}
             {avatarPose !== 'none' && (
               <button
                 type="button"
@@ -379,9 +436,57 @@ export function HUD() {
           </div>
         </div>
 
-        {/* Zona Media: Avisos, Atajos y Panel Lateral / Hoja Móvil de Controles */}
+        {/* Zona Media: Avisos de Modo Video / Caminar, Atajos y Panel de Controles */}
         <div className="relative my-2 flex flex-1 items-start justify-end overflow-hidden">
-          {walkMode && (
+          {/* Overlay cinematográfico de Modo Video */}
+          {videoTourActive && (
+            <div className="pointer-events-auto absolute top-0 left-1/2 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-fuchsia-400/40 bg-zinc-950/82 px-3.5 py-2 text-xs text-white shadow-2xl backdrop-blur-xl">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-fuchsia-200">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
+                <span>Grabación 3D · {videoTourLabel}</span>
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={toggleVideoTourPause}
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-[11px] font-medium text-zinc-100 transition hover:bg-white/20"
+                  title={videoTourPaused ? 'Reanudar recorrido' : 'Pausar recorrido'}
+                >
+                  {videoTourPaused ? (
+                    <>
+                      <Play className="h-3 w-3 text-cyan-300" />
+                      <span>Reanudar</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-3 w-3 text-amber-300" />
+                      <span>Pausar</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRestartVideo}
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-[11px] font-medium text-zinc-100 transition hover:bg-white/20"
+                  title="Reiniciar desde la entrada"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span className="hidden sm:inline">Reiniciar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={stopVideoTour}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/20 px-2 py-1 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/30"
+                  title="Salir del Modo Video (Esc)"
+                >
+                  <Square className="h-3 w-3" />
+                  <span>Salir de Video</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {walkMode && !videoTourActive && (
             <div className="pointer-events-none absolute top-0 left-1/2 max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-full border border-cyan-400/35 bg-zinc-950/78 px-3.5 py-1.5 text-center text-[11px] text-cyan-100 shadow-lg backdrop-blur-md sm:text-xs">
               <span className="font-semibold text-cyan-300">Modo Caminar:</span>{' '}
               <span className="hidden sm:inline">
@@ -391,7 +496,7 @@ export function HUD() {
             </div>
           )}
 
-          {!walkMode && avatarPose !== 'none' && avatarCameraView === 'first-person' && (
+          {!walkMode && !videoTourActive && avatarPose !== 'none' && avatarCameraView === 'first-person' && (
             <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 rounded-full border border-amber-400/35 bg-zinc-950/78 px-3.5 py-1.5 text-center text-[11px] text-amber-100 shadow-lg backdrop-blur-md sm:text-xs">
               <span className="font-semibold text-amber-300">
                 {avatarPose === 'seated' ? 'En silla' : 'En cama'} (1ra Persona):
@@ -430,6 +535,10 @@ export function HUD() {
                   <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-cyan-300">1 – 9</kbd>
                 </div>
                 <div className="flex justify-between gap-2">
+                  <span className="text-zinc-400">Modo Video Automático</span>
+                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-fuchsia-300">R</kbd>
+                </div>
+                <div className="flex justify-between gap-2">
                   <span className="text-zinc-400">Modo Caminar (WASD)</span>
                   <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-cyan-300">F</kbd>
                 </div>
@@ -456,12 +565,12 @@ export function HUD() {
           {/* Panel de Controles: Hoja inferior en móvil, barra lateral en tablet/escritorio */}
           {controlsOpen && (
             <aside className="pointer-events-auto fixed inset-x-2.5 bottom-16 z-30 flex max-h-[56vh] flex-col gap-3 overflow-y-auto rounded-2xl border border-white/12 bg-zinc-950/82 p-3.5 shadow-2xl backdrop-blur-xl md:static md:inset-auto md:max-h-full md:w-72 md:bg-zinc-950/70">
-              {/* Ambientes de Iluminación */}
+              {/* Selector de Calidad Gráfica */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-zinc-300 uppercase">
-                    <Palette className="h-3.5 w-3.5 text-violet-400" />
-                    Ambiente de Luz
+                    <Gauge className="h-3.5 w-3.5 text-cyan-400" />
+                    Calidad Gráfica
                   </span>
                   <button
                     type="button"
@@ -473,6 +582,33 @@ export function HUD() {
                     <ChevronRight className="hidden h-3.5 w-3.5 md:block" />
                     <X className="h-3.5 w-3.5 md:hidden" />
                   </button>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {QUALITY_OPTIONS.map((opt) => {
+                    const active = qualityMode === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setQualityMode(opt.id)}
+                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                          active
+                            ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
+                            : 'border-white/5 bg-white/[0.03] text-zinc-400 hover:border-white/15 hover:text-zinc-200'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Ambientes de Iluminación */}
+              <div className="border-t border-white/10 pt-2.5">
+                <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-zinc-300 uppercase">
+                  <Palette className="h-3.5 w-3.5 text-violet-400" />
+                  <span>Ambiente de Luz</span>
                 </div>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-1">
                   {LIGHTING_ORDER.map((presetId) => {
@@ -620,7 +756,7 @@ export function HUD() {
             </span>
             {CAMERA_ORDER.map((presetId, idx) => {
               const preset = CAMERA_PRESETS[presetId];
-              const isActive = !walkMode && activeCameraPreset === presetId;
+              const isActive = !walkMode && !videoTourActive && activeCameraPreset === presetId;
               return (
                 <button
                   key={presetId}

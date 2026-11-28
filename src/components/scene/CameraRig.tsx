@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -9,16 +9,18 @@ import {
   CAMERA_PRESETS,
   ROOM_DIMENSIONS,
   ROOM_ZONES,
+  VIDEO_TOUR_KEYFRAMES,
 } from '../../types/room';
 import { useRoomStore } from '../../state/roomStore';
 import { resetTouchWalkInput, touchWalkInput } from '../ui/MobileControls';
 
-const DEFAULT_FOV = 54;
+const DEFAULT_FOV = 56;
 const TRANSITION_DURATION_MS = 700;
 const WALK_EYE_HEIGHT = 1.56;
 const WALK_SPEED = 2.15;
 const WALK_SPRINT_MULTIPLIER = 1.65;
 const LOOK_SENSITIVITY = 0.003;
+const VIDEO_END_HOLD_SEC = 1.1;
 
 const _forward = new THREE.Vector3();
 const _right = new THREE.Vector3();
@@ -27,8 +29,11 @@ const _move = new THREE.Vector3();
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 const _lookMat = new THREE.Matrix4();
 const _lookQuat = new THREE.Quaternion();
+const _tourPos = new THREE.Vector3();
+const _tourTarget = new THREE.Vector3();
 
 export const RECENTER_CAMERA_EVENT = 'cuarto:recenter-camera';
+export const RESTART_VIDEO_TOUR_EVENT = 'cuarto:restart-video-tour';
 
 function getResponsiveFov(baseFov: number, width: number, height: number): number {
   const aspect = width / Math.max(height, 1);
@@ -59,7 +64,7 @@ function clampWalkPosition(
     return;
   }
 
-  // Baño en suite (si la puerta del baño está abierta)
+  // Baño en suite amplio (si la puerta del baño está abierta)
   const bathDoor = ROOM_ZONES.bathroomDoorway;
   const bath = ROOM_ZONES.bathroom;
   if (
@@ -93,6 +98,10 @@ export function CameraRig() {
   const bathroomDoorOpen = useRoomStore((s) => s.bathroomDoorOpen);
   const avatarPose = useRoomStore((s) => s.avatarPose);
   const avatarCameraView = useRoomStore((s) => s.avatarCameraView);
+  const videoTourActive = useRoomStore((s) => s.videoTourActive);
+  const videoTourPaused = useRoomStore((s) => s.videoTourPaused);
+  const setVideoTourLabel = useRoomStore((s) => s.setVideoTourLabel);
+  const stopVideoTour = useRoomStore((s) => s.stopVideoTour);
 
   const isTransitioningRef = useRef(false);
   const transitionStartTimeRef = useRef(0);
@@ -103,6 +112,30 @@ export function CameraRig() {
   const desiredTargetRef = useRef(new THREE.Vector3(...CAMERA_PRESETS.overview.target));
   const desiredFovRef = useRef(CAMERA_PRESETS.overview.fov ?? DEFAULT_FOV);
   const baseFovRef = useRef(CAMERA_PRESETS.overview.fov ?? DEFAULT_FOV);
+
+  // Modo Video (Catmull-Rom cinematográfico a lo largo de VIDEO_TOUR_KEYFRAMES)
+  const tourCurves = useMemo(() => {
+    const posPoints = VIDEO_TOUR_KEYFRAMES.map(
+      (k) => new THREE.Vector3(k.position[0], k.position[1], k.position[2]),
+    );
+    const targetPoints = VIDEO_TOUR_KEYFRAMES.map(
+      (k) => new THREE.Vector3(k.target[0], k.target[1], k.target[2]),
+    );
+    const posCurve = new THREE.CatmullRomCurve3(posPoints, false, 'centripetal', 0.5);
+    const targetCurve = new THREE.CatmullRomCurve3(targetPoints, false, 'centripetal', 0.5);
+    const segmentStarts: number[] = [];
+    let totalSec = 0;
+    for (let i = 0; i < VIDEO_TOUR_KEYFRAMES.length - 1; i++) {
+      segmentStarts.push(totalSec);
+      totalSec += VIDEO_TOUR_KEYFRAMES[i].durationSec;
+    }
+    return { posCurve, targetCurve, segmentStarts, totalSec };
+  }, []);
+
+  const tourElapsedRef = useRef(0);
+  const lastTourLabelRef = useRef(VIDEO_TOUR_KEYFRAMES[0].label);
+  const wasVideoTourRef = useRef(false);
+  const tourDragStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // Walk mode & 1ra persona look state
   const keysRef = useRef<Record<string, boolean>>({});
@@ -117,7 +150,8 @@ export function CameraRig() {
   const sizeRef = useRef(size);
   sizeRef.current = size;
 
-  const isAvatarFirstPerson = !walkMode && avatarPose !== 'none' && avatarCameraView === 'first-person';
+  const isAvatarFirstPerson =
+    !walkMode && !videoTourActive && avatarPose !== 'none' && avatarCameraView === 'first-person';
 
   const startTransitionTo = (
     pos: readonly [number, number, number],
@@ -158,13 +192,13 @@ export function CameraRig() {
       prevPresetRef.current = activeCameraPreset;
       return;
     }
-    if (!walkMode && activeCameraPreset !== prevPresetRef.current) {
+    if (!walkMode && !videoTourActive && activeCameraPreset !== prevPresetRef.current) {
       triggerPresetTransition(activeCameraPreset);
     }
     prevPresetRef.current = activeCameraPreset;
-  }, [activeCameraPreset, walkMode]);
+  }, [activeCameraPreset, walkMode, videoTourActive]);
 
-  // Transiciones por cambio de pose o vista del avatar (Sentado / Acostado / 1ra / 3ra Persona)
+  // Transiciones por cambio de pose o vista del avatar
   useEffect(() => {
     const poseChanged = avatarPose !== prevAvatarPoseRef.current;
     const viewChanged = avatarCameraView !== prevAvatarViewRef.current;
@@ -172,7 +206,7 @@ export function CameraRig() {
     prevAvatarViewRef.current = avatarCameraView;
 
     if (!poseChanged && !viewChanged) return;
-    if (walkMode) return;
+    if (walkMode || videoTourActive) return;
 
     if (avatarPose === 'none') {
       if (poseChanged) {
@@ -183,7 +217,82 @@ export function CameraRig() {
 
     const cfg = AVATAR_CAMERA_VIEWS[avatarPose][avatarCameraView];
     startTransitionTo(cfg.position, cfg.target, cfg.fov ?? DEFAULT_FOV);
-  }, [avatarPose, avatarCameraView, activeCameraPreset, walkMode]);
+  }, [avatarPose, avatarCameraView, activeCameraPreset, walkMode, videoTourActive]);
+
+  // Inicializar o salir de Modo Video
+  useEffect(() => {
+    if (videoTourActive && !wasVideoTourRef.current) {
+      isTransitioningRef.current = false;
+      tourElapsedRef.current = 0;
+      const first = VIDEO_TOUR_KEYFRAMES[0];
+      lastTourLabelRef.current = first.label;
+      setVideoTourLabel(first.label);
+      camera.position.set(first.position[0], first.position[1], first.position[2]);
+      _tourTarget.set(first.target[0], first.target[1], first.target[2]);
+      camera.lookAt(_tourTarget);
+      if (camera instanceof THREE.PerspectiveCamera) {
+        baseFovRef.current = first.fov;
+        camera.fov = getResponsiveFov(first.fov, sizeRef.current.width, sizeRef.current.height);
+        camera.updateProjectionMatrix();
+      }
+    } else if (!videoTourActive && wasVideoTourRef.current) {
+      if (controlsRef.current) {
+        _forward.set(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+        controlsRef.current.target.copy(camera.position).addScaledVector(_forward, 1.8);
+        controlsRef.current.update();
+      }
+    }
+    wasVideoTourRef.current = videoTourActive;
+  }, [videoTourActive, camera, setVideoTourLabel]);
+
+  // Escuchar reinicio del Modo Video
+  useEffect(() => {
+    const onRestart = () => {
+      tourElapsedRef.current = 0;
+      const first = VIDEO_TOUR_KEYFRAMES[0];
+      lastTourLabelRef.current = first.label;
+      setVideoTourLabel(first.label);
+      if (useRoomStore.getState().videoTourActive) {
+        camera.position.set(first.position[0], first.position[1], first.position[2]);
+        _tourTarget.set(first.target[0], first.target[1], first.target[2]);
+        camera.lookAt(_tourTarget);
+      }
+    };
+    window.addEventListener(RESTART_VIDEO_TOUR_EVENT, onRestart);
+    return () => window.removeEventListener(RESTART_VIDEO_TOUR_EVENT, onRestart);
+  }, [camera, setVideoTourLabel]);
+
+  // Salir de Modo Video suavemente si el usuario arrastra el lienzo 3D
+  useEffect(() => {
+    if (!videoTourActive) {
+      tourDragStartRef.current = null;
+      return;
+    }
+    const dom = gl.domElement;
+    const onDown = (e: PointerEvent) => {
+      tourDragStartRef.current = { x: e.clientX, y: e.clientY };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!tourDragStartRef.current) return;
+      const dx = e.clientX - tourDragStartRef.current.x;
+      const dy = e.clientY - tourDragStartRef.current.y;
+      if (dx * dx + dy * dy > 64) {
+        tourDragStartRef.current = null;
+        stopVideoTour();
+      }
+    };
+    const onUp = () => {
+      tourDragStartRef.current = null;
+    };
+    dom.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      dom.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [videoTourActive, gl, stopVideoTour]);
 
   // Recentrarse al pulsar el botón activo
   useEffect(() => {
@@ -220,9 +329,9 @@ export function CameraRig() {
     isTransitioningRef.current = false;
   }, [camera]);
 
-  // Adaptar FOV suavemente al redimensionar pantalla (móvil vertical vs escritorio)
+  // Adaptar FOV al redimensionar pantalla (móvil vertical vs escritorio)
   useEffect(() => {
-    if (walkMode || isTransitioningRef.current) return;
+    if (walkMode || videoTourActive || isTransitioningRef.current) return;
     if (camera instanceof THREE.PerspectiveCamera) {
       const targetFov = getResponsiveFov(baseFovRef.current, size.width, size.height);
       if (Math.abs(camera.fov - targetFov) > 0.1) {
@@ -231,7 +340,7 @@ export function CameraRig() {
         camera.updateProjectionMatrix();
       }
     }
-  }, [size.width, size.height, camera, walkMode]);
+  }, [size.width, size.height, camera, walkMode, videoTourActive]);
 
   // Entrar / salir de Modo Caminar sin saltos bruscos
   useEffect(() => {
@@ -265,6 +374,7 @@ export function CameraRig() {
   useEffect(() => {
     if (
       !walkMode &&
+      !videoTourActive &&
       avatarPose !== 'none' &&
       avatarCameraView === 'first-person' &&
       (!wasAvatarFirstPersonRef.current || avatarPose !== prevFirstPersonPoseRef.current)
@@ -287,7 +397,7 @@ export function CameraRig() {
       }
     }
     wasAvatarFirstPersonRef.current = isAvatarFirstPerson;
-  }, [isAvatarFirstPerson, avatarPose, avatarCameraView, walkMode, camera]);
+  }, [isAvatarFirstPerson, avatarPose, avatarCameraView, walkMode, videoTourActive, camera]);
 
   // Listeners de teclado y arrastre táctil/mouse para Modo Caminar y 1ra Persona
   useEffect(() => {
@@ -363,6 +473,60 @@ export function CameraRig() {
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
+
+    // Recorrido Cinematográfico Automático (Modo Video)
+    if (videoTourActive) {
+      const { posCurve, targetCurve, segmentStarts, totalSec } = tourCurves;
+      const segCount = VIDEO_TOUR_KEYFRAMES.length - 1;
+
+      if (!videoTourPaused) {
+        tourElapsedRef.current += delta;
+        if (tourElapsedRef.current >= totalSec + VIDEO_END_HOLD_SEC) {
+          tourElapsedRef.current = 0;
+        }
+      }
+
+      const clampedSec = Math.min(tourElapsedRef.current, totalSec);
+      let segIdx = segCount - 1;
+      for (let i = 0; i < segCount; i++) {
+        if (clampedSec < segmentStarts[i] + VIDEO_TOUR_KEYFRAMES[i].durationSec) {
+          segIdx = i;
+          break;
+        }
+      }
+
+      const segStart = segmentStarts[segIdx];
+      const segDur = VIDEO_TOUR_KEYFRAMES[segIdx].durationSec;
+      const localT = THREE.MathUtils.clamp((clampedSec - segStart) / segDur, 0, 1);
+      // Suavizado suave dentro de cada tramo manteniendo continuidad
+      const easedLocal = localT * localT * (3 - 2 * localT);
+      const u = THREE.MathUtils.clamp((segIdx + easedLocal) / segCount, 0, 1);
+
+      posCurve.getPoint(u, _tourPos);
+      targetCurve.getPoint(u, _tourTarget);
+
+      camera.position.copy(_tourPos);
+      camera.lookAt(_tourTarget);
+
+      const kfA = VIDEO_TOUR_KEYFRAMES[segIdx];
+      const kfB = VIDEO_TOUR_KEYFRAMES[segIdx + 1];
+      const fovInterp = THREE.MathUtils.lerp(kfA.fov, kfB.fov, easedLocal);
+      if (camera instanceof THREE.PerspectiveCamera) {
+        baseFovRef.current = fovInterp;
+        const respFov = getResponsiveFov(fovInterp, sizeRef.current.width, sizeRef.current.height);
+        if (Math.abs(camera.fov - respFov) > 0.05) {
+          camera.fov = respFov;
+          camera.updateProjectionMatrix();
+        }
+      }
+
+      const activeLabel = localT > 0.62 ? kfB.label : kfA.label;
+      if (activeLabel !== lastTourLabelRef.current) {
+        lastTourLabelRef.current = activeLabel;
+        setVideoTourLabel(activeLabel);
+      }
+      return;
+    }
 
     if (walkMode) {
       _euler.set(pitchRef.current, yawRef.current, 0, 'YXZ');
@@ -461,7 +625,7 @@ export function CameraRig() {
     }
   });
 
-  if (walkMode || isAvatarFirstPerson) {
+  if (walkMode || isAvatarFirstPerson || videoTourActive) {
     return null;
   }
 
@@ -476,7 +640,7 @@ export function CameraRig() {
       rotateSpeed={0.72}
       zoomSpeed={0.85}
       minDistance={0.45}
-      maxDistance={7.4}
+      maxDistance={8.5}
       minPolarAngle={0.12}
       maxPolarAngle={Math.PI * 0.88}
       onStart={() => {

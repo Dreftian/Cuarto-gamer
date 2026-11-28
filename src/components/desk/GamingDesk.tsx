@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { useRoomStore } from '../../state/roomStore';
@@ -20,14 +20,11 @@ const DESK_TOP_Y = 0.76;
 const DESK_THICKNESS = 0.036;
 const DESK_BOTTOM_Y = DESK_TOP_Y - DESK_THICKNESS;
 
-/**
- * Slightly curved rectangular geometry in local XY plane (edges bend toward +Z).
- */
 function createCurvedPanelGeometry(
   width: number,
   height: number,
   curveDepth: number,
-  segments = 24,
+  segments = 16,
 ): THREE.PlaneGeometry {
   const geo = new THREE.PlaneGeometry(width, height, segments, 1);
   const pos = geo.attributes.position;
@@ -41,9 +38,6 @@ function createCurvedPanelGeometry(
   return geo;
 }
 
-/**
- * White egg-shaped desktop speaker matching the stereo pair flanking the monitors.
- */
 function EggSpeaker({
   position,
   rotationY,
@@ -53,21 +47,21 @@ function EggSpeaker({
 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, 0.006, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.042, 0.046, 0.012, 24]} />
+      <mesh position={[0, 0.006, 0]}>
+        <cylinderGeometry args={[0.042, 0.046, 0.012, 14]} />
         <meshStandardMaterial color="#181a1f" roughness={0.8} metalness={0.1} />
       </mesh>
       <group position={[0, 0.082, 0]} rotation={[-0.14, 0, 0]}>
-        <mesh scale={[0.056, 0.082, 0.062]} castShadow receiveShadow>
-          <sphereGeometry args={[1, 28, 24]} />
+        <mesh scale={[0.056, 0.082, 0.062]}>
+          <sphereGeometry args={[1, 16, 14]} />
           <meshStandardMaterial color="#f1f4f8" roughness={0.28} metalness={0.05} />
         </mesh>
         <mesh position={[0, -0.005, 0.056]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.036, 0.038, 0.012, 28]} />
+          <cylinderGeometry args={[0.036, 0.038, 0.012, 16]} />
           <meshStandardMaterial color="#111317" roughness={0.65} metalness={0.2} />
         </mesh>
         <mesh position={[0, -0.005, 0.062]}>
-          <torusGeometry args={[0.036, 0.0022, 10, 28]} />
+          <torusGeometry args={[0.036, 0.0022, 8, 16]} />
           <meshStandardMaterial color="#c9cfd8" roughness={0.3} metalness={0.7} />
         </mesh>
       </group>
@@ -76,12 +70,11 @@ function EggSpeaker({
 }
 
 /**
- * Left-wall gaming desk setup aligned to ROOM_ZONES.desk (X:[-2.08,-1.38], Z:[0.72,2.54]):
- * - White 5-drawer Alex unit at +Z (near door) + black tabletop + 2 slim white steel legs at -Z
- * - Warm red/coral under-desk baseboard LED wash
- * - Coca-Cola can at front-left corner, black headphones, twin white egg speakers
- * - Vertical 24" Discord monitor, 34" curved racing monitor, mini cyberpunk display
- * - RGB perimeter desk mat, 65% mechanical keyboard with orange Esc key, sculpted white/black mouse
+ * Left-wall gaming desk setup aligned to ROOM_ZONES.desk (X:[-2.33,-1.63], Z:[-2.58,0.12]):
+ * - White 4-drawer Alex unit at +Z (Z:[-0.42, 0.10]), 2 slim white steel legs at Z=-2.50
+ * - Red/orange under-desk LED wash (Z:[-2.10, -0.46])
+ * - L-to-R (+Z -> -Z): Left speaker, Coca-Cola can, black headphones, vertical Discord monitor,
+ *   main curved racing monitor + cyberpunk mini-display, RGB mat + instanced 65% keyboard + mouse, right speaker.
  */
 export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps) {
   const storeMonitorsPower = useRoomStore((s) => s.monitorsPower);
@@ -102,25 +95,26 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
   const kbRgbRef = useRef<THREE.MeshStandardMaterial>(null);
   const mouseRgbRef = useRef<THREE.MeshStandardMaterial>(null);
   const underDeskLedRef = useRef<THREE.MeshStandardMaterial>(null);
+  const keycapInstRef = useRef<THREE.InstancedMesh>(null);
   const tempColor = useMemo(() => new THREE.Color(), []);
 
-  // Exact bounds from ROOM_ZONES.desk: X[-2.08, -1.36], Z[0.96, 2.72]
-  const deskZMin = ROOM_ZONES.desk.min[2] + 0.005; // 0.965
-  const deskZMax = ROOM_ZONES.desk.max[2] - 0.005; // 2.715
-  const deskLength = deskZMax - deskZMin; // 1.75m
-  const deskCenterZ = (deskZMin + deskZMax) / 2; // 1.84
-  const deskCenterX = -1.72;
-  const deskWidth = 0.71;
+  // Exact bounds from ROOM_ZONES.desk: X:[-2.33, -1.63], Z:[-2.58, 0.12]
+  const deskZMin = ROOM_ZONES.desk.min[2] + 0.005; // -2.575
+  const deskZMax = ROOM_ZONES.desk.max[2] - 0.005; // 0.115
+  const deskLength = deskZMax - deskZMin; // 2.69m
+  const deskCenterZ = (deskZMin + deskZMax) / 2; // -1.23
+  const deskCenterX = -1.98;
+  const deskWidth = 0.7;
 
-  const curvedScreenGeo = useMemo(() => createCurvedPanelGeometry(0.76, 0.34, 0.042, 28), []);
-  const curvedBackGeo = useMemo(() => createCurvedPanelGeometry(0.785, 0.365, 0.042, 28), []);
+  const curvedScreenGeo = useMemo(() => createCurvedPanelGeometry(0.76, 0.34, 0.042, 16), []);
+  const curvedBackGeo = useMemo(() => createCurvedPanelGeometry(0.785, 0.365, 0.042, 16), []);
 
   const matPerimeterGeo = useMemo(() => {
     const curve = createRoundedRectCurve(0.34, 0.82, 0.025);
-    return new THREE.TubeGeometry(curve, 96, 0.0038, 8, true);
+    return new THREE.TubeGeometry(curve, 64, 0.0038, 6, true);
   }, []);
 
-  // Keycap grid for 65% mechanical keyboard with distinctive orange Esc key at row 0, col 0
+  // Keycap grid data for instancedMesh (single draw call!)
   const keycaps = useMemo(() => {
     const rows: Array<{ x: number; z: number; w: number; isEsc?: boolean }> = [];
     const rowOffsets = [-0.038, -0.019, 0.0, 0.019, 0.038];
@@ -148,6 +142,24 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
     return rows;
   }, []);
 
+  useLayoutEffect(() => {
+    const inst = keycapInstRef.current;
+    if (!inst) return;
+    const dummy = new THREE.Object3D();
+    const normalCol = new THREE.Color('#262b36');
+    const escCol = new THREE.Color('#f97316');
+
+    keycaps.forEach((k, idx) => {
+      dummy.position.set(k.x, 0.013, k.z);
+      dummy.scale.set(0.015, 0.008, k.w);
+      dummy.updateMatrix();
+      inst.setMatrixAt(idx, dummy.matrix);
+      inst.setColorAt(idx, k.isEsc ? escCol : normalCol);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  }, [keycaps]);
+
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     const partyBoost = lightingPreset === 'rgb-party' ? 95 : 18;
@@ -172,25 +184,22 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
       if (lightingPreset === 'cyberpunk') {
         setShiftedHsl(tempColor, 0.93, rgbHueShift, 0.92, 0.55);
       } else {
-        setShiftedHsl(tempColor, 0.98, rgbHueShift * 0.35, 0.88, 0.54);
+        setShiftedHsl(tempColor, 0.02, rgbHueShift * 0.35, 0.92, 0.54);
       }
       underDeskLedRef.current.emissive.copy(tempColor);
     }
   });
 
-  const alexDrawers = useMemo(() => {
-    const startY = 0.075;
-    const step = 0.132;
-    return [0, 1, 2, 3, 4].map((idx) => startY + idx * step);
-  }, []);
+  // 4 Alex drawers vertically spanning Y:[0.02, 0.71]
+  const alexDrawers = useMemo(() => [0, 1, 2, 3].map((idx) => 0.105 + idx * 0.172), []);
 
   return (
     <group name="gaming-desk-group">
-      {/* === BLACK TABLETOP === */}
+      {/* === BLACK TABLETOP (X:[-2.33,-1.63], Z:[-2.58,0.12]) === */}
       <RoundedBox
         args={[deskWidth, DESK_THICKNESS, deskLength]}
         radius={0.006}
-        smoothness={2}
+        smoothness={1}
         position={[deskCenterX, DESK_TOP_Y - DESK_THICKNESS / 2, deskCenterZ]}
         castShadow
         receiveShadow
@@ -198,90 +207,79 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
         <meshStandardMaterial color="#15171c" roughness={0.44} metalness={0.08} />
       </RoundedBox>
 
-      {/* === WHITE 5-DRAWER ALEX UNIT (+Z END NEAR DOOR, Z:[2.24, 2.70]) === */}
-      <group position={[-1.73, 0, 2.47]}>
+      {/* === WHITE 4-DRAWER ALEX UNIT (+Z END, Z:[-0.42, 0.10]) === */}
+      <group position={[-1.98, 0, -0.16]}>
         <mesh position={[0, 0.367, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.66, 0.714, 0.455]} />
+          <boxGeometry args={[0.65, 0.714, 0.51]} />
           <meshStandardMaterial color="#eef1f5" roughness={0.55} metalness={0.04} />
         </mesh>
-        {[
-          [-0.28, -0.18],
-          [-0.28, 0.18],
-          [0.28, -0.18],
-          [0.28, 0.18],
-        ].map(([gx, gz], idx) => (
-          <mesh key={idx} position={[gx, 0.005, gz]}>
-            <cylinderGeometry args={[0.015, 0.015, 0.01, 12]} />
-            <meshStandardMaterial color="#1b1d22" roughness={0.8} />
-          </mesh>
-        ))}
         {alexDrawers.map((dy, idx) => (
-          <group key={idx} position={[0.333, dy, 0]}>
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={[0.014, 0.122, 0.435]} />
+          <group key={idx} position={[0.328, dy, 0]}>
+            <mesh receiveShadow>
+              <boxGeometry args={[0.014, 0.158, 0.488]} />
               <meshStandardMaterial color="#f6f8fb" roughness={0.5} metalness={0.03} />
             </mesh>
-            <mesh position={[0.006, 0.045, 0]}>
-              <boxGeometry args={[0.006, 0.015, 0.13]} />
+            <mesh position={[0.006, 0.056, 0]}>
+              <boxGeometry args={[0.006, 0.016, 0.14]} />
               <meshStandardMaterial color="#1f232b" roughness={0.85} />
             </mesh>
           </group>
         ))}
       </group>
 
-      {/* === 2 SLIM WHITE STEEL LEGS AT Z=1.04 (UNDER PC, MATCHING VIDEO) === */}
-      <group position={[-1.72, 0, 1.04]}>
-        {/* Front & back slim white cylindrical steel legs */}
+      {/* === 2 SLIM WHITE STEEL LEGS AT -Z (Z = -2.50) === */}
+      <group position={[-1.98, 0, -2.5]}>
         {[-0.27, 0.27].map((lx, idx) => (
           <group key={idx} position={[lx, 0, 0]}>
             <mesh position={[0, DESK_BOTTOM_Y / 2, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[0.022, 0.022, DESK_BOTTOM_Y, 18]} />
+              <cylinderGeometry args={[0.022, 0.022, DESK_BOTTOM_Y, 12]} />
               <meshStandardMaterial color="#eceff4" roughness={0.35} metalness={0.45} />
             </mesh>
             <mesh position={[0, 0.008, 0]}>
-              <cylinderGeometry args={[0.025, 0.025, 0.016, 16]} />
+              <cylinderGeometry args={[0.025, 0.025, 0.016, 12]} />
               <meshStandardMaterial color="#1a1c22" roughness={0.7} />
             </mesh>
           </group>
         ))}
-        {/* Slim white top under-frame support bar */}
         <mesh position={[0, DESK_BOTTOM_Y - 0.012, 0]}>
           <boxGeometry args={[0.58, 0.024, 0.03]} />
           <meshStandardMaterial color="#e6eaf0" roughness={0.4} metalness={0.4} />
         </mesh>
       </group>
 
-      {/* === WHITE WALL BASEBOARD + WARM CORAL-RED UNDER-DESK LED GLOW (Z:[1.02, 2.24]) === */}
-      <mesh position={[-2.075, 0.06, 1.63]} receiveShadow>
-        <boxGeometry args={[0.025, 0.12, 1.22]} />
+      {/* === WHITE BASEBOARD + RED/ORANGE UNDER-DESK LED STRIP (Z:[-2.10, -0.46]) === */}
+      <mesh position={[-2.325, 0.06, -1.28]} receiveShadow>
+        <boxGeometry args={[0.025, 0.12, 1.64]} />
         <meshStandardMaterial color="#e8ecf2" roughness={0.5} />
       </mesh>
-      <mesh position={[-2.055, DESK_BOTTOM_Y - 0.008, 1.63]}>
-        <boxGeometry args={[0.012, 0.01, 1.2]} />
+      <mesh position={[-2.305, DESK_BOTTOM_Y - 0.008, -1.28]}>
+        <boxGeometry args={[0.012, 0.01, 1.62]} />
         <meshStandardMaterial
           ref={underDeskLedRef}
-          color="#ff3b4e"
-          emissive="#ff3b4e"
+          color="#ff4522"
+          emissive="#ff4522"
           emissiveIntensity={1.8}
           toneMapped={false}
         />
       </mesh>
       <pointLight
-        position={[-1.82, 0.42, 1.63]}
-        color="#ff485a"
-        intensity={0.72}
-        distance={1.85}
+        position={[-2.06, 0.42, -1.28]}
+        color="#ff4b2b"
+        intensity={0.7}
+        distance={2.1}
         decay={2}
       />
 
-      {/* === COCA-COLA CAN (FRONT-LEFT CORNER CLEARLY VISIBLE FROM DOORWAY) === */}
+      {/* === 1. LEFT SPEAKER, COCA-COLA CAN & HEADPHONES (+Z SIDE) === */}
+      <EggSpeaker position={[-2.14, DESK_TOP_Y, -0.02]} rotationY={Math.PI / 2 + 0.42} />
+
       <group
-        position={[-1.44, DESK_TOP_Y, 2.46]}
+        position={[-1.72, DESK_TOP_Y, -0.12]}
         scale={cocaCola.isHighlighted ? 1.08 : 1}
         {...cocaCola.bind}
       >
-        <mesh position={[0, 0.056, 0]} rotation={[0, -0.45, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.032, 0.032, 0.104, 28]} />
+        <mesh position={[0, 0.056, 0]} rotation={[0, -0.45, 0]}>
+          <cylinderGeometry args={[0.032, 0.032, 0.104, 16]} />
           <meshStandardMaterial
             map={textures.cocaCola}
             roughness={0.24}
@@ -290,12 +288,12 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
             emissiveIntensity={cocaCola.isHighlighted ? 0.25 : 0}
           />
         </mesh>
-        <mesh position={[0, 0.113, 0]} castShadow>
-          <cylinderGeometry args={[0.027, 0.032, 0.011, 24]} />
+        <mesh position={[0, 0.113, 0]}>
+          <cylinderGeometry args={[0.027, 0.032, 0.011, 14]} />
           <meshStandardMaterial color="#d4d7de" roughness={0.22} metalness={0.85} />
         </mesh>
         <mesh position={[0, 0.119, 0]}>
-          <cylinderGeometry args={[0.0265, 0.027, 0.004, 24]} />
+          <cylinderGeometry args={[0.0265, 0.027, 0.004, 14]} />
           <meshStandardMaterial color="#c4c8d0" roughness={0.2} metalness={0.9} />
         </mesh>
         <mesh position={[0.004, 0.122, 0]}>
@@ -304,15 +302,14 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
         </mesh>
       </group>
 
-      {/* === BLACK OVER-EAR GAMING HEADPHONES === */}
       <group
-        position={[-1.49, DESK_TOP_Y + 0.024, 2.28]}
+        position={[-1.78, DESK_TOP_Y + 0.024, -0.26]}
         rotation={[Math.PI / 2 - 0.14, 0.45, 0.1]}
         scale={headphones.isHighlighted ? 1.06 : 1}
         {...headphones.bind}
       >
-        <mesh castShadow>
-          <torusGeometry args={[0.088, 0.013, 12, 32, Math.PI * 1.08]} />
+        <mesh>
+          <torusGeometry args={[0.088, 0.013, 8, 18, Math.PI * 1.08]} />
           <meshStandardMaterial
             color="#17191e"
             roughness={0.58}
@@ -323,42 +320,38 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
         </mesh>
         {[-0.088, 0.088].map((ex, idx) => (
           <group key={idx} position={[ex, -0.012, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <mesh castShadow>
-              <cylinderGeometry args={[0.044, 0.04, 0.028, 22]} />
+            <mesh>
+              <cylinderGeometry args={[0.044, 0.04, 0.028, 14]} />
               <meshStandardMaterial color="#1d2027" roughness={0.35} metalness={0.45} />
             </mesh>
             <mesh position={[0, idx === 0 ? -0.015 : 0.015, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.032, 0.011, 10, 22]} />
+              <torusGeometry args={[0.032, 0.011, 8, 14]} />
               <meshStandardMaterial color="#101216" roughness={0.85} />
             </mesh>
             <mesh position={[0, idx === 0 ? 0.015 : -0.015, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.03, 0.0022, 8, 22]} />
+              <torusGeometry args={[0.03, 0.0022, 6, 14]} />
               <meshStandardMaterial color="#6b7280" roughness={0.25} metalness={0.85} />
             </mesh>
           </group>
         ))}
       </group>
 
-      {/* === LEFT & RIGHT WHITE EGG SPEAKERS === */}
-      <EggSpeaker position={[-1.88, DESK_TOP_Y, 2.56]} rotationY={Math.PI / 2 + 0.42} />
-      <EggSpeaker position={[-1.86, DESK_TOP_Y, 1.38]} rotationY={Math.PI / 2 - 0.35} />
-
-      {/* === VERTICAL 24" PORTRAIT MONITOR (DISCORD) === */}
+      {/* === 2. VERTICAL 24" PORTRAIT MONITOR (DISCORD, Z = -0.48) === */}
       <group
-        position={[-1.88, DESK_TOP_Y, 2.22]}
-        rotation={[0, Math.PI / 2 + 0.3, 0]}
+        position={[-2.13, DESK_TOP_Y, -0.48]}
+        rotation={[0, Math.PI / 2 + 0.28, 0]}
         {...vertMonitor.bind}
       >
-        <mesh position={[0, 0.006, -0.05]} castShadow receiveShadow>
+        <mesh position={[0, 0.006, -0.05]}>
           <boxGeometry args={[0.18, 0.012, 0.14]} />
           <meshStandardMaterial color="#1a1c22" roughness={0.4} metalness={0.7} />
         </mesh>
-        <mesh position={[0, 0.22, -0.08]} castShadow>
-          <cylinderGeometry args={[0.016, 0.018, 0.42, 16]} />
+        <mesh position={[0, 0.22, -0.08]}>
+          <cylinderGeometry args={[0.016, 0.018, 0.42, 12]} />
           <meshStandardMaterial color="#1f222a" roughness={0.4} metalness={0.7} />
         </mesh>
         <group position={[0, 0.38, -0.035]}>
-          <mesh castShadow receiveShadow>
+          <mesh>
             <boxGeometry args={[0.325, 0.555, 0.022]} />
             <meshStandardMaterial
               color="#14161b"
@@ -383,22 +376,22 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
         </group>
       </group>
 
-      {/* === MAIN 34" CURVED ULTRAWIDE GAMING MONITOR === */}
+      {/* === 3. MAIN 34" CURVED MONITOR & CYBERPUNK MINI-DISPLAY (Z = -1.06) === */}
       <group
-        position={[-1.91, DESK_TOP_Y, 1.72]}
+        position={[-2.16, DESK_TOP_Y, -1.06]}
         rotation={[0, Math.PI / 2, 0]}
         {...mainMonitor.bind}
       >
-        <mesh position={[0, 0.006, -0.06]} castShadow receiveShadow>
+        <mesh position={[0, 0.006, -0.06]}>
           <boxGeometry args={[0.26, 0.012, 0.16]} />
           <meshStandardMaterial color="#191b22" roughness={0.38} metalness={0.68} />
         </mesh>
-        <mesh position={[0, 0.19, -0.09]} castShadow>
+        <mesh position={[0, 0.19, -0.09]}>
           <boxGeometry args={[0.044, 0.36, 0.03]} />
           <meshStandardMaterial color="#1f222a" roughness={0.38} metalness={0.68} />
         </mesh>
         <group position={[0, 0.365, -0.045]}>
-          <mesh geometry={curvedBackGeo} position={[0, 0, -0.008]} castShadow receiveShadow>
+          <mesh geometry={curvedBackGeo} position={[0, 0, -0.008]}>
             <meshStandardMaterial
               color="#14161c"
               roughness={0.42}
@@ -422,9 +415,8 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
         </group>
       </group>
 
-      {/* === MINI ULTRAWIDE DISPLAY UNDER MAIN MONITOR === */}
       <group
-        position={[-1.78, DESK_TOP_Y + 0.055, 1.72]}
+        position={[-2.03, DESK_TOP_Y + 0.055, -1.06]}
         rotation={[0, Math.PI / 2, 0]}
         {...miniMonitor.bind}
       >
@@ -433,7 +425,7 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
           <meshStandardMaterial color="#181a20" roughness={0.5} metalness={0.6} />
         </mesh>
         <group rotation={[-0.36, 0, 0]}>
-          <mesh castShadow receiveShadow>
+          <mesh>
             <boxGeometry args={[0.39, 0.118, 0.016]} />
             <meshStandardMaterial
               color="#14161c"
@@ -458,9 +450,9 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
         </group>
       </group>
 
-      {/* === RGB DESK MAT, 65% MECHANICAL KEYBOARD (ORANGE ESC) & GAMING MOUSE === */}
+      {/* === 4. RGB DESK MAT, INSTANCED 65% KEYBOARD & GAMING MOUSE === */}
       <group {...kbMouse.bind}>
-        <mesh position={[-1.56, DESK_TOP_Y + 0.003, 1.72]} receiveShadow>
+        <mesh position={[-1.81, DESK_TOP_Y + 0.003, -1.08]} receiveShadow>
           <boxGeometry args={[0.34, 0.005, 0.82]} />
           <meshStandardMaterial
             color="#111317"
@@ -469,7 +461,7 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
             emissive={kbMouse.isHighlighted ? '#1e293b' : '#000000'}
           />
         </mesh>
-        <mesh geometry={matPerimeterGeo} position={[-1.56, DESK_TOP_Y + 0.0045, 1.72]}>
+        <mesh geometry={matPerimeterGeo} position={[-1.81, DESK_TOP_Y + 0.0045, -1.08]}>
           <meshStandardMaterial
             ref={matRgbRef}
             color="#ff2d95"
@@ -479,9 +471,9 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
           />
         </mesh>
 
-        {/* 65% Mechanical Keyboard */}
-        <group position={[-1.56, DESK_TOP_Y + 0.012, 1.84]} rotation={[0, 0, -0.06]}>
-          <RoundedBox args={[0.106, 0.015, 0.305]} radius={0.003} smoothness={2} castShadow receiveShadow>
+        {/* 65% Mechanical Keyboard (Instanced keycaps = 1 draw call) */}
+        <group position={[-1.81, DESK_TOP_Y + 0.012, -0.96]} rotation={[0, 0, -0.06]}>
+          <RoundedBox args={[0.106, 0.015, 0.305]} radius={0.003} smoothness={1}>
             <meshStandardMaterial color="#181b22" roughness={0.42} metalness={0.35} />
           </RoundedBox>
           <mesh position={[0, 0.008, 0]}>
@@ -494,35 +486,28 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
               toneMapped={false}
             />
           </mesh>
-          {keycaps.map((k, idx) => (
-            <mesh key={idx} position={[k.x, 0.013, k.z]} castShadow>
-              <boxGeometry args={[0.015, 0.008, k.w]} />
-              <meshStandardMaterial
-                color={k.isEsc ? '#f97316' : '#262b36'}
-                roughness={0.48}
-                metalness={0.12}
-              />
-            </mesh>
-          ))}
+          <instancedMesh ref={keycapInstRef} args={[undefined, undefined, keycaps.length]}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial roughness={0.48} metalness={0.12} />
+          </instancedMesh>
         </group>
 
-        {/* White/Black RGB Sculpted Gaming Mouse */}
-        <group position={[-1.55, DESK_TOP_Y + 0.014, 1.48]}>
-          <mesh scale={[0.052, 0.022, 0.032]} castShadow receiveShadow>
-            <sphereGeometry args={[1, 20, 16]} />
+        {/* White/Black RGB Sculpted Gaming Mouse (Z = -1.32) */}
+        <group position={[-1.8, DESK_TOP_Y + 0.014, -1.32]}>
+          <mesh scale={[0.052, 0.022, 0.032]}>
+            <sphereGeometry args={[1, 14, 12]} />
             <meshStandardMaterial color="#14171f" roughness={0.32} metalness={0.18} />
           </mesh>
-          {/* White sculpted palm/button shell accent */}
           <mesh position={[-0.004, 0.008, 0]} scale={[0.042, 0.015, 0.028]}>
-            <sphereGeometry args={[1, 18, 14]} />
+            <sphereGeometry args={[1, 12, 10]} />
             <meshStandardMaterial color="#f1f5f9" roughness={0.28} metalness={0.08} />
           </mesh>
           <mesh position={[0.026, 0.012, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.006, 0.006, 0.005, 14]} />
+            <cylinderGeometry args={[0.006, 0.006, 0.005, 10]} />
             <meshStandardMaterial color="#111318" roughness={0.6} />
           </mesh>
           <mesh position={[-0.024, 0.005, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <torusGeometry args={[0.018, 0.0022, 8, 16, Math.PI]} />
+            <torusGeometry args={[0.018, 0.0022, 6, 12, Math.PI]} />
             <meshStandardMaterial
               ref={mouseRgbRef}
               color="#00f0ff"
@@ -533,6 +518,9 @@ export function GamingDesk({ monitorsPower: monitorsPowerProp }: GamingDeskProps
           </mesh>
         </group>
       </group>
+
+      {/* === 5. RIGHT WHITE OVAL SPEAKER (Z = -1.68) === */}
+      <EggSpeaker position={[-2.12, DESK_TOP_Y, -1.68]} rotationY={Math.PI / 2 - 0.35} />
     </group>
   );
 }

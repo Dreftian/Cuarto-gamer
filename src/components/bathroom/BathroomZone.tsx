@@ -7,6 +7,7 @@ import { ROOM_ZONES } from '../../types/room';
 import {
   BathroomShower,
   BathroomToilet,
+  BathroomTowelBench,
   BathroomVanityAndMirror,
 } from './BathroomFixtures';
 import { useBathroomInteraction } from './useBathroomInteraction';
@@ -23,10 +24,10 @@ function shiftHexHue(hex: string, hueShiftDeg: number): string {
 }
 
 /**
- * Baño en suite completo dentro de ROOM_ZONES.bathroom (X:[-0.05, 2.00], Y:[0, 2.85], Z:[2.75, 5.15]):
- * - Puerta en ROOM_ZONES.bathroomDoorway con bisagra en [1.45, 0, 2.75] y apertura suave
+ * Baño en suite amplio dentro de ROOM_ZONES.bathroom (X:[-0.10, 2.60], Y:[0, 2.85], Z:[2.65, 5.95]):
+ * - Puerta en ROOM_ZONES.bathroomDoorway con bisagra en [1.50, 0, 2.65] y apertura suave
  * - Piso porcelanato pizarra oscuro, muros cerámicos grises y techo oscuro con focos + LED cian/violeta
- * - Lavabo flotante con grifería cascada, espejo LED retroiluminado, sanitario y regadera walk-in
+ * - Lavabo amplio flotante, espejo LED retroiluminado, sanitario, regadera walk-in con banca y toallero mural
  */
 export function BathroomZone() {
   const textures = useMemo(() => getRoomTextures(), []);
@@ -51,13 +52,13 @@ export function BathroomZone() {
   const bounds = ROOM_ZONES.bathroom;
   const doorZone = ROOM_ZONES.bathroomDoorway;
 
-  const minX = bounds.min[0]; // -0.05
-  const maxX = bounds.max[0]; // 2.00
+  const minX = bounds.min[0]; // -0.10
+  const maxX = bounds.max[0]; // 2.60
   const maxY = bounds.max[1]; // 2.85
-  const minZ = bounds.min[2]; // 2.75
-  const maxZ = bounds.max[2]; // 5.15
-  const width = bounds.size[0]; // 2.05
-  const depth = bounds.size[2]; // 2.40
+  const minZ = bounds.min[2]; // 2.65
+  const maxZ = bounds.max[2]; // 5.95
+  const width = bounds.size[0]; // 2.70
+  const depth = bounds.size[2]; // 3.30
   const wallT = 0.1;
 
   // Inicializar ángulo de puerta al montar para evitar animación brusca al cargar
@@ -70,7 +71,7 @@ export function BathroomZone() {
 
   useFrame(({ clock }, delta) => {
     if (doorPivotRef.current) {
-      // Bisagra en [1.45, 0, 2.75]; +1.48 rad abre hacia adentro (+Z) sobre X≈1.41
+      // Bisagra en [1.50, 0, 2.65]; +1.48 rad abre hacia adentro (+Z) sobre X≈1.46
       const targetRot = bathroomDoorOpen ? 1.48 : 0;
       doorPivotRef.current.rotation.y = THREE.MathUtils.damp(
         doorPivotRef.current.rotation.y,
@@ -163,7 +164,7 @@ export function BathroomZone() {
         />
       </mesh>
 
-      {/* Muro trasero (Z = 5.15) segmentado limpiamente alrededor del nicho de regadera (X:[1.34,1.86], Y:[1.06,1.48]) */}
+      {/* Muro trasero (Z = 5.95) segmentado limpiamente alrededor del nicho de regadera (X:[1.62,2.18], Y:[1.06,1.48]) */}
       <group name="bathroom-wall-back">
         {/* Respaldo estructural exterior para sellar por detrás del nicho */}
         <mesh position={[bounds.center[0], maxY / 2, maxZ + 0.1]}>
@@ -194,9 +195,9 @@ export function BathroomZone() {
             roughness={0.62}
           />
         </mesh>
-        {/* Segmento izquierdo del nicho X:[-0.07, 1.34], Y:[1.06, 1.48] */}
-        <mesh position={[0.635, 1.27, maxZ + 0.04]} receiveShadow>
-          <boxGeometry args={[1.41, 0.42, 0.08]} />
+        {/* Segmento izquierdo del nicho X:[-0.12, 1.62], Y:[1.06, 1.48] */}
+        <mesh position={[0.75, 1.27, maxZ + 0.04]} receiveShadow>
+          <boxGeometry args={[1.74, 0.42, 0.08]} />
           <meshStandardMaterial
             map={textures.bathroomWall.map}
             normalMap={textures.bathroomWall.normalMap}
@@ -206,9 +207,9 @@ export function BathroomZone() {
             roughness={0.62}
           />
         </mesh>
-        {/* Segmento derecho del nicho X:[1.86, 2.02], Y:[1.06, 1.48] */}
-        <mesh position={[1.94, 1.27, maxZ + 0.04]} receiveShadow>
-          <boxGeometry args={[0.16, 0.42, 0.08]} />
+        {/* Segmento derecho del nicho X:[2.18, 2.62], Y:[1.06, 1.48] */}
+        <mesh position={[2.4, 1.27, maxZ + 0.04]} receiveShadow>
+          <boxGeometry args={[0.44, 0.42, 0.08]} />
           <meshStandardMaterial
             map={textures.bathroomWall.map}
             normalMap={textures.bathroomWall.normalMap}
@@ -220,10 +221,10 @@ export function BathroomZone() {
         </mesh>
       </group>
 
-      {/* Revestimiento cerámico interior en pared frontal (Z = 2.878) rodeando doorway [0.55..1.45] */}
+      {/* Revestimiento cerámico interior en pared frontal (Z = 2.778) rodeando doorway [0.60..1.50] */}
       <group name="bathroom-front-interior-cladding">
-        <mesh position={[0.25, maxY / 2, minZ + 0.128]} receiveShadow>
-          <boxGeometry args={[0.6, maxY, 0.014]} />
+        <mesh position={[(minX + doorZone.min[0]) / 2, maxY / 2, minZ + 0.128]} receiveShadow>
+          <boxGeometry args={[doorZone.min[0] - minX, maxY, 0.014]} />
           <meshStandardMaterial
             map={textures.bathroomWall.map}
             normalMap={textures.bathroomWall.normalMap}
@@ -287,10 +288,12 @@ export function BathroomZone() {
           </mesh>
         ))}
 
-        {/* 2 Focos empotrados en techo */}
+        {/* 4 Focos empotrados en techo */}
         {[
-          [0.58, maxY - 0.051, minZ + 0.78] as const,
-          [1.42, maxY - 0.051, minZ + 1.78] as const,
+          [0.58, maxY - 0.051, minZ + 1.05] as const,
+          [1.92, maxY - 0.051, minZ + 1.05] as const,
+          [0.58, maxY - 0.051, minZ + 2.45] as const,
+          [1.92, maxY - 0.051, minZ + 2.45] as const,
         ].map((pos, idx) => (
           <group key={idx} position={pos}>
             <mesh>
@@ -310,24 +313,24 @@ export function BathroomZone() {
 
         {/* Luz principal interior del baño + acento sutil violeta */}
         <pointLight
-          position={[bounds.center[0] - 0.05, 2.48, bounds.center[2] - 0.15]}
+          position={[bounds.center[0], 2.48, bounds.center[2] - 0.15]}
           color={spotlightColor}
-          intensity={bathroomLight ? 2.6 : 0.22}
-          distance={4.8}
+          intensity={bathroomLight ? 2.85 : 0.24}
+          distance={5.8}
           decay={2}
         />
         <pointLight
-          position={[1.4, 2.38, maxZ - 0.55]}
+          position={[1.86, 2.38, maxZ - 0.75]}
           color="#a855f7"
-          intensity={ceilingStrips ? 0.55 : 0}
-          distance={3.2}
+          intensity={ceilingStrips ? 0.65 : 0}
+          distance={3.8}
           decay={2}
         />
       </group>
 
       {/* ==================== PUERTA DEL BAÑO EN SUITE ==================== */}
       <group name="bathroom-door-assembly">
-        {/* Marco de puerta negro carbón/nogal en X:[0.55, 1.45], Z:2.75 */}
+        {/* Marco de puerta negro carbón/nogal en X:[0.60, 1.50], Z:2.65 */}
         <mesh position={[doorZone.min[0] + 0.018, doorZone.max[1] / 2, minZ + 0.065]} castShadow>
           <boxGeometry args={[0.036, doorZone.max[1], 0.15]} />
           <meshStandardMaterial color="#1c1f26" roughness={0.55} metalness={0.2} />
@@ -397,6 +400,7 @@ export function BathroomZone() {
       <BathroomVanityAndMirror />
       <BathroomToilet />
       <BathroomShower />
+      <BathroomTowelBench />
     </group>
   );
 }

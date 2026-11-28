@@ -1,13 +1,17 @@
 import { create } from 'zustand';
-import type {
-  AvatarCameraView,
-  AvatarPose,
-  CameraPresetId,
-  InteractiveItemId,
-  LightingPreset,
-  NanoleafMode,
-  RoomToggleKey,
+import {
+  VIDEO_TOUR_KEYFRAMES,
+  type AvatarCameraView,
+  type AvatarPose,
+  type CameraPresetId,
+  type InteractiveItemId,
+  type LightingPreset,
+  type NanoleafMode,
+  type QualityMode,
+  type RoomToggleKey,
 } from '../types/room';
+
+export type { QualityMode };
 
 export interface LightingPresetProfile {
   label: string;
@@ -155,6 +159,10 @@ export interface RoomState {
   activeCameraPreset: CameraPresetId;
   walkMode: boolean;
   rgbHueShift: number;
+  qualityMode: QualityMode;
+  videoTourActive: boolean;
+  videoTourPaused: boolean;
+  videoTourLabel: string;
 
   // Acciones
   setLightingPreset: (preset: LightingPreset) => void;
@@ -168,6 +176,11 @@ export interface RoomState {
   setCameraPreset: (preset: CameraPresetId) => void;
   setWalkMode: (enabled: boolean) => void;
   setRgbHueShift: (shift: number) => void;
+  setQualityMode: (mode: QualityMode) => void;
+  startVideoTour: () => void;
+  stopVideoTour: () => void;
+  toggleVideoTourPause: () => void;
+  setVideoTourLabel: (label: string) => void;
   resetDefaults: () => void;
 }
 
@@ -198,6 +211,10 @@ const DEFAULT_STATE = {
   activeCameraPreset: 'overview' as CameraPresetId,
   walkMode: false,
   rgbHueShift: 0,
+  qualityMode: 'auto' as QualityMode,
+  videoTourActive: false,
+  videoTourPaused: false,
+  videoTourLabel: VIDEO_TOUR_KEYFRAMES[0].label,
 };
 
 const NANOLEAF_CYCLE: readonly NanoleafMode[] = [
@@ -277,6 +294,7 @@ export const useRoomStore = create<RoomState>((set) => ({
       avatarPose: pose,
       avatarCameraView: view ?? state.avatarCameraView,
       walkMode: pose === 'none' ? state.walkMode : false,
+      videoTourActive: pose === 'none' ? state.videoTourActive : false,
       chairSwivel: pose === 'seated' ? false : state.chairSwivel,
     })),
 
@@ -284,17 +302,35 @@ export const useRoomStore = create<RoomState>((set) => ({
     set((state) => ({
       avatarCameraView: state.avatarCameraView === 'third-person' ? 'first-person' : 'third-person',
       walkMode: false,
+      videoTourActive: false,
     })),
 
   selectItem: (id) => set({ selectedItem: id }),
   hoverItem: (id) => set({ hoveredItem: id }),
   setCameraPreset: (preset) =>
-    set({ activeCameraPreset: preset, walkMode: false }),
+    set({ activeCameraPreset: preset, walkMode: false, videoTourActive: false }),
   setWalkMode: (enabled) =>
     set((state) => ({
       walkMode: enabled,
       avatarPose: enabled ? 'none' : state.avatarPose,
+      videoTourActive: enabled ? false : state.videoTourActive,
     })),
   setRgbHueShift: (shift) => set({ rgbHueShift: ((shift % 360) + 360) % 360 }),
+  setQualityMode: (mode) => set({ qualityMode: mode }),
+  startVideoTour: () =>
+    set({
+      videoTourActive: true,
+      videoTourPaused: false,
+      videoTourLabel: VIDEO_TOUR_KEYFRAMES[0].label,
+      walkMode: false,
+      avatarPose: 'none',
+      activeCameraPreset: 'overview',
+      doorOpen: true,
+      bathroomDoorOpen: true,
+    }),
+  stopVideoTour: () => set({ videoTourActive: false, videoTourPaused: false }),
+  toggleVideoTourPause: () =>
+    set((state) => ({ videoTourPaused: !state.videoTourPaused })),
+  setVideoTourLabel: (label) => set({ videoTourLabel: label }),
   resetDefaults: () => set({ ...DEFAULT_STATE }),
 }));

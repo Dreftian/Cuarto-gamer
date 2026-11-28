@@ -12,9 +12,9 @@ export interface MediaConsoleAndTVProps {
 }
 
 /**
- * Right-wall entertainment zone: 85" OLED wall-mounted TV centered over the 3 RGB strips,
- * white 3-drawer media console on 4 block feet (ROOM_ZONES.tvConsole), twin amber lamps with
- * black faceted caps, sculpted DualSense controller, and curved-fin PlayStation 5 console.
+ * Forward Right-Wall entertainment zone: 85" OLED wall-mounted TV (`ROOM_ZONES.tvScreen`),
+ * white 3-drawer media console on 4 block feet (`ROOM_ZONES.tvConsole`), twin amber lamps with
+ * black hexagonal faceted caps, DualSense controller, and curved-fin PlayStation 5 console.
  */
 export function MediaConsoleAndTV({
   castShadow = true,
@@ -26,7 +26,6 @@ export function MediaConsoleAndTV({
 
   const textures = useMemo(() => getRoomTextures(), []);
 
-  // Clicking TV opens InspectorModal without unexpectedly turning off the screen
   const tvHit = useLivingInteraction({ itemId: 'tv' });
   const lampsHit = useLivingInteraction({
     itemId: 'lamps',
@@ -47,7 +46,7 @@ export function MediaConsoleAndTV({
       bevelEnabled: true,
       bevelThickness: 0.003,
       bevelSize: 0.003,
-      bevelSegments: 2,
+      bevelSegments: 1,
     });
     extrude.center();
     return extrude;
@@ -62,20 +61,20 @@ export function MediaConsoleAndTV({
   const tvBounds = ROOM_ZONES.tvScreen;
   const conBounds = ROOM_ZONES.tvConsole;
 
-  const tvX = tvBounds.center[0]; // 1.92 (screen face at ~1.907, wall mount flush at 1.98)
+  const tvX = tvBounds.center[0]; // 2.275 (flush against X=2.35 right wall)
   const tvCenterY = tvBounds.center[1]; // 1.48
-  const tvCenterZ = tvBounds.center[2]; // -1.30
-  const tvWidth = tvBounds.size[2] - 0.02; // 1.74
+  const tvCenterZ = tvBounds.center[2]; // 0.94
+  const tvWidth = tvBounds.size[2] - 0.02; // 1.58
   const tvHeight = tvBounds.size[1] - 0.02; // 1.10
 
-  const conCenterX = conBounds.center[0]; // 1.75
-  const conCenterZ = conBounds.center[2]; // -0.89
-  const conDepth = conBounds.size[0] - 0.02; // 0.44
-  const conLength = conBounds.size[2] - 0.02; // 2.60
+  const conCenterX = conBounds.center[0]; // 2.105
+  const conCenterZ = conBounds.center[2]; // 0.94
+  const conDepth = conBounds.size[0] - 0.02; // 0.43
+  const conLength = conBounds.size[2] - 0.02; // 1.78
   const conTopY = 0.48;
 
-  const drawerWidth = 1.38;
-  const sideDoorWidth = (conLength - drawerWidth - 0.04) / 2;
+  const drawerWidth = conLength * 0.54; // ~0.96
+  const sideDoorWidth = (conLength - drawerWidth - 0.04) / 2; // ~0.39
   const sideDoorOffset = drawerWidth / 2 + 0.02 + sideDoorWidth / 2;
 
   const tvHighlight = tvHit.isHovered || tvHit.isSelected ? 0.12 : 0;
@@ -98,15 +97,15 @@ export function MediaConsoleAndTV({
           <pointLight
             position={[-0.25, 0, 0]}
             color="#a78bfa"
-            intensity={1.15}
-            distance={2.6}
+            intensity={1.1}
+            distance={2.5}
             decay={2}
           />
         )}
 
         {/* Slim rear VESA mount bracket */}
-        <mesh position={[0.036, 0, 0]} castShadow={castShadow}>
-          <boxGeometry args={[0.044, 0.34, 0.46]} />
+        <mesh position={[0.036, 0, 0]}>
+          <boxGeometry args={[0.044, 0.34, 0.44]} />
           <meshStandardMaterial color="#111216" roughness={0.55} metalness={0.45} />
         </mesh>
 
@@ -114,7 +113,7 @@ export function MediaConsoleAndTV({
         <RoundedBox
           args={[0.024, tvHeight, tvWidth]}
           radius={0.005}
-          smoothness={2}
+          smoothness={1}
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
@@ -155,15 +154,15 @@ export function MediaConsoleAndTV({
 
       {/* ==================== WHITE MEDIA CONSOLE (4 short block feet) ==================== */}
       <group name="media-console">
-        {/* 4 short white block feet matching frame_036.png */}
+        {/* 4 short white block feet */}
         {[
           [conCenterX - conDepth / 2 + 0.045, 0.022, conCenterZ - conLength / 2 + 0.055],
           [conCenterX - conDepth / 2 + 0.045, 0.022, conCenterZ + conLength / 2 - 0.055],
           [conCenterX + conDepth / 2 - 0.045, 0.022, conCenterZ - conLength / 2 + 0.055],
           [conCenterX + conDepth / 2 - 0.045, 0.022, conCenterZ + conLength / 2 - 0.055],
         ].map(([fx, fy, fz], idx) => (
-          <mesh key={idx} position={[fx, fy, fz]} castShadow={castShadow} receiveShadow={receiveShadow}>
-            <boxGeometry args={[0.06, 0.044, 0.09]} />
+          <mesh key={idx} position={[fx, fy, fz]} receiveShadow={receiveShadow}>
+            <boxGeometry args={[0.06, 0.044, 0.085]} />
             <meshStandardMaterial color="#e6e8ee" roughness={0.45} />
           </mesh>
         ))}
@@ -172,7 +171,7 @@ export function MediaConsoleAndTV({
         <RoundedBox
           args={[conDepth, conTopY - 0.044, conLength]}
           radius={0.007}
-          smoothness={2}
+          smoothness={1}
           position={[conCenterX, 0.044 + (conTopY - 0.044) / 2, conCenterZ]}
           castShadow={castShadow}
           receiveShadow={receiveShadow}
@@ -180,7 +179,7 @@ export function MediaConsoleAndTV({
           <meshStandardMaterial color="#f2f3f6" roughness={0.38} metalness={0.03} />
         </RoundedBox>
 
-        {/* Subtle top-trim shadow groove across the entire front face */}
+        {/* Subtle top-trim shadow groove across front face */}
         <mesh position={[conBounds.min[0] + 0.004, conTopY - 0.028, conCenterZ]}>
           <boxGeometry args={[0.008, 0.005, conLength - 0.01]} />
           <meshStandardMaterial color="#9ca3af" roughness={0.5} />
@@ -192,18 +191,15 @@ export function MediaConsoleAndTV({
             <RoundedBox
               args={[0.016, 0.118, drawerWidth]}
               radius={0.004}
-              smoothness={2}
-              castShadow={castShadow}
+              smoothness={1}
               receiveShadow={receiveShadow}
             >
               <meshStandardMaterial color="#f6f7fa" roughness={0.38} />
             </RoundedBox>
-            {/* Slim recessed metallic horizontal bar handle */}
             <mesh position={[-0.009, 0.022, 0]}>
-              <boxGeometry args={[0.006, 0.007, 0.56]} />
+              <boxGeometry args={[0.006, 0.007, 0.42]} />
               <meshStandardMaterial color="#64748b" roughness={0.4} metalness={0.6} />
             </mesh>
-            {/* Thin horizontal reveal line */}
             <mesh position={[-0.004, 0.062, 0]}>
               <boxGeometry args={[0.01, 0.006, drawerWidth]} />
               <meshStandardMaterial color="#252932" roughness={0.85} />
@@ -217,9 +213,8 @@ export function MediaConsoleAndTV({
             key={idx}
             args={[0.016, 0.38, sideDoorWidth]}
             radius={0.004}
-            smoothness={2}
+            smoothness={1}
             position={[conBounds.min[0] + 0.007, 0.25, sideZ]}
-            castShadow={castShadow}
             receiveShadow={receiveShadow}
           >
             <meshStandardMaterial color="#f5f6f9" roughness={0.38} />
@@ -229,17 +224,17 @@ export function MediaConsoleAndTV({
 
       {/* ==================== TWIN AMBER PILLAR LAMPS (black faceted caps) ==================== */}
       <group name="console-amber-lamps" {...lampsHit.handlers}>
-        {[conBounds.min[2] + 0.3, conBounds.min[2] + 0.47].map((lampZ, idx) => (
+        {[conBounds.min[2] + 0.22, conBounds.min[2] + 0.37].map((lampZ, idx) => (
           <group key={idx} position={[conCenterX - 0.03, conTopY, lampZ]}>
             {/* Black hexagonal faceted bottom cap */}
-            <mesh position={[0, 0.015, 0]} castShadow={castShadow}>
+            <mesh position={[0, 0.015, 0]}>
               <cylinderGeometry args={[0.044, 0.046, 0.03, 6]} />
               <meshStandardMaterial color="#14161b" roughness={0.42} metalness={0.45} />
             </mesh>
 
             {/* Warm amber/gold glowing frosted cylinder */}
-            <mesh position={[0, 0.132, 0]} castShadow={castShadow}>
-              <cylinderGeometry args={[0.037, 0.037, 0.205, 24]} />
+            <mesh position={[0, 0.132, 0]}>
+              <cylinderGeometry args={[0.037, 0.037, 0.205, 16]} />
               <meshStandardMaterial
                 color={lamps ? '#ffbe55' : '#e5e0d5'}
                 emissive={lamps ? '#ff9918' : '#000000'}
@@ -249,7 +244,7 @@ export function MediaConsoleAndTV({
             </mesh>
 
             {/* Black hexagonal faceted top cap */}
-            <mesh position={[0, 0.247, 0]} castShadow={castShadow}>
+            <mesh position={[0, 0.247, 0]}>
               <cylinderGeometry args={[0.044, 0.044, 0.028, 6]} />
               <meshStandardMaterial color="#14161b" roughness={0.42} metalness={0.45} />
             </mesh>
@@ -258,10 +253,10 @@ export function MediaConsoleAndTV({
 
         {lamps && (
           <pointLight
-            position={[conCenterX - 0.13, conTopY + 0.26, conBounds.min[2] + 0.39]}
+            position={[conCenterX - 0.13, conTopY + 0.26, conBounds.min[2] + 0.3]}
             color="#ffaa38"
-            intensity={1.5}
-            distance={2.4}
+            intensity={1.45}
+            distance={2.3}
             decay={2}
           />
         )}
@@ -269,12 +264,12 @@ export function MediaConsoleAndTV({
 
       {/* ==================== PS5 DUALSENSE & CURVED-FIN PS5 ==================== */}
       <group name="ps5-and-dualsense" {...ps5Hit.handlers}>
-        {/* White & black PS5 DualSense controller on center-left of console */}
+        {/* White & black PS5 DualSense controller */}
         <group
-          position={[conCenterX - 0.09, conTopY + 0.016, conBounds.min[2] + 0.92]}
+          position={[conCenterX - 0.09, conTopY + 0.016, conBounds.min[2] + 0.68]}
           rotation={[0, -1.28, 0]}
         >
-          <RoundedBox args={[0.108, 0.024, 0.068]} radius={0.008} smoothness={3} castShadow={castShadow}>
+          <RoundedBox args={[0.108, 0.024, 0.068]} radius={0.008} smoothness={1}>
             <meshStandardMaterial
               color="#f3f4f6"
               roughness={0.38}
@@ -287,9 +282,8 @@ export function MediaConsoleAndTV({
               key={idx}
               position={[gx, -0.005, 0.025]}
               rotation={[0.35, 0, idx === 0 ? 0.22 : -0.22]}
-              castShadow={castShadow}
             >
-              <capsuleGeometry args={[0.015, 0.034, 6, 12]} />
+              <capsuleGeometry args={[0.015, 0.034, 4, 8]} />
               <meshStandardMaterial color="#f3f4f6" roughness={0.4} />
             </mesh>
           ))}
@@ -298,8 +292,8 @@ export function MediaConsoleAndTV({
             <meshStandardMaterial color="#14161b" roughness={0.32} />
           </mesh>
           {[-0.018, 0.018].map((sx, idx) => (
-            <mesh key={idx} position={[sx, 0.014, 0.014]} castShadow={castShadow}>
-              <cylinderGeometry args={[0.008, 0.009, 0.01, 14]} />
+            <mesh key={idx} position={[sx, 0.014, 0.014]}>
+              <cylinderGeometry args={[0.008, 0.009, 0.01, 10]} />
               <meshStandardMaterial color="#181b21" roughness={0.5} />
             </mesh>
           ))}
@@ -319,20 +313,18 @@ export function MediaConsoleAndTV({
 
         {/* Vertical PlayStation 5 (PS5) with sculpted curved outer fins */}
         <group
-          position={[conCenterX - 0.01, conTopY, conBounds.max[2] - 0.3]}
+          position={[conCenterX - 0.01, conTopY, conBounds.max[2] - 0.24]}
           rotation={[0, -0.24, 0]}
         >
-          {/* Circular matte-black stand base */}
-          <mesh position={[0, 0.008, 0]} castShadow={castShadow} receiveShadow={receiveShadow}>
-            <cylinderGeometry args={[0.072, 0.078, 0.016, 28]} />
+          <mesh position={[0, 0.008, 0]} receiveShadow={receiveShadow}>
+            <cylinderGeometry args={[0.072, 0.078, 0.016, 18]} />
             <meshStandardMaterial color="#111318" roughness={0.45} metalness={0.2} />
           </mesh>
 
-          {/* Glossy piano-black curved inner core */}
           <RoundedBox
             args={[0.22, 0.365, 0.064]}
             radius={0.012}
-            smoothness={3}
+            smoothness={1}
             position={[0, 0.198, 0]}
             castShadow={castShadow}
             receiveShadow={receiveShadow}
@@ -340,7 +332,6 @@ export function MediaConsoleAndTV({
             <meshStandardMaterial color="#0b0d12" roughness={0.14} metalness={0.25} />
           </RoundedBox>
 
-          {/* Sculpted flared white outer fins */}
           {[-0.042, 0.042].map((plateZ, idx) => (
             <mesh
               key={idx}
@@ -360,7 +351,6 @@ export function MediaConsoleAndTV({
             </mesh>
           ))}
 
-          {/* Signature blue/white vertical LED accent strips inside the front collar */}
           {[-0.031, 0.031].map((ledZ, idx) => (
             <mesh key={idx} position={[-0.112, 0.215, ledZ]}>
               <boxGeometry args={[0.005, 0.31, 0.005]} />

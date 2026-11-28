@@ -1,22 +1,25 @@
 # Cuarto Gamer 3D — DopeGamingSetup
 
-Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basado en `Cuarto.mp4`), con iluminación neón atmosférica, **baño en suite** totalmente funcional, **avatar interactivo** con poses en silla y cama (1ra y 3ra persona), inspector de objetos en 3D y controles responsivos para **escritorio, tablet y móvil**.
+Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basado en `Cuarto.mp4`), con piso de madera oscura, iluminación neón atmosférica, **baño amplio en suite** totalmente funcional, **avatar interactivo** con poses en silla y cama (1ra y 3ra persona), **Modo Video** cinematográfico automático, selector de **Calidad Gráfica** (`Auto / Alta / Fluida`), inspector de objetos en 3D y controles responsivos para **escritorio, tablet y móvil**.
 
 ---
 
 ## Características Principales
 
-- **Dormitorio Gamer Fiel al Video (`4.1m × 5.5m × 2.85m`)**:
-  - **Setup Gamer**: Escritorio con cajonera Alex de 5 cajones, monitor curvo ultrawide de 34" (juego de carreras), monitor vertical de 24" (Discord), mini pantalla ultrawide inferior (arte cyberpunk), teclado mecánico 65%, mouse RGB, audífonos, parlantes, lata de Coca-Cola y silla ergonómica **DOPEGAMINGSETUP** giratoria.
-  - **PC Gamer Panorámico**: Gabinete blanco con cristal templado, 4 ventiladores RGB arcoíris, bomba AIO líquida, GPU RGB y réplica de superdeportivo blanco en la parte superior.
-  - **Pared y Techo Neón**: Paneles triangulares **Nanoleaf 'M'** interactivos, panel geométrico 3D dorado detrás de los monitores, 3 canales LED RGB continuos (magenta, violeta y cian) que recorren pared-techo-pared, techo galaxia empotrado con estrellas centelleantes y 4 focos LED.
-  - **Zona de Descanso y Entretenimiento**: TV OLED de 85" sobre paneles hexagonales acústicos (gameplay FPS de *Champs Network*), consola PS5 + DualSense, lámparas cilíndricas ámbar, lengua de suegra en maceta, vitrina curva de 5 niveles con figuras coleccionables (Dragón, Goku, Iron Man, Gundam y cajas Pop), cama plataforma con manta satinada y clóset blanco con 7 repisas abiertas.
-- **Baño en Suite (`X:[-0.05, 2.00], Z:[2.75, 5.15]`)**:
-  - Puerta independiente hacia el baño, pisos y paredes de loseta/pizarra procedural, lavamanos flotante con llave interactiva (flujo de agua animado), espejo con aro LED retroiluminado, sanitario moderno y cabina de regadera con cristal templado y lluvia activa.
+- **Dormitorio Gamer Fiel al Video (`4.70m × 5.30m × 2.85m`)**:
+  - **Piso y Alfombra Central**: Duelas de madera oscura espresso/ébano satinada (`darkWoodFloor`) con alfombra gris texturizada rectangular en el centro de la habitación.
+  - **Pared Izquierda — Setup Gamer (`X = -2.35`)**: Escritorio negro con cajonera blanca Alex de **4 cajones** (lata de Coca-Cola y audífonos encima), iluminación LED rojo/naranja bajo el escritorio, monitor curvo ultrawide de 34" (juego de carreras), monitor vertical de 24" (Discord), mini pantalla ultrawide inferior (arte cyberpunk), parlantes blancos, teclado mecánico 65%, mouse RGB, silla ergonómica **DOPEGAMINGSETUP** giratoria, panel geométrico 3D dorado detrás de los monitores, paneles triangulares **Nanoleaf 'M'** y **PC Gamer Panorámico** en la esquina trasera con 4 ventiladores RGB arcoíris y auto deportivo blanco a escala en la parte superior.
+  - **Pared del Fondo (`Z = -2.65`, izquierda a derecha)**: Clóset blanco con puertas corredizas y columna derecha de repisas abiertas, mesa de noche blanca de **1 cajón** en nicho cian-púrpura con florero de ramas y libros, y **cama doble** orientada hacia el frente (`+Z`) bajo un panel oscuro con **3 tiras LED RGB escalonadas** (`cian`, `violeta`, `magenta`).
+  - **Pared Derecha (`X = +2.35`)**: Cortinas largas gris oscuro de piso a techo junto a la cama, vitrina curva de 5 niveles con figuras coleccionables (Dragón, Goku, Iron Man, Gundam y cajas Pop), TV OLED de 85" sobre paneles acústicos hexagonales (gameplay FPS de *Champs Network*), consola PS5 + DualSense, lámparas cilíndricas ámbar, lengua de suegra en maceta y espejo alto en la esquina frente-derecha.
+  - **Techo Galaxia y Puerta Principal**: Panel estrellado empotrado sobre el clóset y la silla gamer, continuación en 90° de las 3 tiras RGB sobre la cama, 4 focos empotrados y puerta principal de nogal en el frente izquierdo con amplio margen libre respecto al escritorio.
+- **Baño Amplio en Suite (`2.70m × 3.30m`, `X:[-0.10, 2.60], Z:[2.65, 5.95]`)**:
+  - Puerta independiente hacia el baño, pisos y paredes de loseta/pizarra procedural, lavamanos flotante amplio con llave interactiva (flujo de agua animado), espejo con aro LED retroiluminado, sanitario moderno, toallero con banca de madera y cabina walk-in de cristal templado con regadera de lluvia activa.
+- **Modo Video Automático (`R`)**:
+  - Recorrido cinematográfico continuo por las 11 zonas principales del dormitorio y baño con apertura automática de puertas, controles de Pausa/Reanudar y Reiniciar, e indicador en pantalla de la zona filmada.
 - **Avatar Interactivo (`Sentarse en silla` / `Echarse en cama`)**:
-  - Personaje 3D articulado que se sienta frente al setup gamer o se recuesta en la cama mirando hacia el TV, con cambio instantáneo entre vista en **3ra Persona** y **1ra Persona** (con giro libre mediante arrastre).
-- **Motor Visual y Texturas Procedurales**:
-  - Postprocesado con **Bloom** selectivo, **Vignette**, mapeo tonal **ACES Filmic**, sombras suaves y reflejos en piso porcelánico negro y espejos sin usar imágenes externas (todas las pantallas, madera, alfombra, losetas, lata y bordados se generan en Canvas2D).
+  - Personaje 3D articulado que se sienta frente al setup gamer o se recuesta en la cama mirando hacia el cuarto, con cambio instantáneo entre vista en **3ra Persona** y **1ra Persona** (con giro libre mediante arrastre).
+- **Motor Visual, Calidad Gráfica y Texturas Procedurales**:
+  - Selector **Calidad Gráfica (`Auto / Alta / Fluida`)** que adapta resolución (`dpr`), sombras de contacto, reflejos y postprocesado (**Bloom** selectivo, **Vignette**, **ACES Filmic**) tanto en PC como en dispositivos móviles, usando texturas Canvas2D generadas 100% en código sin imágenes externas.
 - **Interfaz 100% en Español (Latinoamérica) y Responsiva**:
   - Barra inferior deslizable de vistas rápidas, hoja inferior (*bottom sheet*) en móvil/tablet, panel lateral en escritorio, inspector interactivo al hacer clic sobre 29 elementos de la habitación y D-pad táctil virtual en **Modo Caminar**.
 
@@ -27,7 +30,7 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
 - **React 19** + **TypeScript**
 - **Three.js** + **@react-three/fiber** + **@react-three/drei**
 - **@react-three/postprocessing** + **postprocessing**
-- **Zustand** (gestión de estado global de iluminación, dispositivos, cámara y poses)
+- **Zustand** (gestión de estado global de iluminación, calidad gráfica, Modo Video, baño, poses y cámara)
 - **Tailwind CSS v4** + **Lucide React**
 - **Vite 6**
 
@@ -45,18 +48,18 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
     ├── index.css                  # Estilos base y Tailwind CSS v4
     ├── main.tsx                   # Punto de entrada React
     ├── types/
-    │   └── room.ts                # Dimensiones, zonas sin solapamiento, cámaras y catálogo de 29 ítems
+    │   └── room.ts                # Dimensiones, zonas sin solapamiento, cámaras, keyframes de video y 29 ítems
     ├── state/
-    │   └── roomStore.ts           # Store Zustand (presets de luz, toggles, baño, poses y cámara)
+    │   └── roomStore.ts           # Store Zustand (presets de luz, calidad gráfica, Modo Video, baño y poses)
     ├── textures/
-    │   └── proceduralTextures.ts  # Generadores CanvasTexture (pantallas, losetas, madera, alfombra, etc.)
+    │   └── proceduralTextures.ts  # Generadores CanvasTexture (madera oscura, pantallas, losetas, alfombra, etc.)
     └── components/
         ├── avatar/                # Personaje 3D articulado (GamerAvatar, AvatarBodyParts)
-        ├── bathroom/              # Baño en suite completo (BathroomZone)
-        ├── desk/                  # Escritorio, monitores, PC RGB, silla y vitrina coleccionable
+        ├── bathroom/              # Baño amplio en suite (BathroomZone, BathroomFixtures)
+        ├── desk/                  # Escritorio 4 cajones, monitores, PC RGB, silla y vitrina coleccionable
         ├── living/                # Cama, clóset, mesa de noche, mueble de TV, PS5 y planta
         ├── room/                  # Cascarón arquitectónico, techo galaxia, cortinas, puertas y Nanoleaf 'M'
-        ├── scene/                 # Escena R3F (GamerRoomScene) y controlador de cámara (CameraRig)
+        ├── scene/                 # Escena R3F (GamerRoomScene) y controlador de cámara/video (CameraRig)
         └── ui/                    # HUD responsivo, InspectorModal y controles táctiles (MobileControls)
 ```
 
@@ -69,6 +72,7 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
 | **Clic / Toque en objeto** | Abre el inspector del elemento con especificaciones y controles rápidos |
 | **Arrastrar / Rueda / Pellizco** | Orbitar y hacer zoom alrededor de la habitación (`Modo Órbita`) |
 | **`1` – `9`** | Cambiar entre las 9 vistas de cámara (`Entrada Video`, `Setup Gamer`, `PC Panorámico`, `TV y PS5`, `Cama y Clóset`, `Vitrina`, `Techo Galaxia`, `Baño en Suite`, `Vista Libre`) |
+| **`R`** | Iniciar / salir de **Modo Video** (tour cinematográfico automático) |
 | **`F`** | Activar / desactivar **Modo Caminar** (`WASD` o flechas en PC; D-pad virtual en móvil) |
 | **`V`** | Alternar entre **3ra Persona** y **1ra Persona** cuando el avatar está sentado o acostado |
 | **`N`** | Cambiar patrón / estado de los paneles **Nanoleaf 'M'** |
@@ -77,7 +81,7 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
 | **`T`** | Encender / apagar la **pantalla TV** |
 | **`H`** | Ocultar / mostrar toda la interfaz (`HUD`) |
 | **`?`** | Mostrar ayuda de atajos en pantalla |
-| **`Esc`** | Cerrar inspector, salir de Modo Caminar o levantar al avatar |
+| **`Esc`** | Cerrar inspector, salir de Modo Video / Caminar o levantar al avatar |
 
 ---
 

@@ -1247,6 +1247,99 @@ export function createBathroomWallTextures(): {
   };
 }
 
+/**
+ * 13. Piso del Dormitorio: Duelas de Madera Oscura Espresso / Ébano con acabado satinado (1024x1024).
+ */
+export function createDarkWoodFloorTextures(): {
+  map: THREE.CanvasTexture;
+  normalMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  const size = 1024;
+  const cols = 4; // 4 columnas de tablones por hoja
+  const colW = size / cols;
+  const plankH = 256;
+  const rand = seededRandom(6420);
+
+  const [cCan, cCtx] = createCanvas(size, size);
+  const [nCan, nCtx] = createCanvas(size, size);
+  const [rCan, rCtx] = createCanvas(size, size);
+
+  // Juntas oscuras base
+  cCtx.fillStyle = '#0c0806';
+  cCtx.fillRect(0, 0, size, size);
+  nCtx.fillStyle = 'rgb(128, 128, 255)';
+  nCtx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = 'rgb(215, 215, 215)';
+  rCtx.fillRect(0, 0, size, size);
+
+  for (let cx = 0; cx < cols; cx++) {
+    const stagger = (cx % 2) * (plankH * 0.5);
+    for (let py = -plankH; py < size; py += plankH) {
+      const x0 = cx * colW + 3;
+      const y0 = py + stagger + 3;
+      const w = colW - 6;
+      const h = plankH - 6;
+
+      // Tono base nogal/espresso oscuro con ligera variación por tablón
+      const plankShift = (rand() - 0.5) * 8;
+      const baseR = Math.round(35 + plankShift);
+      const baseG = Math.round(24 + plankShift * 0.7);
+      const baseB = Math.round(18 + plankShift * 0.5);
+      cCtx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
+      cCtx.fillRect(x0, y0, w, h);
+
+      // Veta longitudinal fina de madera oscura
+      for (let gx = 0; gx < w; gx += 2) {
+        const wave = Math.sin((gx + cx * 19) * 0.08) * 5 + (rand() - 0.5) * 7;
+        const r = Math.max(16, Math.min(62, Math.round(baseR + wave)));
+        const g = Math.max(10, Math.min(44, Math.round(baseG + wave * 0.68)));
+        const b = Math.max(7, Math.min(34, Math.round(baseB + wave * 0.48)));
+        cCtx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        cCtx.fillRect(x0 + gx, y0, 2, h);
+
+        const nx = Math.max(112, Math.min(144, Math.round(128 + wave * 0.9)));
+        nCtx.fillStyle = `rgb(${nx}, 128, 255)`;
+        nCtx.fillRect(x0 + gx, y0, 2, h);
+      }
+
+      // Rayas orgánicas sutiles en la madera
+      for (let s = 0; s < 10; s++) {
+        const sx = x0 + rand() * w;
+        const sy = y0 + rand() * (h * 0.5);
+        const sh = 40 + rand() * (h * 0.45);
+        cCtx.strokeStyle = 'rgba(10, 6, 4, 0.34)';
+        cCtx.lineWidth = 1 + rand() * 1.4;
+        cCtx.beginPath();
+        cCtx.moveTo(sx, sy);
+        cCtx.bezierCurveTo(sx + 4, sy + sh * 0.3, sx - 4, sy + sh * 0.7, sx, sy + sh);
+        cCtx.stroke();
+      }
+
+      // Acabado satinado (roughness ~0.35 - 0.46 -> 90 - 118)
+      const rv = Math.round(92 + rand() * 24);
+      rCtx.fillStyle = `rgb(${rv}, ${rv}, ${rv})`;
+      rCtx.fillRect(x0, y0, w, h);
+
+      // Bisel micro-marcado en juntas del tablón
+      nCtx.fillStyle = 'rgb(128, 165, 255)';
+      nCtx.fillRect(x0, y0, w, 3);
+      nCtx.fillStyle = 'rgb(128, 91, 255)';
+      nCtx.fillRect(x0, y0 + h - 3, w, 3);
+      nCtx.fillStyle = 'rgb(91, 128, 255)';
+      nCtx.fillRect(x0, y0, 3, h);
+      nCtx.fillStyle = 'rgb(165, 128, 255)';
+      nCtx.fillRect(x0 + w - 3, y0, 3, h);
+    }
+  }
+
+  return {
+    map: finalizeTexture(cCan, { srgb: true, repeatX: 2.5, repeatY: 2.8 }),
+    normalMap: finalizeTexture(nCan, { srgb: false, repeatX: 2.5, repeatY: 2.8 }),
+    roughnessMap: finalizeTexture(rCan, { srgb: false, repeatX: 2.5, repeatY: 2.8 }),
+  };
+}
+
 export interface RoomTextureBundle {
   tvGameplay: THREE.CanvasTexture;
   mainMonitor: THREE.CanvasTexture;
@@ -1259,6 +1352,11 @@ export interface RoomTextureBundle {
     roughnessMap: THREE.CanvasTexture;
   };
   floorTile: {
+    map: THREE.CanvasTexture;
+    normalMap: THREE.CanvasTexture;
+    roughnessMap: THREE.CanvasTexture;
+  };
+  darkWoodFloor: {
     map: THREE.CanvasTexture;
     normalMap: THREE.CanvasTexture;
     roughnessMap: THREE.CanvasTexture;
@@ -1299,6 +1397,7 @@ export function getRoomTextures(): RoomTextureBundle {
       starfield: createStarfieldTexture(),
       rug: createRugTexture(),
       floorTile: createFloorTileTextures(),
+      darkWoodFloor: createDarkWoodFloorTextures(),
       woodDoor: createWoodDoorTexture(),
       chairLogoLight: createChairLogoTexture('light'),
       chairLogoDark: createChairLogoTexture('dark'),
@@ -1323,6 +1422,9 @@ export function disposeRoomTextures(): void {
   cachedBundle.floorTile.map.dispose();
   cachedBundle.floorTile.normalMap.dispose();
   cachedBundle.floorTile.roughnessMap.dispose();
+  cachedBundle.darkWoodFloor.map.dispose();
+  cachedBundle.darkWoodFloor.normalMap.dispose();
+  cachedBundle.darkWoodFloor.roughnessMap.dispose();
   cachedBundle.woodDoor.map.dispose();
   cachedBundle.woodDoor.normalMap.dispose();
   cachedBundle.woodDoor.roughnessMap.dispose();

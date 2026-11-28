@@ -15,9 +15,9 @@ interface CubbyItemSpec {
   colors: readonly string[];
 }
 
-// Matched directly to Cuarto.mp4 frame_013.png (bottom to top)
+// Stocked cubbies: dark suitcase at bottom, shoes, folded clothes, books & small objects on top
 const CUBBY_ITEMS: readonly CubbyItemSpec[] = [
-  { cubbyIndex: 0, type: 'luggage', colors: ['#581c24', '#181a20'] },
+  { cubbyIndex: 0, type: 'luggage', colors: ['#3b1820', '#181a20'] },
   { cubbyIndex: 1, type: 'shoes', colors: ['#181a20', '#272a34'] },
   { cubbyIndex: 2, type: 'shoes', colors: ['#111318', '#1f232c'] },
   { cubbyIndex: 3, type: 'folded-stack', colors: ['#1e293b', '#991b1b', '#334155', '#cbd5e1', '#1e222b'] },
@@ -33,22 +33,20 @@ const TWIG_SPECS: readonly {
   rBot: number;
   rTop: number;
 }[] = [
-  // Primary stems
   { pos: [0, 0.25, 0], rot: [0.06, 0, -0.05], height: 0.26, rBot: 0.0045, rTop: 0.0018 },
   { pos: [-0.02, 0.26, -0.015], rot: [-0.26, 0.3, -0.18], height: 0.28, rBot: 0.0042, rTop: 0.0014 },
   { pos: [0.02, 0.25, 0.015], rot: [0.22, -0.2, 0.28], height: 0.25, rBot: 0.0038, rTop: 0.0014 },
   { pos: [0.01, 0.27, -0.02], rot: [-0.18, 0, 0.32], height: 0.26, rBot: 0.0038, rTop: 0.0012 },
   { pos: [-0.015, 0.24, 0.02], rot: [0.3, 0.1, -0.22], height: 0.23, rBot: 0.0035, rTop: 0.0012 },
-  // Forked secondary sub-twigs
   { pos: [0.028, 0.32, -0.006], rot: [-0.12, 0, 0.48], height: 0.14, rBot: 0.0022, rTop: 0.0009 },
   { pos: [-0.032, 0.33, 0.012], rot: [0.18, 0, -0.44], height: 0.13, rBot: 0.0022, rTop: 0.0009 },
   { pos: [0.008, 0.34, 0.035], rot: [0.38, 0.1, 0.14], height: 0.12, rBot: 0.002, rTop: 0.0008 },
-  { pos: [-0.012, 0.35, -0.038], rot: [-0.4, -0.1, -0.1], height: 0.12, rBot: 0.002, rTop: 0.0008 },
 ];
 
 /**
- * Tall white sliding-door wardrobe with 7 open vertical storage cubbies on its bed-facing side,
- * paired with a white 4-legged 2-drawer nightstand holding a dark twig vase and book/coaster.
+ * Back-wall white sliding-door wardrobe (`ROOM_ZONES.wardrobe`, facing +Z into the room,
+ * 2 sliding doors on left and 7 open cubbies on right edge) + white 1-drawer nightstand
+ * (`ROOM_ZONES.nightstand`, facing +Z) with dark twig vase and stacked books.
  */
 export function WardrobeAndNightstand({
   castShadow = true,
@@ -60,7 +58,6 @@ export function WardrobeAndNightstand({
   const wBounds = ROOM_ZONES.wardrobe;
   const nBounds = ROOM_ZONES.nightstand;
 
-  // Cylindrical-tapered dark vase matching frame_011.png
   const vaseGeometry = useMemo(() => {
     const pts = [
       new THREE.Vector2(0.0, 0.0),
@@ -72,7 +69,7 @@ export function WardrobeAndNightstand({
       new THREE.Vector2(0.027, 0.195),
       new THREE.Vector2(0.021, 0.195),
     ];
-    return new THREE.LatheGeometry(pts, 24);
+    return new THREE.LatheGeometry(pts, 16);
   }, []);
 
   useEffect(() => {
@@ -81,30 +78,30 @@ export function WardrobeAndNightstand({
     };
   }, [vaseGeometry]);
 
-  const wMinX = wBounds.min[0]; // -2.08
-  const wMaxX = wBounds.max[0]; // -1.42
-  const wDepth = wBounds.size[0]; // 0.66
+  // Wardrobe along Back Wall (Z: -2.63..-2.07), facing +Z
+  const wMinX = wBounds.min[0]; // -1.60
+  const wMaxX = wBounds.max[0]; // -0.28
+  const wWidthX = wBounds.size[0]; // 1.32
   const wHeight = wBounds.size[1]; // 2.42
-  const wMinZ = wBounds.min[2]; // -0.58
-  const wMaxZ = wBounds.max[2]; // 0.64
+  const wMinZ = wBounds.min[2]; // -2.63
+  const wMaxZ = wBounds.max[2]; // -2.07
+  const wDepthZ = wBounds.size[2]; // 0.56
 
-  const cubbyWidth = 0.35; // Z: -0.58 to -0.23
-  const doorBayWidth = wBounds.size[2] - cubbyWidth; // 0.87
-  const cubbyCenterZ = wMinZ + cubbyWidth / 2;
-  const doorBayCenterZ = wMinZ + cubbyWidth + doorBayWidth / 2;
-  const dividerZ = wMinZ + cubbyWidth;
+  const cubbyWidthX = 0.32; // Right column X: -0.60..-0.28
+  const doorBayWidthX = wWidthX - cubbyWidthX; // Left bay X: -1.60..-0.60 (1.00m)
+  const cubbyCenterX = wMaxX - cubbyWidthX / 2; // -0.44
+  const doorBayCenterX = wMinX + doorBayWidthX / 2; // -1.10
+  const dividerX = wMaxX - cubbyWidthX; // -0.60
 
   const plinthH = 0.05;
   const boardT = 0.024;
   const innerBottomY = plinthH + boardT;
   const innerTopY = wHeight - boardT;
-
-  // Bottom cubby (luggage) is taller (~0.52m), remaining 6 cubbies share the rest evenly
   const luggageHeight = 0.52;
   const upperCubbyStepY = (innerTopY - (innerBottomY + luggageHeight)) / 6;
+
   const shelfYLevels = useMemo(() => {
-    const levels: number[] = [innerBottomY];
-    levels.push(innerBottomY + luggageHeight);
+    const levels: number[] = [innerBottomY, innerBottomY + luggageHeight];
     for (let i = 1; i < 6; i++) {
       levels.push(innerBottomY + luggageHeight + i * upperCubbyStepY);
     }
@@ -116,25 +113,24 @@ export function WardrobeAndNightstand({
 
   return (
     <group name="wardrobe-and-nightstand">
-      {/* ==================== WARDROBE ==================== */}
+      {/* ==================== WARDROBE (Back Wall, facing +Z) ==================== */}
       <group name="wardrobe" {...wardrobeHit.handlers}>
         {/* Recessed plinth */}
         <mesh
-          position={[wBounds.center[0] - 0.015, plinthH / 2, wBounds.center[2]]}
-          castShadow={castShadow}
+          position={[wBounds.center[0], plinthH / 2, wBounds.center[2] - 0.015]}
           receiveShadow={receiveShadow}
         >
-          <boxGeometry args={[wDepth - 0.04, plinthH, wBounds.size[2] - 0.01]} />
+          <boxGeometry args={[wWidthX - 0.01, plinthH, wDepthZ - 0.04]} />
           <meshStandardMaterial color="#d8dce3" roughness={0.65} />
         </mesh>
 
-        {/* Back panel */}
+        {/* Back panel against Z=-2.63 */}
         <mesh
-          position={[wMinX + 0.012, wHeight / 2, wBounds.center[2]]}
+          position={[wBounds.center[0], wHeight / 2, wMinZ + 0.012]}
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
-          <boxGeometry args={[0.024, wHeight, wBounds.size[2]]} />
+          <boxGeometry args={[wWidthX, wHeight, 0.024]} />
           <meshStandardMaterial color="#e6e8ee" roughness={0.55} />
         </mesh>
 
@@ -144,7 +140,7 @@ export function WardrobeAndNightstand({
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
-          <boxGeometry args={[wDepth, boardT, wBounds.size[2]]} />
+          <boxGeometry args={[wWidthX, boardT, wDepthZ]} />
           <meshStandardMaterial
             color="#f1f2f5"
             roughness={0.48}
@@ -154,22 +150,21 @@ export function WardrobeAndNightstand({
         </mesh>
         <mesh
           position={[wBounds.center[0], plinthH + boardT / 2, wBounds.center[2]]}
-          castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
-          <boxGeometry args={[wDepth, boardT, wBounds.size[2]]} />
+          <boxGeometry args={[wWidthX, boardT, wDepthZ]} />
           <meshStandardMaterial color="#f1f2f5" roughness={0.48} />
         </mesh>
 
-        {/* Outer side walls + center divider */}
-        {[wMaxZ - boardT / 2, dividerZ, wMinZ + boardT / 2].map((zPos, i) => (
+        {/* Left outer wall, center divider, and right outer wall */}
+        {[wMinX + boardT / 2, dividerX, wMaxX - boardT / 2].map((xPos, i) => (
           <mesh
             key={i}
-            position={[wBounds.center[0], (wHeight + plinthH) / 2, zPos]}
+            position={[xPos, (wHeight + plinthH) / 2, wBounds.center[2]]}
             castShadow={castShadow}
             receiveShadow={receiveShadow}
           >
-            <boxGeometry args={[wDepth, wHeight - plinthH, boardT]} />
+            <boxGeometry args={[boardT, wHeight - plinthH, wDepthZ]} />
             <meshStandardMaterial
               color="#eff1f4"
               roughness={0.48}
@@ -181,19 +176,19 @@ export function WardrobeAndNightstand({
 
         {/* Top & bottom aluminum sliding track channels */}
         {[wHeight - boardT - 0.008, plinthH + boardT + 0.008].map((trackY, idx) => (
-          <mesh key={idx} position={[wMaxX - 0.032, trackY, doorBayCenterZ]}>
-            <boxGeometry args={[0.056, 0.014, doorBayWidth - boardT]} />
+          <mesh key={idx} position={[doorBayCenterX, trackY, wMaxZ - 0.032]}>
+            <boxGeometry args={[doorBayWidthX - boardT, 0.014, 0.056]} />
             <meshStandardMaterial color="#cbd5e1" roughness={0.35} metalness={0.55} />
           </mesh>
         ))}
 
-        {/* Two sliding doors on +Z bay (slightly staggered in X) */}
+        {/* Two sliding doors on left bay (-X side, facing +Z) */}
         <mesh
-          position={[wMaxX - 0.018, (wHeight + plinthH) / 2, doorBayCenterZ + doorBayWidth * 0.245]}
+          position={[doorBayCenterX - doorBayWidthX * 0.245, (wHeight + plinthH) / 2, wMaxZ - 0.018]}
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
-          <boxGeometry args={[0.024, wHeight - plinthH - boardT * 2 - 0.012, doorBayWidth * 0.505]} />
+          <boxGeometry args={[doorBayWidthX * 0.505, wHeight - plinthH - boardT * 2 - 0.012, 0.024]} />
           <meshStandardMaterial
             color="#f4f5f8"
             roughness={0.44}
@@ -202,11 +197,11 @@ export function WardrobeAndNightstand({
           />
         </mesh>
         <mesh
-          position={[wMaxX - 0.044, (wHeight + plinthH) / 2, doorBayCenterZ - doorBayWidth * 0.245]}
+          position={[doorBayCenterX + doorBayWidthX * 0.245, (wHeight + plinthH) / 2, wMaxZ - 0.044]}
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
-          <boxGeometry args={[0.024, wHeight - plinthH - boardT * 2 - 0.012, doorBayWidth * 0.505]} />
+          <boxGeometry args={[doorBayWidthX * 0.505, wHeight - plinthH - boardT * 2 - 0.012, 0.024]} />
           <meshStandardMaterial
             color="#eceef2"
             roughness={0.46}
@@ -215,52 +210,49 @@ export function WardrobeAndNightstand({
           />
         </mesh>
 
-        {/* Brushed silver vertical edge trim & recessed handle strips */}
+        {/* Brushed silver vertical edge trim strips */}
         {[
-          [wMaxX - 0.005, doorBayCenterZ + doorBayWidth * 0.49],
-          [wMaxX - 0.005, doorBayCenterZ],
-          [wMaxX - 0.031, doorBayCenterZ - doorBayWidth * 0.49],
+          [doorBayCenterX - doorBayWidthX * 0.49, wMaxZ - 0.005],
+          [doorBayCenterX, wMaxZ - 0.005],
+          [doorBayCenterX + doorBayWidthX * 0.49, wMaxZ - 0.031],
         ].map(([xPos, zPos], idx) => (
           <mesh key={idx} position={[xPos, (wHeight + plinthH) / 2, zPos]}>
-            <boxGeometry args={[0.006, wHeight - plinthH - boardT * 2, 0.012]} />
+            <boxGeometry args={[0.012, wHeight - plinthH - boardT * 2, 0.006]} />
             <meshStandardMaterial color="#cbd5e1" roughness={0.35} metalness={0.6} />
           </mesh>
         ))}
 
-        {/* 6 Horizontal open cubby shelf dividers -> 7 stocked cubbies */}
+        {/* 6 Horizontal open cubby shelf dividers -> 7 stocked cubbies on right edge */}
         {shelfYLevels.slice(1).map((shelfY, idx) => (
           <mesh
             key={idx}
-            position={[wBounds.center[0], shelfY, cubbyCenterZ]}
-            castShadow={castShadow}
+            position={[cubbyCenterX, shelfY, wBounds.center[2]]}
             receiveShadow={receiveShadow}
           >
-            <boxGeometry args={[wDepth - 0.03, 0.02, cubbyWidth - boardT]} />
+            <boxGeometry args={[cubbyWidthX - boardT, 0.02, wDepthZ - 0.03]} />
             <meshStandardMaterial color="#ebedf2" roughness={0.5} />
           </mesh>
         ))}
 
-        {/* Stocked 7 cubbies matching frame_013.png */}
+        {/* Stocked 7 cubbies (no castShadow on small items for GPU perf) */}
         {CUBBY_ITEMS.map((item) => {
           const baseY = shelfYLevels[item.cubbyIndex] + 0.01;
-          const xCenter = wBounds.center[0] + 0.03;
+          const zCenter = wBounds.center[2] + 0.03;
 
           if (item.type === 'luggage') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.02, baseY, cubbyCenterZ]}>
+              <group key={item.cubbyIndex} position={[cubbyCenterX, baseY, zCenter + 0.02]}>
                 <RoundedBox
-                  args={[0.24, 0.42, 0.2]}
+                  args={[0.2, 0.42, 0.24]}
                   radius={0.02}
-                  smoothness={3}
+                  smoothness={1}
                   position={[0, 0.22, 0]}
-                  castShadow={castShadow}
                   receiveShadow={receiveShadow}
                 >
                   <meshStandardMaterial color={item.colors[0]} roughness={0.45} metalness={0.15} />
                 </RoundedBox>
-                {/* Retractable handle bar */}
-                <mesh position={[0, 0.45, 0]} castShadow={castShadow}>
-                  <boxGeometry args={[0.02, 0.04, 0.1]} />
+                <mesh position={[0, 0.45, 0]}>
+                  <boxGeometry args={[0.1, 0.04, 0.02]} />
                   <meshStandardMaterial color={item.colors[1]} roughness={0.4} metalness={0.5} />
                 </mesh>
               </group>
@@ -269,14 +261,14 @@ export function WardrobeAndNightstand({
 
           if (item.type === 'shoes') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.03, baseY, cubbyCenterZ]}>
+              <group key={item.cubbyIndex} position={[cubbyCenterX, baseY, zCenter + 0.03]}>
                 {item.colors.map((col, idx) => (
-                  <group key={idx} position={[0, 0.028, idx === 0 ? -0.065 : 0.065]}>
-                    <RoundedBox args={[0.22, 0.056, 0.092]} radius={0.018} smoothness={3} castShadow={castShadow}>
+                  <group key={idx} position={[idx === 0 ? -0.06 : 0.06, 0.028, 0]}>
+                    <RoundedBox args={[0.088, 0.056, 0.22]} radius={0.016} smoothness={1}>
                       <meshStandardMaterial color={col} roughness={0.7} />
                     </RoundedBox>
                     <mesh position={[0, -0.022, 0]}>
-                      <boxGeometry args={[0.225, 0.014, 0.094]} />
+                      <boxGeometry args={[0.09, 0.014, 0.224]} />
                       <meshStandardMaterial color="#d4d8df" roughness={0.6} />
                     </mesh>
                   </group>
@@ -287,17 +279,15 @@ export function WardrobeAndNightstand({
 
           if (item.type === 'folded-stack') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.01, baseY, cubbyCenterZ]}>
+              <group key={item.cubbyIndex} position={[cubbyCenterX, baseY, zCenter + 0.01]}>
                 {item.colors.map((col, idx) => (
                   <RoundedBox
                     key={idx}
-                    args={[0.26, 0.032, 0.24]}
-                    radius={0.01}
-                    smoothness={3}
-                    position={[0.02, 0.016 + idx * 0.034, 0]}
+                    args={[0.22, 0.032, 0.26]}
+                    radius={0.008}
+                    smoothness={1}
+                    position={[0, 0.016 + idx * 0.034, 0.02]}
                     rotation={[0, (idx - 1) * 0.025, 0]}
-                    castShadow={castShadow}
-                    receiveShadow={receiveShadow}
                   >
                     <meshStandardMaterial color={col} roughness={0.85} />
                   </RoundedBox>
@@ -308,29 +298,29 @@ export function WardrobeAndNightstand({
 
           if (item.type === 'tray') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.03, baseY, cubbyCenterZ]}>
-                <RoundedBox args={[0.26, 0.045, 0.23]} radius={0.008} smoothness={2} position={[0, 0.022, 0]} castShadow={castShadow}>
+              <group key={item.cubbyIndex} position={[cubbyCenterX, baseY, zCenter + 0.03]}>
+                <RoundedBox args={[0.21, 0.045, 0.26]} radius={0.006} smoothness={1} position={[0, 0.022, 0]}>
                   <meshStandardMaterial color={item.colors[0]} roughness={0.7} />
                 </RoundedBox>
-                <RoundedBox args={[0.21, 0.026, 0.18]} radius={0.008} smoothness={2} position={[0.01, 0.056, 0]} castShadow={castShadow}>
+                <RoundedBox args={[0.17, 0.026, 0.21]} radius={0.006} smoothness={1} position={[0, 0.056, 0.01]}>
                   <meshStandardMaterial color={item.colors[1]} roughness={0.8} />
                 </RoundedBox>
               </group>
             );
           }
 
-          // Top cubby bottles / accessories
+          // Top cubby books & small objects
           return (
-            <group key={item.cubbyIndex} position={[xCenter + 0.04, baseY, cubbyCenterZ]}>
-              <mesh position={[0.02, 0.075, -0.06]} castShadow={castShadow}>
-                <cylinderGeometry args={[0.034, 0.034, 0.15, 16]} />
+            <group key={item.cubbyIndex} position={[cubbyCenterX, baseY, zCenter + 0.04]}>
+              <mesh position={[-0.06, 0.075, 0.02]}>
+                <cylinderGeometry args={[0.03, 0.03, 0.15, 12]} />
                 <meshStandardMaterial color={item.colors[0]} roughness={0.4} />
               </mesh>
-              <mesh position={[0.04, 0.06, 0.03]} castShadow={castShadow}>
-                <cylinderGeometry args={[0.028, 0.028, 0.12, 16]} />
+              <mesh position={[0.02, 0.06, 0.04]}>
+                <cylinderGeometry args={[0.026, 0.026, 0.12, 12]} />
                 <meshStandardMaterial color={item.colors[1]} roughness={0.4} />
               </mesh>
-              <RoundedBox args={[0.14, 0.11, 0.11]} radius={0.008} smoothness={2} position={[-0.05, 0.055, 0.04]} castShadow={castShadow}>
+              <RoundedBox args={[0.1, 0.11, 0.14]} radius={0.006} smoothness={1} position={[0.04, 0.055, -0.05]}>
                 <meshStandardMaterial color={item.colors[2]} roughness={0.65} />
               </RoundedBox>
             </group>
@@ -338,90 +328,78 @@ export function WardrobeAndNightstand({
         })}
       </group>
 
-      {/* ==================== NIGHTSTAND (4-legged white 2-drawer) ==================== */}
+      {/* ==================== NIGHTSTAND (Back Wall Center-Left, 1 drawer, facing +Z) ==================== */}
       <group name="nightstand" {...nightstandHit.handlers}>
-        {/* 4 slim white corner legs creating open floor gap as in frame_011.png */}
+        {/* 4 slim white corner legs with open floor clearance */}
         {[
-          [nBounds.min[0] + 0.035, 0.055, nBounds.min[2] + 0.035],
-          [nBounds.min[0] + 0.035, 0.055, nBounds.max[2] - 0.035],
-          [nBounds.max[0] - 0.035, 0.055, nBounds.min[2] + 0.035],
-          [nBounds.max[0] - 0.035, 0.055, nBounds.max[2] - 0.035],
+          [nBounds.min[0] + 0.035, 0.135, nBounds.min[2] + 0.035],
+          [nBounds.max[0] - 0.035, 0.135, nBounds.min[2] + 0.035],
+          [nBounds.min[0] + 0.035, 0.135, nBounds.max[2] - 0.035],
+          [nBounds.max[0] - 0.035, 0.135, nBounds.max[2] - 0.035],
         ].map(([lx, ly, lz], idx) => (
           <mesh key={idx} position={[lx, ly, lz]} castShadow={castShadow} receiveShadow={receiveShadow}>
-            <boxGeometry args={[0.028, 0.11, 0.028]} />
+            <boxGeometry args={[0.028, 0.27, 0.028]} />
             <meshStandardMaterial color="#eceef2" roughness={0.48} />
           </mesh>
         ))}
 
-        {/* Main matte-white 2-drawer carcass (Y: 0.11 .. 0.52) */}
+        {/* Single-drawer matte-white cabinet body (Y: 0.27..0.52) */}
         <RoundedBox
-          args={[nBounds.size[0] - 0.02, 0.41, nBounds.size[2]]}
+          args={[nBounds.size[0], 0.25, nBounds.size[2] - 0.02]}
           radius={0.008}
-          smoothness={2}
-          position={[nBounds.center[0] - 0.01, 0.315, nBounds.center[2]]}
+          smoothness={1}
+          position={[nBounds.center[0], 0.395, nBounds.center[2] - 0.01]}
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
           <meshStandardMaterial color="#f1f2f5" roughness={0.45} metalness={0.03} />
         </RoundedBox>
 
-        {/* Two horizontal handleless drawer fronts on +X face */}
-        {[0.215, 0.41].map((drawerY, idx) => (
-          <group key={idx} position={[nBounds.max[0] - 0.006, drawerY, nBounds.center[2]]}>
-            <RoundedBox
-              args={[0.022, 0.175, nBounds.size[2] - 0.024]}
-              radius={0.005}
-              smoothness={2}
-              castShadow={castShadow}
-              receiveShadow={receiveShadow}
-            >
-              <meshStandardMaterial color="#f6f7fa" roughness={0.42} />
-            </RoundedBox>
-            {/* Dark recessed finger-pull shadow gap along top of drawer */}
-            <mesh position={[-0.005, 0.09, 0]}>
-              <boxGeometry args={[0.014, 0.012, nBounds.size[2] - 0.02]} />
-              <meshStandardMaterial color="#1f2229" roughness={0.8} />
-            </mesh>
-          </group>
-        ))}
+        {/* 1 Horizontal handleless drawer front on +Z face */}
+        <group position={[nBounds.center[0], 0.395, nBounds.max[2] - 0.008]}>
+          <RoundedBox
+            args={[nBounds.size[0] - 0.028, 0.21, 0.02]}
+            radius={0.005}
+            smoothness={1}
+            receiveShadow={receiveShadow}
+          >
+            <meshStandardMaterial color="#f6f7fa" roughness={0.42} />
+          </RoundedBox>
+          {/* Dark recessed finger-pull shadow gap along top of drawer */}
+          <mesh position={[0, 0.108, -0.004]}>
+            <boxGeometry args={[nBounds.size[0] - 0.024, 0.012, 0.014]} />
+            <meshStandardMaterial color="#1f2229" roughness={0.8} />
+          </mesh>
+        </group>
 
-        {/* Dark matte vase with multi-branched dried twigs (bed side: -Z of nightstand) */}
-        <group position={[nBounds.center[0] - 0.06, 0.52, nBounds.center[2] - 0.11]}>
+        {/* Dark matte vase with dried twigs (left/back side of nightstand top) */}
+        <group position={[nBounds.center[0] - 0.12, 0.52, nBounds.center[2] - 0.08]}>
           <mesh geometry={vaseGeometry} castShadow={castShadow} receiveShadow={receiveShadow}>
             <meshStandardMaterial color="#181a1f" roughness={0.54} metalness={0.1} />
           </mesh>
           {TWIG_SPECS.map((twig, idx) => (
-            <mesh key={idx} position={twig.pos} rotation={twig.rot} castShadow={castShadow}>
-              <cylinderGeometry args={[twig.rTop, twig.rBot, twig.height, 6]} />
+            <mesh key={idx} position={twig.pos} rotation={twig.rot}>
+              <cylinderGeometry args={[twig.rTop, twig.rBot, twig.height, 5]} />
               <meshStandardMaterial color="#2b211c" roughness={0.9} />
             </mesh>
           ))}
         </group>
 
-        {/* White hardcover book + dark sculptural accent & coaster on nightstand top */}
-        <group position={[nBounds.center[0] + 0.06, 0.52, nBounds.center[2] + 0.1]} rotation={[0, 0.12, 0]}>
-          <RoundedBox
-            args={[0.14, 0.022, 0.19]}
-            radius={0.003}
-            smoothness={2}
-            position={[0, 0.011, 0]}
-            castShadow={castShadow}
-            receiveShadow={receiveShadow}
-          >
+        {/* Stacked books + small sculptural decor on nightstand top */}
+        <group position={[nBounds.center[0] + 0.09, 0.52, nBounds.center[2] + 0.04]} rotation={[0, -0.1, 0]}>
+          <RoundedBox args={[0.19, 0.02, 0.14]} radius={0.003} smoothness={1} position={[0, 0.01, 0]}>
             <meshStandardMaterial color="#e8eaef" roughness={0.62} />
           </RoundedBox>
-          {/* Dark matte coaster / sculptural decor */}
-          <mesh position={[-0.02, 0.026, -0.03]} castShadow={castShadow}>
-            <cylinderGeometry args={[0.032, 0.036, 0.008, 20]} />
+          <RoundedBox args={[0.16, 0.018, 0.12]} radius={0.003} smoothness={1} position={[-0.01, 0.029, 0.005]} rotation={[0, 0.08, 0]}>
+            <meshStandardMaterial color="#cbd5e1" roughness={0.62} />
+          </RoundedBox>
+          <mesh position={[-0.02, 0.042, -0.01]}>
+            <cylinderGeometry args={[0.028, 0.032, 0.008, 14]} />
             <meshStandardMaterial color="#1b1d23" roughness={0.58} />
           </mesh>
-          <mesh position={[-0.02, 0.05, -0.03]} castShadow={castShadow}>
-            <sphereGeometry args={[0.022, 16, 16]} />
+          <mesh position={[-0.02, 0.064, -0.01]}>
+            <sphereGeometry args={[0.02, 12, 12]} />
             <meshStandardMaterial color="#181a20" roughness={0.45} />
-          </mesh>
-          <mesh position={[0.02, 0.026, 0.04]} castShadow={castShadow}>
-            <cylinderGeometry args={[0.022, 0.022, 0.01, 18]} />
-            <meshStandardMaterial color="#d8dce3" roughness={0.5} />
           </mesh>
         </group>
       </group>

@@ -99,11 +99,11 @@ function createSnakeLeafTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Builds a single upright tapered sword-shaped leaf mesh with gentle concave V-channel curvature.
+ * Builds a lean upright tapered sword-shaped leaf mesh with gentle concave V-channel curvature.
  */
 function createSnakeLeafGeometry(): THREE.BufferGeometry {
-  const segW = 4;
-  const segH = 14;
+  const segW = 3;
+  const segH = 9;
   const geom = new THREE.PlaneGeometry(1, 1, segW, segH);
   geom.translate(0, 0.5, 0);
 
@@ -129,7 +129,7 @@ function createSnakeLeafGeometry(): THREE.BufferGeometry {
 
 /**
  * Light grey/beige matte cylindrical ceramic pot on a 4-legged natural light-wood stand
- * with cross-braces, dark potting soil, and upright variegated Sansevieria leaves (frame_004 & frame_038).
+ * with cross-braces, dark potting soil, and upright variegated Sansevieria leaves (`ROOM_ZONES.snakePlant`).
  */
 export function SnakePlant({ castShadow = true, receiveShadow = true }: SnakePlantProps) {
   const { isHovered, isSelected, handlers } = useLivingInteraction({ itemId: 'snake-plant' });
@@ -162,7 +162,6 @@ export function SnakePlant({ castShadow = true, receiveShadow = true }: SnakePla
             key={idx}
             position={[Math.cos(angle) * radius, 0.155, Math.sin(angle) * radius]}
             rotation={[0, -angle, 0]}
-            castShadow={castShadow}
             receiveShadow={receiveShadow}
           >
             <boxGeometry args={[0.022, 0.31, 0.022]} />
@@ -170,13 +169,11 @@ export function SnakePlant({ castShadow = true, receiveShadow = true }: SnakePla
           </mesh>
         );
       })}
-      {/* Cross-brace bars cradling the pot base */}
       {[Math.PI / 4, -Math.PI / 4].map((rotY, idx) => (
         <mesh
           key={idx}
           position={[0, 0.125 + idx * 0.008, 0]}
           rotation={[0, rotY, 0]}
-          castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
           <boxGeometry args={[0.31, 0.018, 0.02]} />
@@ -186,7 +183,7 @@ export function SnakePlant({ castShadow = true, receiveShadow = true }: SnakePla
 
       {/* Light grey/beige matte cylindrical ceramic pot */}
       <mesh position={[0, 0.295, 0]} castShadow={castShadow} receiveShadow={receiveShadow}>
-        <cylinderGeometry args={[0.135, 0.132, 0.31, 28]} />
+        <cylinderGeometry args={[0.135, 0.132, 0.31, 18]} />
         <meshStandardMaterial
           color="#cbc8c2"
           roughness={0.72}
@@ -197,14 +194,14 @@ export function SnakePlant({ castShadow = true, receiveShadow = true }: SnakePla
       </mesh>
 
       {/* Subtle ceramic rim lip */}
-      <mesh position={[0, 0.445, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow={castShadow}>
-        <torusGeometry args={[0.129, 0.007, 10, 28]} />
+      <mesh position={[0, 0.445, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.129, 0.007, 8, 18]} />
         <meshStandardMaterial color="#d2cfc9" roughness={0.68} />
       </mesh>
 
       {/* Rich dark potting soil disc */}
       <mesh position={[0, 0.41, 0]} receiveShadow={receiveShadow}>
-        <cylinderGeometry args={[0.124, 0.124, 0.02, 24]} />
+        <cylinderGeometry args={[0.124, 0.124, 0.02, 16]} />
         <meshStandardMaterial color="#18120e" roughness={0.95} />
       </mesh>
 
@@ -216,12 +213,7 @@ export function SnakePlant({ castShadow = true, receiveShadow = true }: SnakePla
             position={[leaf.x, 0, leaf.z]}
             rotation={[leaf.tiltX, leaf.rotY, leaf.twistZ]}
           >
-            <mesh
-              geometry={leafGeometry}
-              scale={[leaf.width, leaf.height, 1]}
-              castShadow={castShadow}
-              receiveShadow={receiveShadow}
-            >
+            <mesh geometry={leafGeometry} scale={[leaf.width, leaf.height, 1]}>
               <meshStandardMaterial
                 map={leafTexture}
                 roughness={0.46}

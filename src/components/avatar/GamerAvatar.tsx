@@ -178,11 +178,11 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
     };
 
     const leftWrist = toChairLocalClamped(
-      new THREE.Vector3(deskFrontEdgeX - 0.14, deskTopY + 0.046, deskFocusZ - 0.02),
+      new THREE.Vector3(deskFrontEdgeX - 0.14, deskTopY + 0.046, deskFocusZ + 0.2),
       leftShoulder,
     );
     const rightWrist = toChairLocalClamped(
-      new THREE.Vector3(deskFrontEdgeX - 0.12, deskTopY + 0.044, deskFocusZ - 0.28),
+      new THREE.Vector3(deskFrontEdgeX - 0.13, deskTopY + 0.044, deskFocusZ - 0.16),
       rightShoulder,
     );
 
@@ -308,10 +308,13 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
   const bedHipY = AVATAR_ANCHORS.bed.hipPosition[1];
   const bedZ = AVATAR_ANCHORS.bed.hipPosition[2];
   const pelvisY = bedHipY + 0.052;
-  const feetDeltaZ = AVATAR_ANCHORS.bed.feetPosition[0] - AVATAR_ANCHORS.bed.hipPosition[0];
+  const feetDeltaZ = Math.hypot(
+    AVATAR_ANCHORS.bed.feetPosition[0] - AVATAR_ANCHORS.bed.hipPosition[0],
+    AVATAR_ANCHORS.bed.feetPosition[2] - AVATAR_ANCHORS.bed.hipPosition[2],
+  );
 
-  // Local coordinates relative to AVATAR_ANCHORS.bed.hipPosition rotated by facingRotationY (+PI/2)
-  // (local +Z -> world +X toward TV/foot of bed; local +X -> world -Z toward curtains)
+  // Local coordinates relative to AVATAR_ANCHORS.bed.hipPosition rotated by facingRotationY
+  // (at facingRotationY = 0: local +Z -> world +Z toward foot of bed; local +X -> world +X toward right wall)
   const poseCoords = useMemo(() => {
     const leftHip = new THREE.Vector3(AVATAR_METRICS.hipOffsetX, pelvisY, 0.02);
     const rightHip = new THREE.Vector3(-AVATAR_METRICS.hipOffsetX, pelvisY, 0.02);
@@ -362,8 +365,8 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
     }
 
     if (headRef.current && showHead) {
-      // Gentle relaxed look toward the 85" OLED TV (+Z in room = -X local) & starfield ceiling
-      headRef.current.rotation.y = -0.18 + Math.sin(t * 0.4) * 0.09;
+      // Gentle relaxed look toward the 85" OLED TV (+X right wall) & ceiling
+      headRef.current.rotation.y = 0.14 + Math.sin(t * 0.4) * 0.08;
       headRef.current.rotation.x = 0.34 + Math.sin(t * 0.32 + 0.5) * 0.04;
     }
   });
