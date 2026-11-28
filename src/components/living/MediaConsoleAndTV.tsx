@@ -12,9 +12,9 @@ export interface MediaConsoleAndTVProps {
 }
 
 /**
- * Right-wall entertainment zone: 85" OLED wall-mounted TV displaying FPS jungle gameplay,
- * white 3-drawer media console on 4 block feet (frame_036), twin amber lamps with black faceted caps,
- * sculpted DualSense controller, and curved-fin PlayStation 5 console.
+ * Right-wall entertainment zone: 85" OLED wall-mounted TV centered over the 3 RGB strips,
+ * white 3-drawer media console on 4 block feet (ROOM_ZONES.tvConsole), twin amber lamps with
+ * black faceted caps, sculpted DualSense controller, and curved-fin PlayStation 5 console.
  */
 export function MediaConsoleAndTV({
   castShadow = true,
@@ -62,23 +62,28 @@ export function MediaConsoleAndTV({
   const tvBounds = ROOM_ZONES.tvScreen;
   const conBounds = ROOM_ZONES.tvConsole;
 
+  const tvX = tvBounds.center[0]; // 1.92 (screen face at ~1.907, wall mount flush at 1.98)
   const tvCenterY = tvBounds.center[1]; // 1.48
-  const tvCenterZ = tvBounds.center[2]; // -0.93
-  const tvWidth = tvBounds.size[2] - 0.02; // 1.96
+  const tvCenterZ = tvBounds.center[2]; // -1.30
+  const tvWidth = tvBounds.size[2] - 0.02; // 1.74
   const tvHeight = tvBounds.size[1] - 0.02; // 1.10
 
-  const conCenterX = conBounds.center[0]; // 1.85
-  const conCenterZ = conBounds.center[2]; // -0.65
+  const conCenterX = conBounds.center[0]; // 1.75
+  const conCenterZ = conBounds.center[2]; // -0.89
   const conDepth = conBounds.size[0] - 0.02; // 0.44
   const conLength = conBounds.size[2] - 0.02; // 2.60
   const conTopY = 0.48;
+
+  const drawerWidth = 1.38;
+  const sideDoorWidth = (conLength - drawerWidth - 0.04) / 2;
+  const sideDoorOffset = drawerWidth / 2 + 0.02 + sideDoorWidth / 2;
 
   const tvHighlight = tvHit.isHovered || tvHit.isSelected ? 0.12 : 0;
 
   return (
     <group name="media-console-and-tv">
       {/* ==================== 85" OLED WALL-MOUNTED TV ==================== */}
-      <group name="wall-tv" position={[2.02, tvCenterY, tvCenterZ]} {...tvHit.handlers}>
+      <group name="wall-tv" position={[tvX, tvCenterY, tvCenterZ]} {...tvHit.handlers}>
         {/* Subtle purple ambient backlight halo behind the TV */}
         <mesh position={[0.056, 0, 0]}>
           <boxGeometry args={[0.008, tvHeight - 0.08, tvWidth - 0.08]} />
@@ -185,7 +190,7 @@ export function MediaConsoleAndTV({
         {[0.125, 0.255, 0.385].map((drawerY, idx) => (
           <group key={idx} position={[conBounds.min[0] + 0.007, drawerY, conCenterZ]}>
             <RoundedBox
-              args={[0.016, 0.118, 1.38]}
+              args={[0.016, 0.118, drawerWidth]}
               radius={0.004}
               smoothness={2}
               castShadow={castShadow}
@@ -200,17 +205,17 @@ export function MediaConsoleAndTV({
             </mesh>
             {/* Thin horizontal reveal line */}
             <mesh position={[-0.004, 0.062, 0]}>
-              <boxGeometry args={[0.01, 0.006, 1.38]} />
+              <boxGeometry args={[0.01, 0.006, drawerWidth]} />
               <meshStandardMaterial color="#252932" roughness={0.85} />
             </mesh>
           </group>
         ))}
 
         {/* Flanking clean white side doors/panels */}
-        {[-1.64, 0.34].map((sideZ, idx) => (
+        {[conCenterZ - sideDoorOffset, conCenterZ + sideDoorOffset].map((sideZ, idx) => (
           <RoundedBox
             key={idx}
-            args={[0.016, 0.38, 0.56]}
+            args={[0.016, 0.38, sideDoorWidth]}
             radius={0.004}
             smoothness={2}
             position={[conBounds.min[0] + 0.007, 0.25, sideZ]}
@@ -224,8 +229,8 @@ export function MediaConsoleAndTV({
 
       {/* ==================== TWIN AMBER PILLAR LAMPS (black faceted caps) ==================== */}
       <group name="console-amber-lamps" {...lampsHit.handlers}>
-        {[-1.66, -1.49].map((lampZ, idx) => (
-          <group key={idx} position={[1.82, conTopY, lampZ]}>
+        {[conBounds.min[2] + 0.3, conBounds.min[2] + 0.47].map((lampZ, idx) => (
+          <group key={idx} position={[conCenterX - 0.03, conTopY, lampZ]}>
             {/* Black hexagonal faceted bottom cap */}
             <mesh position={[0, 0.015, 0]} castShadow={castShadow}>
               <cylinderGeometry args={[0.044, 0.046, 0.03, 6]} />
@@ -253,7 +258,7 @@ export function MediaConsoleAndTV({
 
         {lamps && (
           <pointLight
-            position={[1.72, conTopY + 0.26, -1.57]}
+            position={[conCenterX - 0.13, conTopY + 0.26, conBounds.min[2] + 0.39]}
             color="#ffaa38"
             intensity={1.5}
             distance={2.4}
@@ -265,7 +270,10 @@ export function MediaConsoleAndTV({
       {/* ==================== PS5 DUALSENSE & CURVED-FIN PS5 ==================== */}
       <group name="ps5-and-dualsense" {...ps5Hit.handlers}>
         {/* White & black PS5 DualSense controller on center-left of console */}
-        <group position={[1.76, conTopY + 0.016, -1.04]} rotation={[0, -1.28, 0]}>
+        <group
+          position={[conCenterX - 0.09, conTopY + 0.016, conBounds.min[2] + 0.92]}
+          rotation={[0, -1.28, 0]}
+        >
           <RoundedBox args={[0.108, 0.024, 0.068]} radius={0.008} smoothness={3} castShadow={castShadow}>
             <meshStandardMaterial
               color="#f3f4f6"
@@ -310,7 +318,10 @@ export function MediaConsoleAndTV({
         </group>
 
         {/* Vertical PlayStation 5 (PS5) with sculpted curved outer fins */}
-        <group position={[1.84, conTopY, 0.36]} rotation={[0, -0.24, 0]}>
+        <group
+          position={[conCenterX - 0.01, conTopY, conBounds.max[2] - 0.3]}
+          rotation={[0, -0.24, 0]}
+        >
           {/* Circular matte-black stand base */}
           <mesh position={[0, 0.008, 0]} castShadow={castShadow} receiveShadow={receiveShadow}>
             <cylinderGeometry args={[0.072, 0.078, 0.016, 28]} />

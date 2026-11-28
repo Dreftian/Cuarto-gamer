@@ -2,7 +2,12 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useRoomStore } from '../../state/roomStore';
-import { AVATAR_ANCHORS, type AvatarCameraView, type AvatarPose } from '../../types/room';
+import {
+  AVATAR_ANCHORS,
+  ROOM_ZONES,
+  type AvatarCameraView,
+  type AvatarPose,
+} from '../../types/room';
 import {
   ArmSegment,
   AvatarHand,
@@ -134,28 +139,55 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
 
   const currentAngle = useRef<number>(AVATAR_ANCHORS.chair.baseRotationY);
 
-  // Precomputed seated limb coordinates in chair-local space (seat cushion top = 0.459)
+  const seatPelvisY = AVATAR_ANCHORS.chair.seatTopY + AVATAR_METRICS.pelvisRadius;
+
+  // Precomputed seated limb coordinates in chair-local space derived from AVATAR_ANCHORS & ROOM_ZONES
   const poseCoords = useMemo(() => {
-    const leftHip = new THREE.Vector3(0.095, 0.525, 0.02);
-    const rightHip = new THREE.Vector3(-0.095, 0.525, 0.02);
-    const leftKnee = new THREE.Vector3(0.118, 0.5, 0.4);
-    const rightKnee = new THREE.Vector3(-0.118, 0.5, 0.4);
+    const hipY = seatPelvisY - 0.007;
+    const leftHip = new THREE.Vector3(AVATAR_METRICS.hipOffsetX, hipY, 0.02);
+    const rightHip = new THREE.Vector3(-AVATAR_METRICS.hipOffsetX, hipY, 0.02);
+    const leftKnee = new THREE.Vector3(0.118, seatPelvisY - 0.032, 0.4);
+    const rightKnee = new THREE.Vector3(-0.118, seatPelvisY - 0.032, 0.4);
     const leftAnkle = new THREE.Vector3(0.125, AVATAR_METRICS.ankleHeight, 0.435);
     const rightAnkle = new THREE.Vector3(-0.125, AVATAR_METRICS.ankleHeight, 0.435);
 
     const thighFwd = new THREE.Vector3(0, 1, 0);
     const calfFwd = new THREE.Vector3(0, 0.08, 1).normalize();
 
-    // Shoulders sit in chair-local space; hands reach keyboard (+Z/+X in chair space) & mouse
-    const leftShoulder = new THREE.Vector3(0.184, 0.932, 0.0);
-    const rightShoulder = new THREE.Vector3(-0.184, 0.932, 0.0);
+    const leftShoulder = new THREE.Vector3(AVATAR_METRICS.shoulderOffsetX, seatPelvisY + 0.4, 0.015);
+    const rightShoulder = new THREE.Vector3(-AVATAR_METRICS.shoulderOffsetX, seatPelvisY + 0.4, 0.015);
 
-    // Keyboard WASD zone & wireless mouse converted into chair-local coordinates
-    const leftWrist = new THREE.Vector3(0.285, 0.806, 0.53);
-    const rightWrist = new THREE.Vector3(-0.025, 0.804, 0.565);
+    // Transform desk keyboard/mouse world anchors into chair-local space, clamped to natural arm reach
+    const chairOrigin = new THREE.Vector3(...AVATAR_ANCHORS.chair.origin);
+    const invChairQuat = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      -AVATAR_ANCHORS.chair.baseRotationY,
+    );
+    const deskTopY = ROOM_ZONES.deskFeaturePanel.min[1]; // 0.76
+    const deskFrontEdgeX = ROOM_ZONES.desk.max[0]; // -1.36
+    const deskFocusZ = AVATAR_ANCHORS.chair.eyeTarget[2]; // 1.72
 
-    const leftElbowPole = new THREE.Vector3(0.24, 0.67, 0.19);
-    const rightElbowPole = new THREE.Vector3(-0.22, 0.67, 0.2);
+    const toChairLocalClamped = (worldPt: THREE.Vector3, shoulder: THREE.Vector3) => {
+      const local = worldPt.clone().sub(chairOrigin).applyQuaternion(invChairQuat);
+      const offset = local.clone().sub(shoulder);
+      const maxReach = AVATAR_METRICS.upperArmLength + AVATAR_METRICS.forearmLength - 0.028;
+      if (offset.length() > maxReach) {
+        offset.setLength(maxReach);
+      }
+      return shoulder.clone().add(offset);
+    };
+
+    const leftWrist = toChairLocalClamped(
+      new THREE.Vector3(deskFrontEdgeX - 0.14, deskTopY + 0.046, deskFocusZ - 0.02),
+      leftShoulder,
+    );
+    const rightWrist = toChairLocalClamped(
+      new THREE.Vector3(deskFrontEdgeX - 0.12, deskTopY + 0.044, deskFocusZ - 0.28),
+      rightShoulder,
+    );
+
+    const leftElbowPole = new THREE.Vector3(0.24, seatPelvisY + 0.14, 0.19);
+    const rightElbowPole = new THREE.Vector3(-0.22, seatPelvisY + 0.14, 0.2);
 
     const armFwd = new THREE.Vector3(0, 1, 0.25).normalize();
 
@@ -176,7 +208,7 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
       rightElbowPole,
       armFwd,
     };
-  }, []);
+  }, [seatPelvisY]);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
@@ -209,8 +241,8 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
   return (
     <group name="gamer-avatar-seated" position={AVATAR_ANCHORS.chair.origin}>
       <group ref={swivelGroupRef} rotation={[0, AVATAR_ANCHORS.chair.baseRotationY, 0]}>
-        {/* Pelvis & Torso seated cleanly on seatTopY = 0.46 */}
-        <group position={[0, 0.532, 0.01]}>
+        {/* Pelvis & Torso seated cleanly on AVATAR_ANCHORS.chair.seatTopY */}
+        <group position={[0, seatPelvisY, 0.01]}>
           <group ref={torsoBreathRef} rotation={[-0.055, 0, 0]}>
             <AvatarHoodieTorso showHead={showHead} />
 
@@ -273,36 +305,34 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
   const chestBreathRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
 
-  const bedZ = AVATAR_ANCHORS.bed.hipPosition[2]; // -1.79
+  const bedHipY = AVATAR_ANCHORS.bed.hipPosition[1];
+  const bedZ = AVATAR_ANCHORS.bed.hipPosition[2];
+  const pelvisY = bedHipY + 0.052;
+  const feetDeltaZ = AVATAR_ANCHORS.bed.feetPosition[0] - AVATAR_ANCHORS.bed.hipPosition[0];
 
-  // Local coordinates relative to bed center [-1.05, 0, -1.79] rotated +PI/2 around Y
+  // Local coordinates relative to AVATAR_ANCHORS.bed.hipPosition rotated by facingRotationY (+PI/2)
   // (local +Z -> world +X toward TV/foot of bed; local +X -> world -Z toward curtains)
   const poseCoords = useMemo(() => {
-    // Hips at local z = +0.02 (world X = -1.03), y = 0.492 (resting cleanly on duvet Y=0.402..0.420)
-    const leftHip = new THREE.Vector3(0.095, 0.492, 0.02);
-    const rightHip = new THREE.Vector3(-0.095, 0.492, 0.02);
+    const leftHip = new THREE.Vector3(AVATAR_METRICS.hipOffsetX, pelvisY, 0.02);
+    const rightHip = new THREE.Vector3(-AVATAR_METRICS.hipOffsetX, pelvisY, 0.02);
 
-    // Knees at local z = +0.41 (world X = -0.64), resting cleanly above duvet/throw transition
-    const leftKnee = new THREE.Vector3(0.11, 0.502, 0.41);
-    const rightKnee = new THREE.Vector3(-0.11, 0.502, 0.41);
+    const leftKnee = new THREE.Vector3(0.11, pelvisY + 0.01, feetDeltaZ * 0.65);
+    const rightKnee = new THREE.Vector3(-0.11, pelvisY + 0.01, feetDeltaZ * 0.65);
 
-    // Ankles at local z = +0.78 (world X = -0.27, cleanly inside mattress foot edge -0.23)
-    // Bottom of calves/heels at y >= 0.442, resting cleanly on top of the black throw blanket (0.424..0.439)
-    const leftAnkle = new THREE.Vector3(0.125, 0.495, 0.78);
-    const rightAnkle = new THREE.Vector3(-0.125, 0.495, 0.78);
+    const ankleZ = Math.min(feetDeltaZ + 0.15, 0.78);
+    const leftAnkle = new THREE.Vector3(0.125, pelvisY + 0.003, ankleZ);
+    const rightAnkle = new THREE.Vector3(-0.125, pelvisY + 0.003, ankleZ);
 
     const legUpFwd = new THREE.Vector3(0, 1, 0);
 
-    // Upper shoulders slightly propped onto pillow zone (local z = -0.37 -> world X = -1.42)
-    const leftShoulder = new THREE.Vector3(0.185, 0.548, -0.365);
-    const rightShoulder = new THREE.Vector3(-0.185, 0.548, -0.365);
+    const leftShoulder = new THREE.Vector3(AVATAR_METRICS.shoulderOffsetX, pelvisY + 0.056, -0.365);
+    const rightShoulder = new THREE.Vector3(-AVATAR_METRICS.shoulderOffsetX, pelvisY + 0.056, -0.365);
 
-    // Relaxed arms resting alongside torso on top of duvet
-    const leftWrist = new THREE.Vector3(0.245, 0.476, 0.14);
-    const rightWrist = new THREE.Vector3(-0.245, 0.476, 0.14);
+    const leftWrist = new THREE.Vector3(0.245, pelvisY - 0.016, 0.14);
+    const rightWrist = new THREE.Vector3(-0.245, pelvisY - 0.016, 0.14);
 
-    const leftElbowPole = new THREE.Vector3(0.26, 0.468, -0.1);
-    const rightElbowPole = new THREE.Vector3(-0.26, 0.468, -0.1);
+    const leftElbowPole = new THREE.Vector3(0.26, pelvisY - 0.024, -0.1);
+    const rightElbowPole = new THREE.Vector3(-0.26, pelvisY - 0.024, -0.1);
     const armFwd = new THREE.Vector3(0, 1, 0);
 
     return {
@@ -321,7 +351,7 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
       rightElbowPole,
       armFwd,
     };
-  }, []);
+  }, [pelvisY, feetDeltaZ]);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -345,7 +375,7 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
       rotation={[0, AVATAR_ANCHORS.bed.facingRotationY, 0]}
     >
       {/* Pelvis & Torso reclined smoothly onto the pillows */}
-      <group position={[0, 0.492, 0.01]} rotation={[-Math.PI / 2 + 0.14, 0, 0]}>
+      <group position={[0, pelvisY, 0.01]} rotation={[-Math.PI / 2 + 0.14, 0, 0]}>
         <group ref={chestBreathRef}>
           <AvatarHoodieTorso showHead={showHead} />
 

@@ -44,17 +44,17 @@ function SceneLightingAndEnvironment() {
 
       {/* Luz principal suave con sombras dinámicas cubriendo dormitorio, pasillo y baño */}
       <directionalLight
-        position={[0.85, 2.75, 1.15]}
+        position={[0.45, 2.75, 1.2]}
         color={profile.spotlightColor}
         intensity={spotlights ? (isDaylight ? 1.15 : 0.56) : 0.18}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-near={0.2}
         shadow-camera-far={8.5}
-        shadow-camera-left={-3.5}
-        shadow-camera-right={3.5}
-        shadow-camera-top={4.5}
-        shadow-camera-bottom={-4.5}
+        shadow-camera-left={-3.6}
+        shadow-camera-right={3.6}
+        shadow-camera-top={4.6}
+        shadow-camera-bottom={-4.6}
         shadow-bias={-0.00035}
         shadow-normalBias={0.018}
       />
@@ -68,9 +68,9 @@ function SceneLightingAndEnvironment() {
 
       {/* Sombras de contacto estáticas suaves bajo muebles */}
       <ContactShadows
-        position={[0, 0.001, 1.1]}
+        position={[-0.05, 0.001, 1.2]}
         opacity={0.32}
-        scale={10.5}
+        scale={11.2}
         blur={2.4}
         far={2.2}
         frames={1}
@@ -93,7 +93,7 @@ function SceneLightingAndEnvironment() {
           intensity={1.15}
           color="#ffb347"
           scale={[1.8, 1.2, 1]}
-          position={[-2.05, 1.8, 1.4]}
+          position={[-2.05, 1.8, 1.6]}
           rotation={[0, Math.PI / 2, 0]}
         />
         <Lightformer
@@ -101,7 +101,7 @@ function SceneLightingAndEnvironment() {
           intensity={1.2}
           color="#a855f7"
           scale={[3.2, 1.6, 1]}
-          position={[2.05, 1.4, -0.8]}
+          position={[1.96, 1.4, -1.0]}
           rotation={[0, -Math.PI / 2, 0]}
         />
         <Lightformer
@@ -109,7 +109,7 @@ function SceneLightingAndEnvironment() {
           intensity={0.75}
           color="#f8fafc"
           scale={[2.2, 1.6, 1]}
-          position={[1.0, 2.6, 3.8]}
+          position={[0.95, 2.6, 3.95]}
           rotation={[Math.PI / 2, 0, 0]}
         />
       </Environment>

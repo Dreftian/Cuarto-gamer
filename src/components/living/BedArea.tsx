@@ -25,7 +25,7 @@ function createDrapedBlanketGeometry(
   seed: number,
 ): THREE.BufferGeometry {
   const segX = 36;
-  const segZ = 42;
+  const segZ = 44;
   const geom = new THREE.PlaneGeometry(lengthX, widthZ, segX, segZ);
   geom.rotateX(-Math.PI / 2);
 
@@ -67,7 +67,7 @@ function createSculptedPillowGeometry(widthX: number, thicknessY: number, length
   const pos = geom.attributes.position;
 
   for (let i = 0; i < pos.count; i++) {
-    const px = pos.getX(i); // -0.5 .. 0.5
+    const px = pos.getX(i);
     const py = pos.getY(i);
     const pz = pos.getZ(i);
 
@@ -84,8 +84,8 @@ function createSculptedPillowGeometry(widthX: number, thicknessY: number, length
 }
 
 /**
- * Upholstered charcoal-grey platform bed aligned cleanly with AVATAR_ANCHORS.bed,
- * featuring twin-panel padded headboard, sculpted pillows, folded duvet, and satin-black fringed throw.
+ * Upholstered charcoal-grey platform bed aligned with ROOM_ZONES.bed (1.55m wide)
+ * and AVATAR_ANCHORS.bed so a lying avatar rests naturally on top with zero clipping.
  */
 export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProps) {
   const bedBacklight = useRoomStore((s) => s.bedBacklight);
@@ -93,24 +93,47 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
   const { isHovered, isSelected, handlers } = useLivingInteraction({ itemId: 'bed' });
 
   const bounds = ROOM_ZONES.bed;
-  const bedCenterZ = AVATAR_ANCHORS.bed.hipPosition[2]; // -1.79
+  const bedCenterZ = AVATAR_ANCHORS.bed.hipPosition[2]; // -1.675
   const bedMinX = bounds.min[0]; // -2.08
-  const bedWidthZ = bounds.size[2]; // 1.26
+  const bedMaxX = bounds.max[0]; // -0.10
+  const bedWidthZ = bounds.size[2]; // 1.55
+  const bedLengthX = bounds.size[0]; // 1.98
+  const mattressWidthZ = bedWidthZ - 0.14; // 1.41
 
   // Mattress top at Y = 0.39, duvet top at Y = 0.402..0.420, throw top at Y = 0.424..0.439
   // so AVATAR_ANCHORS.bed (hip/feet Y = 0.44, head Y = 0.48) rests naturally on top with zero clipping.
   const duvetGeom = useMemo(
-    () => createDrapedBlanketGeometry(1.28, 1.22, 0.59, 0.55, 0.15, 0.15, 0.006, 1.2),
-    [],
+    () =>
+      createDrapedBlanketGeometry(
+        1.32,
+        bedWidthZ - 0.04,
+        0.61,
+        mattressWidthZ / 2 - 0.01,
+        0.15,
+        0.15,
+        0.006,
+        1.2,
+      ),
+    [bedWidthZ, mattressWidthZ],
   );
 
   const throwGeom = useMemo(
-    () => createDrapedBlanketGeometry(0.64, 1.24, 0.25, 0.56, 0.18, 0.2, 0.008, 4.7),
-    [],
+    () =>
+      createDrapedBlanketGeometry(
+        0.66,
+        bedWidthZ - 0.02,
+        0.26,
+        mattressWidthZ / 2,
+        0.18,
+        0.2,
+        0.008,
+        4.7,
+      ),
+    [bedWidthZ, mattressWidthZ],
   );
 
-  const mainPillowGeom = useMemo(() => createSculptedPillowGeometry(0.32, 0.14, 0.5), []);
-  const accentPillowGeom = useMemo(() => createSculptedPillowGeometry(0.24, 0.11, 0.38), []);
+  const mainPillowGeom = useMemo(() => createSculptedPillowGeometry(0.34, 0.14, 0.6), []);
+  const accentPillowGeom = useMemo(() => createSculptedPillowGeometry(0.25, 0.11, 0.42), []);
 
   useEffect(() => {
     return () => {
@@ -124,13 +147,17 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
   const highlightEmissive = isHovered || isSelected ? '#4c1d95' : '#000000';
   const highlightIntensity = isSelected ? 0.14 : isHovered ? 0.08 : 0;
 
-  // When lying down, nudge the small black accent pillow neatly to the side so the avatar's head rests cleanly on the white pillows
-  const accentPillowZ = avatarPose === 'lying' ? bedCenterZ - 0.38 : bedCenterZ;
+  // When lying down, nudge the small black accent pillow neatly aside so the avatar's head rests cleanly
+  const accentPillowZ = avatarPose === 'lying' ? bedCenterZ - 0.44 : bedCenterZ;
   const accentPillowPos: [number, number, number] = [
     avatarPose === 'lying' ? -1.62 : -1.56,
     0.455,
     accentPillowZ,
   ];
+
+  const pillowOffsetZ = bedWidthZ * 0.225; // ~0.35
+  const cushionOffsetZ = bedWidthZ / 4 - 0.01;
+  const fringeZ = bedCenterZ + (bedWidthZ - 0.02) / 2;
 
   return (
     <group name="bed-area" {...handlers}>
@@ -148,8 +175,8 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         <pointLight
           position={[bedMinX + 0.07, 1.04, bedCenterZ]}
           color="#a855f7"
-          intensity={0.9}
-          distance={2.3}
+          intensity={0.95}
+          distance={2.5}
           decay={2}
         />
       )}
@@ -158,8 +185,8 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
       {[
         [bedMinX + 0.08, 0.02, bedCenterZ - bedWidthZ / 2 + 0.08],
         [bedMinX + 0.08, 0.02, bedCenterZ + bedWidthZ / 2 - 0.08],
-        [-0.22, 0.02, bedCenterZ - bedWidthZ / 2 + 0.08],
-        [-0.22, 0.02, bedCenterZ + bedWidthZ / 2 - 0.08],
+        [bedMaxX - 0.08, 0.02, bedCenterZ - bedWidthZ / 2 + 0.08],
+        [bedMaxX - 0.08, 0.02, bedCenterZ + bedWidthZ / 2 - 0.08],
       ].map(([x, y, z], idx) => (
         <mesh key={idx} position={[x, y, z]} castShadow={castShadow} receiveShadow={receiveShadow}>
           <cylinderGeometry args={[0.03, 0.025, 0.04, 12]} />
@@ -169,10 +196,10 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
 
       {/* Upholstered charcoal-grey platform frame */}
       <RoundedBox
-        args={[1.92, 0.22, bedWidthZ]}
+        args={[bedLengthX - 0.02, 0.22, bedWidthZ]}
         radius={0.035}
         smoothness={4}
-        position={[bedMinX + 0.96, 0.15, bedCenterZ]}
+        position={[bedMinX + bedLengthX / 2, 0.15, bedCenterZ]}
         castShadow={castShadow}
         receiveShadow={receiveShadow}
       >
@@ -204,7 +231,7 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
       </RoundedBox>
 
       {/* Twin plush headboard cushion panels with center seam */}
-      {[-0.295, 0.295].map((zOffset, idx) => (
+      {[-cushionOffsetZ, cushionOffsetZ].map((zOffset, idx) => (
         <RoundedBox
           key={idx}
           args={[0.055, 0.58, bedWidthZ / 2 - 0.04]}
@@ -220,10 +247,10 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
 
       {/* Mattress with crisp light-grey / off-white fitted sheet (top at Y = 0.39) */}
       <RoundedBox
-        args={[1.7, 0.19, bedWidthZ - 0.14]}
+        args={[1.74, 0.19, mattressWidthZ]}
         radius={0.04}
         smoothness={4}
-        position={[-1.08, 0.295, bedCenterZ]}
+        position={[bedMinX + 1.0, 0.295, bedCenterZ]}
         castShadow={castShadow}
         receiveShadow={receiveShadow}
       >
@@ -231,7 +258,7 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
       </RoundedBox>
 
       {/* Two sculpted plump white pillows leaning gently against headboard */}
-      {[-0.27, 0.27].map((zOffset, idx) => (
+      {[-pillowOffsetZ, pillowOffsetZ].map((zOffset, idx) => (
         <mesh
           key={idx}
           geometry={mainPillowGeom}
@@ -270,7 +297,7 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
       {/* Dark charcoal-grey duvet/comforter sculpted mesh (top Y = 0.402..0.420) */}
       <mesh
         geometry={duvetGeom}
-        position={[-0.82, 0.402, bedCenterZ]}
+        position={[-0.8, 0.402, bedCenterZ]}
         castShadow={castShadow}
         receiveShadow={receiveShadow}
       >
@@ -285,7 +312,7 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
       {/* Rich black satin/velvet throw blanket draped across the foot of the bed (top Y = 0.424..0.439) */}
       <mesh
         geometry={throwGeom}
-        position={[-0.46, 0.424, bedCenterZ]}
+        position={[-0.44, 0.424, bedCenterZ]}
         rotation={[0, -0.04, 0]}
         castShadow={castShadow}
         receiveShadow={receiveShadow}
@@ -303,12 +330,12 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
 
       {/* Subtle fringed tassel edge trim along the front-facing side drape of the throw blanket */}
       {Array.from({ length: 14 }).map((_, idx) => {
-        const tx = -0.74 + idx * 0.042;
+        const tx = -0.72 + idx * 0.042;
         return (
           <mesh
             key={idx}
-            position={[tx, 0.255, bedCenterZ + 0.618]}
-            rotation={[0.08, 0, (idx % 3 - 1) * 0.05]}
+            position={[tx, 0.255, fringeZ]}
+            rotation={[0.08, 0, ((idx % 3) - 1) * 0.05]}
           >
             <cylinderGeometry args={[0.003, 0.002, 0.048, 5]} />
             <meshStandardMaterial color="#111318" roughness={0.7} />

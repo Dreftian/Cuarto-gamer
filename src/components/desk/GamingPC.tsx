@@ -373,10 +373,10 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
     }
   });
 
-  // Fits cleanly inside ROOM_ZONES.gamingPc: X[-2.02, -1.50], Y[0.76, 1.38], Z[0.74, 1.14]
-  // Case spans X:[-1.89, -1.63] (0.26m), Z:[0.745, 1.135] (0.39m), Y:[0.76, 1.22] (0.46m)
+  // Fits cleanly inside ROOM_ZONES.gamingPc: X[-2.02, -1.50], Y[0.76, 1.38], Z[0.98, 1.38]
+  // Case spans X:[-1.89, -1.63] (0.26m), Z:[0.985, 1.375] (0.39m), Y:[0.76, 1.22] (0.46m)
   return (
-    <group position={[-1.76, DESK_TOP_Y, 0.94]}>
+    <group position={[-1.76, DESK_TOP_Y, 1.18]}>
       <group {...pc.bind}>
         {/* 4 Case feet */}
         {[
@@ -589,8 +589,8 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
         </mesh>
       </group>
 
-      {/* === MINIATURE WHITE/BLACK LAMBORGHINI ON TOP OF PC (FACING -Z / WARDROBE) === */}
-      <MiniatureLamborghini position={[0, 0.46, 0]} rotationY={Math.PI} />
+      {/* === MINIATURE WHITE/BLACK LAMBORGHINI ON TOP OF PC (NOSE POINTING +Z TOWARD MONITORS) === */}
+      <MiniatureLamborghini position={[0, 0.46, 0]} rotationY={0} />
     </group>
   );
 }

@@ -6,12 +6,12 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
 
 ## Características Principales
 
-- **Dormitorio Gamer Fiel al Video (`4.2m × 5.2m × 2.85m`)**:
+- **Dormitorio Gamer Fiel al Video (`4.1m × 5.5m × 2.85m`)**:
   - **Setup Gamer**: Escritorio con cajonera Alex de 5 cajones, monitor curvo ultrawide de 34" (juego de carreras), monitor vertical de 24" (Discord), mini pantalla ultrawide inferior (arte cyberpunk), teclado mecánico 65%, mouse RGB, audífonos, parlantes, lata de Coca-Cola y silla ergonómica **DOPEGAMINGSETUP** giratoria.
   - **PC Gamer Panorámico**: Gabinete blanco con cristal templado, 4 ventiladores RGB arcoíris, bomba AIO líquida, GPU RGB y réplica de superdeportivo blanco en la parte superior.
   - **Pared y Techo Neón**: Paneles triangulares **Nanoleaf 'M'** interactivos, panel geométrico 3D dorado detrás de los monitores, 3 canales LED RGB continuos (magenta, violeta y cian) que recorren pared-techo-pared, techo galaxia empotrado con estrellas centelleantes y 4 focos LED.
   - **Zona de Descanso y Entretenimiento**: TV OLED de 85" sobre paneles hexagonales acústicos (gameplay FPS de *Champs Network*), consola PS5 + DualSense, lámparas cilíndricas ámbar, lengua de suegra en maceta, vitrina curva de 5 niveles con figuras coleccionables (Dragón, Goku, Iron Man, Gundam y cajas Pop), cama plataforma con manta satinada y clóset blanco con 7 repisas abiertas.
-- **Baño en Suite (`X:[-0.05, 2.10], Z:[2.60, 5.00]`)**:
+- **Baño en Suite (`X:[-0.05, 2.00], Z:[2.75, 5.15]`)**:
   - Puerta independiente hacia el baño, pisos y paredes de loseta/pizarra procedural, lavamanos flotante con llave interactiva (flujo de agua animado), espejo con aro LED retroiluminado, sanitario moderno y cabina de regadera con cristal templado y lluvia activa.
 - **Avatar Interactivo (`Sentarse en silla` / `Echarse en cama`)**:
   - Personaje 3D articulado que se sienta frente al setup gamer o se recuesta en la cama mirando hacia el TV, con cambio instantáneo entre vista en **3ra Persona** y **1ra Persona** (con giro libre mediante arrastre).

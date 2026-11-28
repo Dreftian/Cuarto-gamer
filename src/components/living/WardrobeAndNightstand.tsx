@@ -243,13 +243,13 @@ export function WardrobeAndNightstand({
         {/* Stocked 7 cubbies matching frame_013.png */}
         {CUBBY_ITEMS.map((item) => {
           const baseY = shelfYLevels[item.cubbyIndex] + 0.01;
-          const xCenter = wBounds.center[0] + 0.06;
+          const xCenter = wBounds.center[0] + 0.03;
 
           if (item.type === 'luggage') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.03, baseY, cubbyCenterZ]}>
+              <group key={item.cubbyIndex} position={[xCenter + 0.02, baseY, cubbyCenterZ]}>
                 <RoundedBox
-                  args={[0.26, 0.42, 0.2]}
+                  args={[0.24, 0.42, 0.2]}
                   radius={0.02}
                   smoothness={3}
                   position={[0, 0.22, 0]}
@@ -269,14 +269,14 @@ export function WardrobeAndNightstand({
 
           if (item.type === 'shoes') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.04, baseY, cubbyCenterZ]}>
+              <group key={item.cubbyIndex} position={[xCenter + 0.03, baseY, cubbyCenterZ]}>
                 {item.colors.map((col, idx) => (
                   <group key={idx} position={[0, 0.028, idx === 0 ? -0.065 : 0.065]}>
-                    <RoundedBox args={[0.24, 0.056, 0.092]} radius={0.018} smoothness={3} castShadow={castShadow}>
+                    <RoundedBox args={[0.22, 0.056, 0.092]} radius={0.018} smoothness={3} castShadow={castShadow}>
                       <meshStandardMaterial color={col} roughness={0.7} />
                     </RoundedBox>
                     <mesh position={[0, -0.022, 0]}>
-                      <boxGeometry args={[0.245, 0.014, 0.094]} />
+                      <boxGeometry args={[0.225, 0.014, 0.094]} />
                       <meshStandardMaterial color="#d4d8df" roughness={0.6} />
                     </mesh>
                   </group>
@@ -287,11 +287,11 @@ export function WardrobeAndNightstand({
 
           if (item.type === 'folded-stack') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.02, baseY, cubbyCenterZ]}>
+              <group key={item.cubbyIndex} position={[xCenter + 0.01, baseY, cubbyCenterZ]}>
                 {item.colors.map((col, idx) => (
                   <RoundedBox
                     key={idx}
-                    args={[0.3, 0.032, 0.24]}
+                    args={[0.26, 0.032, 0.24]}
                     radius={0.01}
                     smoothness={3}
                     position={[0.02, 0.016 + idx * 0.034, 0]}
@@ -308,11 +308,11 @@ export function WardrobeAndNightstand({
 
           if (item.type === 'tray') {
             return (
-              <group key={item.cubbyIndex} position={[xCenter + 0.04, baseY, cubbyCenterZ]}>
-                <RoundedBox args={[0.3, 0.045, 0.23]} radius={0.008} smoothness={2} position={[0, 0.022, 0]} castShadow={castShadow}>
+              <group key={item.cubbyIndex} position={[xCenter + 0.03, baseY, cubbyCenterZ]}>
+                <RoundedBox args={[0.26, 0.045, 0.23]} radius={0.008} smoothness={2} position={[0, 0.022, 0]} castShadow={castShadow}>
                   <meshStandardMaterial color={item.colors[0]} roughness={0.7} />
                 </RoundedBox>
-                <RoundedBox args={[0.24, 0.026, 0.18]} radius={0.008} smoothness={2} position={[0.01, 0.056, 0]} castShadow={castShadow}>
+                <RoundedBox args={[0.21, 0.026, 0.18]} radius={0.008} smoothness={2} position={[0.01, 0.056, 0]} castShadow={castShadow}>
                   <meshStandardMaterial color={item.colors[1]} roughness={0.8} />
                 </RoundedBox>
               </group>
@@ -321,7 +321,7 @@ export function WardrobeAndNightstand({
 
           // Top cubby bottles / accessories
           return (
-            <group key={item.cubbyIndex} position={[xCenter + 0.05, baseY, cubbyCenterZ]}>
+            <group key={item.cubbyIndex} position={[xCenter + 0.04, baseY, cubbyCenterZ]}>
               <mesh position={[0.02, 0.075, -0.06]} castShadow={castShadow}>
                 <cylinderGeometry args={[0.034, 0.034, 0.15, 16]} />
                 <meshStandardMaterial color={item.colors[0]} roughness={0.4} />
@@ -330,7 +330,7 @@ export function WardrobeAndNightstand({
                 <cylinderGeometry args={[0.028, 0.028, 0.12, 16]} />
                 <meshStandardMaterial color={item.colors[1]} roughness={0.4} />
               </mesh>
-              <RoundedBox args={[0.16, 0.11, 0.11]} radius={0.008} smoothness={2} position={[-0.06, 0.055, 0.04]} castShadow={castShadow}>
+              <RoundedBox args={[0.14, 0.11, 0.11]} radius={0.008} smoothness={2} position={[-0.05, 0.055, 0.04]} castShadow={castShadow}>
                 <meshStandardMaterial color={item.colors[2]} roughness={0.65} />
               </RoundedBox>
             </group>
@@ -385,8 +385,8 @@ export function WardrobeAndNightstand({
           </group>
         ))}
 
-        {/* Dark matte vase with multi-branched dried twigs (bed side: Z = -0.96) */}
-        <group position={[-1.9, 0.52, -0.96]}>
+        {/* Dark matte vase with multi-branched dried twigs (bed side: -Z of nightstand) */}
+        <group position={[nBounds.center[0] - 0.06, 0.52, nBounds.center[2] - 0.11]}>
           <mesh geometry={vaseGeometry} castShadow={castShadow} receiveShadow={receiveShadow}>
             <meshStandardMaterial color="#181a1f" roughness={0.54} metalness={0.1} />
           </mesh>
@@ -399,7 +399,7 @@ export function WardrobeAndNightstand({
         </group>
 
         {/* White hardcover book + dark sculptural accent & coaster on nightstand top */}
-        <group position={[-1.78, 0.52, -0.76]} rotation={[0, 0.12, 0]}>
+        <group position={[nBounds.center[0] + 0.06, 0.52, nBounds.center[2] + 0.1]} rotation={[0, 0.12, 0]}>
           <RoundedBox
             args={[0.14, 0.022, 0.19]}
             radius={0.003}

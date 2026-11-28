@@ -1,11 +1,11 @@
 export const ROOM_DIMENSIONS = {
-  width: 4.2,
-  depth: 5.2,
+  width: 4.1,
+  depth: 5.5,
   height: 2.85,
   xMin: -2.1,
-  xMax: 2.1,
-  zMin: -2.6,
-  zMax: 2.6,
+  xMax: 2.0,
+  zMin: -2.75,
+  zMax: 2.75,
   yMin: 0,
   yMax: 2.85,
   wallThickness: 0.12,
@@ -36,46 +36,46 @@ function makeZone(
 
 /**
  * Coordenadas delimitadoras sin solapamientos para cada zona arquitectónica y de mobiliario.
- * Dormitorio principal: X:[-2.1, 2.1], Y:[0, 2.85], Z:[-2.6, 2.6].
- * Pasillo de entrada: X:[-1.45, -0.25], Z:[2.60, 4.10].
- * Baño en suite: X:[-0.05, 2.10], Y:[0, 2.85], Z:[2.60, 5.00].
+ * Dormitorio principal: X:[-2.1, 2.0], Y:[0, 2.85], Z:[-2.75, 2.75].
+ * Pasillo de entrada: X:[-1.72, -0.45], Z:[2.75, 4.25].
+ * Baño en suite: X:[-0.05, 2.00], Y:[0, 2.85], Z:[2.75, 5.15].
  */
 export const ROOM_ZONES = {
   // Dormitorio: Acceso principal y pasillo exterior
-  doorway: makeZone(-1.35, 0, 2.54, -0.35, 2.18, 2.66),
-  doorSwing: makeZone(-0.62, 0, 1.56, -0.26, 2.18, 2.6),
-  hallway: makeZone(-1.45, 0, 2.6, -0.25, 2.85, 4.1),
+  doorway: makeZone(-1.62, 0, 2.69, -0.62, 2.18, 2.81),
+  doorSwing: makeZone(-0.88, 0, 1.72, -0.5, 2.18, 2.75),
+  hallway: makeZone(-1.72, 0, 2.75, -0.45, 2.85, 4.25),
 
-  // Baño en suite (frente-derecha detrás de Z=2.60)
-  bathroom: makeZone(-0.05, 0, 2.6, 2.1, 2.85, 5.0),
-  bathroomDoorway: makeZone(0.55, 0, 2.54, 1.45, 2.18, 2.66),
-  bathroomDoorSwing: makeZone(1.18, 0, 2.6, 1.52, 2.18, 3.52),
-  bathroomVanity: makeZone(-0.03, 0, 2.85, 0.52, 0.9, 3.85),
-  bathroomMirror: makeZone(-0.04, 1.05, 2.9, 0.02, 2.1, 3.8),
-  bathroomToilet: makeZone(-0.03, 0, 4.1, 0.65, 0.82, 4.82),
-  bathroomShower: makeZone(0.95, 0, 3.85, 2.08, 2.4, 4.98),
+  // Baño en suite (frente-derecha detrás de Z=2.75)
+  bathroom: makeZone(-0.05, 0, 2.75, 2.0, 2.85, 5.15),
+  bathroomDoorway: makeZone(0.55, 0, 2.69, 1.45, 2.18, 2.81),
+  bathroomDoorSwing: makeZone(1.18, 0, 2.75, 1.52, 2.18, 3.67),
+  bathroomVanity: makeZone(-0.03, 0, 3.0, 0.52, 0.9, 4.0),
+  bathroomMirror: makeZone(-0.04, 1.05, 3.05, 0.02, 2.1, 3.95),
+  bathroomToilet: makeZone(-0.03, 0, 4.25, 0.65, 0.82, 4.97),
+  bathroomShower: makeZone(0.92, 0, 4.0, 1.98, 2.4, 5.13),
 
   // Elementos arquitectónicos del dormitorio
-  curtains: makeZone(-2.08, 0, -2.58, 1.6, 2.84, -2.44),
-  starfieldPanel: makeZone(-1.52, 2.81, -0.12, 1.32, 2.9, 2.16),
-  nanoleaf: makeZone(-2.095, 1.62, 1.1, -2.05, 2.42, 2.16),
-  deskFeaturePanel: makeZone(-2.095, 0.76, 0.74, -2.02, 1.56, 2.5),
-  mirror: makeZone(2.05, 0.16, 1.32, 2.1, 2.38, 2.28),
+  curtains: makeZone(-2.08, 0, -2.73, 1.5, 2.84, -2.58),
+  starfieldPanel: makeZone(-1.48, 2.81, 0.05, 1.25, 2.9, 2.3),
+  nanoleaf: makeZone(-2.095, 1.62, 1.3, -2.05, 2.42, 2.38),
+  deskFeaturePanel: makeZone(-2.095, 0.76, 0.98, -2.02, 1.56, 2.7),
+  mirror: makeZone(1.95, 0.16, 1.12, 2.0, 2.38, 2.28),
 
   // Zona Setup Gamer (pared izquierda adelante: Alex en +Z junto a puerta, PC en -Z junto a clóset)
-  desk: makeZone(-2.08, 0, 0.72, -1.38, 2.2, 2.54),
-  gamingPc: makeZone(-2.02, 0.76, 0.74, -1.5, 1.38, 1.14),
-  chair: makeZone(-1.28, 0, 1.14, -0.52, 1.34, 1.86),
-  displayShelf: makeZone(1.62, 0.02, -2.58, 2.08, 2.38, -2.12),
+  desk: makeZone(-2.08, 0, 0.96, -1.36, 2.2, 2.72),
+  gamingPc: makeZone(-2.02, 0.76, 0.98, -1.5, 1.38, 1.38),
+  chair: makeZone(-1.24, 0, 1.12, -0.48, 1.34, 1.84),
+  displayShelf: makeZone(1.52, 0.02, -2.73, 1.98, 2.38, -2.27),
 
   // Zona Descanso y Entretenimiento
-  wardrobe: makeZone(-2.08, 0, -0.58, -1.42, 2.42, 0.64),
-  nightstand: makeZone(-2.06, 0, -1.1, -1.62, 0.56, -0.64),
-  bed: makeZone(-2.08, 0, -2.42, -0.14, 0.95, -1.16),
-  rug: makeZone(-0.1, 0.002, -2.28, 1.48, 0.018, 0.48),
-  tvConsole: makeZone(1.62, 0, -1.96, 2.08, 0.54, 0.66),
-  tvScreen: makeZone(1.96, 0.92, -1.92, 2.08, 2.04, 0.06),
-  snakePlant: makeZone(1.66, 0, 0.74, 2.04, 1.18, 1.14),
+  wardrobe: makeZone(-2.08, 0, -0.38, -1.52, 2.42, 0.92),
+  nightstand: makeZone(-2.06, 0, -0.88, -1.62, 0.56, -0.42),
+  bed: makeZone(-2.08, 0, -2.45, -0.1, 0.95, -0.9),
+  rug: makeZone(-0.05, 0.002, -2.42, 1.4, 0.018, 0.35),
+  tvConsole: makeZone(1.52, 0, -2.2, 1.98, 0.54, 0.42),
+  tvScreen: makeZone(1.86, 0.92, -2.18, 1.98, 2.04, -0.42),
+  snakePlant: makeZone(1.56, 0, 0.52, 1.94, 1.18, 0.92),
 } as const satisfies Record<string, ZoneBounds>;
 
 export interface ContinuousStripSpec {
@@ -87,19 +87,19 @@ export interface ContinuousStripSpec {
 
 /**
  * 3 canales LED RGB continuos que suben por la pared izquierda de la cama (X=-2.1),
- * cruzan el techo (Y=2.85) y bajan por la pared derecha del TV (X=+2.1).
+ * cruzan el techo (Y=2.85) y bajan por la pared derecha del TV (X=+2.0).
  */
 export const CONTINUOUS_RGB_STRIPS: readonly ContinuousStripSpec[] = [
-  { id: 'magenta', z: -1.78, width: 0.045, defaultColor: '#ff2d95' },
-  { id: 'violet', z: -1.28, width: 0.045, defaultColor: '#7c3aed' },
-  { id: 'cyan', z: -0.78, width: 0.045, defaultColor: '#00f0ff' },
+  { id: 'magenta', z: -2.02, width: 0.045, defaultColor: '#ff2d95' },
+  { id: 'violet', z: -1.55, width: 0.045, defaultColor: '#7c3aed' },
+  { id: 'cyan', z: -1.08, width: 0.045, defaultColor: '#00f0ff' },
 ] as const;
 
 export const CEILING_SPOTLIGHT_POSITIONS: readonly (readonly [number, number, number])[] = [
-  [-1.25, 2.845, 2.25],
-  [1.55, 2.845, 1.95],
-  [-1.35, 2.845, -2.2],
-  [1.55, 2.845, -2.2],
+  [-1.25, 2.845, 2.38],
+  [1.48, 2.845, 2.08],
+  [-1.35, 2.845, -2.32],
+  [1.48, 2.845, -2.32],
 ] as const;
 
 export type LightingPreset =
@@ -137,64 +137,64 @@ export const CAMERA_PRESETS: Record<CameraPresetId, CameraPresetConfig> = {
   overview: {
     id: 'overview',
     label: 'Vista Libre',
-    position: [1.35, 1.68, 2.32],
-    target: [-0.35, 1.15, -0.75],
+    position: [1.3, 1.68, 2.45],
+    target: [-0.35, 1.15, -0.85],
     fov: 56,
   },
   doorway: {
     id: 'doorway',
     label: 'Entrada Video',
-    position: [-0.92, 1.4, 2.82],
-    target: [0.02, 1.2, -2.0],
-    fov: 58,
+    position: [-1.12, 1.34, 2.9],
+    target: [0.06, 1.12, -1.8],
+    fov: 66,
   },
   desk: {
     id: 'desk',
     label: 'Setup Gamer',
-    position: [0.35, 1.58, 0.85],
-    target: [-1.95, 1.28, 1.62],
-    fov: 58,
+    position: [0.22, 1.46, 0.72],
+    target: [-1.92, 1.24, 1.98],
+    fov: 56,
   },
   pc: {
     id: 'pc',
     label: 'PC Panorámico',
-    position: [-0.85, 1.28, 1.44],
-    target: [-1.78, 1.05, 0.94],
+    position: [-0.82, 1.28, 1.72],
+    target: [-1.76, 1.05, 1.18],
     fov: 44,
   },
   tv: {
     id: 'tv',
     label: 'TV y PS5',
-    position: [-0.25, 1.35, -0.45],
-    target: [1.95, 1.22, -0.82],
-    fov: 50,
+    position: [-0.35, 1.32, -0.95],
+    target: [1.9, 1.2, -1.25],
+    fov: 52,
   },
   bed: {
     id: 'bed',
     label: 'Cama y Clóset',
-    position: [1.45, 1.45, -0.25],
-    target: [-1.35, 0.78, -1.55],
-    fov: 52,
+    position: [1.25, 1.4, -0.15],
+    target: [-1.45, 0.85, -1.45],
+    fov: 54,
   },
   shelf: {
     id: 'shelf',
     label: 'Vitrina',
-    position: [0.15, 1.26, -0.92],
-    target: [1.85, 1.2, -2.35],
+    position: [0.1, 1.26, -1.05],
+    target: [1.75, 1.2, -2.5],
     fov: 58,
   },
   ceiling: {
     id: 'ceiling',
     label: 'Techo Galaxia',
-    position: [0.25, 0.65, 1.2],
-    target: [-0.15, 2.82, 0.45],
+    position: [0.2, 0.65, 1.35],
+    target: [-0.15, 2.82, 0.55],
     fov: 64,
   },
   bathroom: {
     id: 'bathroom',
     label: 'Baño en Suite',
-    position: [1.05, 1.48, 2.36],
-    target: [0.62, 1.18, 4.05],
+    position: [1.02, 1.48, 2.5],
+    target: [0.62, 1.18, 4.2],
     fov: 64,
   },
 };
@@ -205,21 +205,21 @@ export const CAMERA_PRESETS: Record<CameraPresetId, CameraPresetConfig> = {
  */
 export const AVATAR_ANCHORS = {
   chair: {
-    origin: [-0.9, 0, 1.48] as readonly [number, number, number],
+    origin: [-0.86, 0, 1.48] as readonly [number, number, number],
     seatTopY: 0.46,
     backrestZOffset: -0.18,
     baseRotationY: -Math.PI / 2 - 0.28,
     swivelDeltaY: 0.95,
-    eyePosition: [-0.98, 1.12, 1.46] as readonly [number, number, number],
-    eyeTarget: [-1.92, 1.12, 1.56] as readonly [number, number, number],
+    eyePosition: [-0.94, 1.12, 1.46] as readonly [number, number, number],
+    eyeTarget: [-1.92, 1.12, 1.72] as readonly [number, number, number],
   },
   bed: {
-    headPosition: [-1.64, 0.48, -1.79] as readonly [number, number, number],
-    hipPosition: [-1.05, 0.44, -1.79] as readonly [number, number, number],
-    feetPosition: [-0.42, 0.44, -1.79] as readonly [number, number, number],
+    headPosition: [-1.64, 0.48, -1.675] as readonly [number, number, number],
+    hipPosition: [-1.05, 0.44, -1.675] as readonly [number, number, number],
+    feetPosition: [-0.42, 0.44, -1.675] as readonly [number, number, number],
     facingRotationY: Math.PI / 2,
-    eyePosition: [-1.48, 0.72, -1.79] as readonly [number, number, number],
-    eyeTarget: [1.95, 1.35, -1.1] as readonly [number, number, number],
+    eyePosition: [-1.48, 0.72, -1.675] as readonly [number, number, number],
+    eyeTarget: [1.9, 1.32, -1.25] as readonly [number, number, number],
   },
 } as const;
 
@@ -231,7 +231,7 @@ export const AVATAR_CAMERA_VIEWS: Record<
     'third-person': {
       label: 'Sentado (3ra Persona)',
       position: [0.35, 1.48, 0.88],
-      target: [-1.25, 0.96, 1.5],
+      target: [-1.18, 0.96, 1.54],
       fov: 56,
     },
     'first-person': {
@@ -244,8 +244,8 @@ export const AVATAR_CAMERA_VIEWS: Record<
   lying: {
     'third-person': {
       label: 'Acostado (3ra Persona)',
-      position: [0.75, 1.48, -0.35],
-      target: [-1.15, 0.56, -1.79],
+      position: [0.75, 1.48, -0.2],
+      target: [-1.15, 0.56, -1.675],
       fov: 52,
     },
     'first-person': {

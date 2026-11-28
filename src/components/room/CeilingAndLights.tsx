@@ -19,10 +19,10 @@ export interface CeilingAndLightsProps {
 const tempColor = new THREE.Color();
 
 /**
- * Techo e iluminación arquitectónica:
+ * Techo e iluminación arquitectónica derivados de ROOM_DIMENSIONS y ROOM_ZONES:
  * - Losas de techo gris carbón alrededor del cajón empotrado del cielo estrellado
  * - Panel Techo Galaxia con moldura de cornisa biselada, marco LED cian y estrellas centelleantes
- * - 3 canales LED RGB continuos (magenta, violeta, cian) sincronizados con paredes laterales
+ * - 3 canales LED RGB continuos (magenta, violeta, cian) sobre X:[-2.1, 2.0]
  * - 4 focos empotrados redondos con bisel metálico y deflector oscuro
  */
 export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
@@ -42,10 +42,16 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const isParty = lightingPreset === 'rgb-party';
 
   const starZone = ROOM_ZONES.starfieldPanel;
-  const { width, xMin, xMax, zMin, zMax, yMax } = ROOM_DIMENSIONS;
+  const { width, xMin, xMax, zMin, zMax, yMax, wallThickness } = ROOM_DIMENSIONS;
+  const roomCenterX = (xMin + xMax) / 2;
   const slabThickness = 0.12;
   const recessHeight = 0.055;
   const recessTopY = yMax + recessHeight;
+
+  const leftOuterX = xMin - wallThickness;
+  const rightOuterX = xMax + wallThickness;
+  const backOuterZ = zMin - wallThickness;
+  const frontOuterZ = zMax + wallThickness;
 
   // Nube de estrellas centelleantes dentro del cajón empotrado
   const starGeo = useMemo(() => {
@@ -129,26 +135,32 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   return (
     <group name="ceiling-and-lights">
       {/* Losas de techo gris carbón alrededor del cajón galaxia */}
-      <mesh position={[0, yMax + slabThickness / 2, (zMin + starZone.min[2]) / 2]} receiveShadow>
-        <boxGeometry args={[width + 0.24, slabThickness, starZone.min[2] - zMin + 0.12]} />
-        <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
-      </mesh>
-      <mesh position={[0, yMax + slabThickness / 2, (starZone.max[2] + zMax) / 2]} receiveShadow>
-        <boxGeometry args={[width + 0.24, slabThickness, zMax - starZone.max[2] + 0.12]} />
+      <mesh
+        position={[roomCenterX, yMax + slabThickness / 2, (backOuterZ + starZone.min[2]) / 2]}
+        receiveShadow
+      >
+        <boxGeometry args={[width + wallThickness * 2, slabThickness, starZone.min[2] - backOuterZ]} />
         <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
       </mesh>
       <mesh
-        position={[(xMin + starZone.min[0]) / 2 - 0.06, yMax + slabThickness / 2, starZone.center[2]]}
+        position={[roomCenterX, yMax + slabThickness / 2, (starZone.max[2] + frontOuterZ) / 2]}
         receiveShadow
       >
-        <boxGeometry args={[starZone.min[0] - xMin + 0.12, slabThickness, starZone.size[2]]} />
+        <boxGeometry args={[width + wallThickness * 2, slabThickness, frontOuterZ - starZone.max[2]]} />
         <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
       </mesh>
       <mesh
-        position={[(starZone.max[0] + xMax) / 2 + 0.06, yMax + slabThickness / 2, starZone.center[2]]}
+        position={[(leftOuterX + starZone.min[0]) / 2, yMax + slabThickness / 2, starZone.center[2]]}
         receiveShadow
       >
-        <boxGeometry args={[xMax - starZone.max[0] + 0.12, slabThickness, starZone.size[2]]} />
+        <boxGeometry args={[starZone.min[0] - leftOuterX, slabThickness, starZone.size[2]]} />
+        <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
+      </mesh>
+      <mesh
+        position={[(starZone.max[0] + rightOuterX) / 2, yMax + slabThickness / 2, starZone.center[2]]}
+        receiveShadow
+      >
+        <boxGeometry args={[rightOuterX - starZone.max[0], slabThickness, starZone.size[2]]} />
         <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
       </mesh>
 
@@ -170,8 +182,10 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           document.body.style.cursor = 'auto';
         }}
       >
-        {/* Lienzo galaxia */}
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[starZone.center[0], recessTopY, starZone.center[2]]}>
+        <mesh
+          rotation={[Math.PI / 2, 0, 0]}
+          position={[starZone.center[0], recessTopY, starZone.center[2]]}
+        >
           <planeGeometry args={[starZone.size[0], starZone.size[2]]} />
           <meshStandardMaterial
             map={textures.starfield}
@@ -202,10 +216,22 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
 
         {/* Moldura exterior oscura de acabado alrededor de la cornisa */}
         {[
-          { pos: [starZone.center[0], yMax - 0.004, starZone.min[2] - 0.012] as const, args: [starZone.size[0] + 0.048, 0.012, 0.024] as const },
-          { pos: [starZone.center[0], yMax - 0.004, starZone.max[2] + 0.012] as const, args: [starZone.size[0] + 0.048, 0.012, 0.024] as const },
-          { pos: [starZone.min[0] - 0.012, yMax - 0.004, starZone.center[2]] as const, args: [0.024, 0.012, starZone.size[2]] as const },
-          { pos: [starZone.max[0] + 0.012, yMax - 0.004, starZone.center[2]] as const, args: [0.024, 0.012, starZone.size[2]] as const },
+          {
+            pos: [starZone.center[0], yMax - 0.004, starZone.min[2] - 0.012] as const,
+            args: [starZone.size[0] + 0.048, 0.012, 0.024] as const,
+          },
+          {
+            pos: [starZone.center[0], yMax - 0.004, starZone.max[2] + 0.012] as const,
+            args: [starZone.size[0] + 0.048, 0.012, 0.024] as const,
+          },
+          {
+            pos: [starZone.min[0] - 0.012, yMax - 0.004, starZone.center[2]] as const,
+            args: [0.024, 0.012, starZone.size[2]] as const,
+          },
+          {
+            pos: [starZone.max[0] + 0.012, yMax - 0.004, starZone.center[2]] as const,
+            args: [0.024, 0.012, starZone.size[2]] as const,
+          },
         ].map((trim, idx) => (
           <mesh key={`trim-${idx}`} position={trim.pos}>
             <boxGeometry args={trim.args} />
@@ -215,10 +241,22 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
 
         {/* Marco LED cian luminoso en el borde interior de la cornisa */}
         {[
-          { pos: [starZone.center[0], yMax - 0.004, starZone.min[2] + 0.014] as const, args: [starZone.size[0], 0.014, 0.024] as const },
-          { pos: [starZone.center[0], yMax - 0.004, starZone.max[2] - 0.014] as const, args: [starZone.size[0], 0.014, 0.024] as const },
-          { pos: [starZone.min[0] + 0.014, yMax - 0.004, starZone.center[2]] as const, args: [0.024, 0.014, starZone.size[2]] as const },
-          { pos: [starZone.max[0] - 0.014, yMax - 0.004, starZone.center[2]] as const, args: [0.024, 0.014, starZone.size[2]] as const },
+          {
+            pos: [starZone.center[0], yMax - 0.004, starZone.min[2] + 0.014] as const,
+            args: [starZone.size[0], 0.014, 0.024] as const,
+          },
+          {
+            pos: [starZone.center[0], yMax - 0.004, starZone.max[2] - 0.014] as const,
+            args: [starZone.size[0], 0.014, 0.024] as const,
+          },
+          {
+            pos: [starZone.min[0] + 0.014, yMax - 0.004, starZone.center[2]] as const,
+            args: [0.024, 0.014, starZone.size[2]] as const,
+          },
+          {
+            pos: [starZone.max[0] - 0.014, yMax - 0.004, starZone.center[2]] as const,
+            args: [0.024, 0.014, starZone.size[2]] as const,
+          },
         ].map((bar, idx) => (
           <mesh key={idx} position={bar.pos}>
             <boxGeometry args={bar.args} />
@@ -234,7 +272,6 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           </mesh>
         ))}
 
-        {/* Puntos de estrellas centelleantes */}
         <points ref={starPointsRef} geometry={starGeo}>
           <pointsMaterial
             size={0.024}
@@ -265,9 +302,13 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
         />
       </group>
 
-      {/* 3 CANALES LED RGB CONTINUOS EN EL TECHO */}
+      {/* 3 CANALES LED RGB CONTINUOS EN EL TECHO (X:[-2.1, 2.0]) */}
       {CONTINUOUS_RGB_STRIPS.map((strip, idx) => (
-        <group key={strip.id} position={[0, yMax - 0.004, strip.z]} name={`ceiling-strip-${strip.id}`}>
+        <group
+          key={strip.id}
+          position={[roomCenterX, yMax - 0.004, strip.z]}
+          name={`ceiling-strip-${strip.id}`}
+        >
           <mesh position={[0, 0.003, 0]}>
             <boxGeometry args={[width - 0.004, 0.01, strip.width + 0.016]} />
             <meshStandardMaterial color="#0b0c10" roughness={0.68} metalness={0.5} />
@@ -300,17 +341,14 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
       {/* 4 FOCOS EMPOTRADOS REDONDOS CON BISEL METÁLICO ESCALONADO */}
       {CEILING_SPOTLIGHT_POSITIONS.map((pos, idx) => (
         <group key={idx} position={[pos[0], pos[1], pos[2]]} name={`ceiling-spotlight-${idx}`}>
-          {/* Bisel exterior cepillado oscuro */}
           <mesh>
             <cylinderGeometry args={[0.062, 0.066, 0.01, 28]} />
             <meshStandardMaterial color="#1d2028" roughness={0.42} metalness={0.68} />
           </mesh>
-          {/* Deflector interior empotrado */}
           <mesh position={[0, 0.002, 0]}>
             <cylinderGeometry args={[0.044, 0.048, 0.014, 24]} />
             <meshStandardMaterial color="#0c0e12" roughness={0.8} metalness={0.3} />
           </mesh>
-          {/* Lente difusora iluminada */}
           <mesh position={[0, -0.004, 0]}>
             <cylinderGeometry args={[0.036, 0.036, 0.006, 24]} />
             <meshStandardMaterial

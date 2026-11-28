@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ROOM_ZONES } from '../../types/room';
+import { ROOM_DIMENSIONS, ROOM_ZONES } from '../../types/room';
 import { useRoomStore } from '../../state/roomStore';
 import { getRoomTextures } from '../../textures/proceduralTextures';
 
@@ -47,8 +47,8 @@ function createPleatedCurtainGeometry(
 
 /**
  * Cortinas de 3 paños en pared trasera (carbón / blanco / carbón) con luz púrpura trasera,
- * y puerta principal de nogal oscuro con molduras talladas en el nuevo vano X:[-1.35,-0.35]
- * abriendo suavemente hacia adentro sin obstruir el escritorio ni el tiro de entrada.
+ * y puerta principal de nogal oscuro con molduras talladas en el vano X:[-1.62,-0.62] Z:2.75
+ * abriendo suavemente -2.18 rad hacia adentro sin obstruir el escritorio ni el tiro de entrada.
  */
 export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorProps) {
   const textures = useMemo(() => getRoomTextures(), []);
@@ -62,16 +62,26 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
   const selectItem = useRoomStore((s) => s.selectItem);
   const hoverItem = useRoomStore((s) => s.hoverItem);
 
+  const { zMax } = ROOM_DIMENSIONS;
   const curtainZone = ROOM_ZONES.curtains;
   const doorZone = ROOM_ZONES.doorway;
 
+  // Cortinas cubren ROOM_ZONES.curtains X:[-2.08, 1.50] (ancho 3.58m)
+  const leftW = 1.26;
+  const centerW = 1.16;
+  const rightW = 1.16;
+  const leftX = curtainZone.min[0] + leftW / 2;
+  const centerX = curtainZone.min[0] + leftW + centerW / 2;
+  const rightX = curtainZone.min[0] + leftW + centerW + rightW / 2;
+  const curtainZ = curtainZone.center[2];
+
   const curtainGeos = useMemo(
     () => ({
-      left: createPleatedCurtainGeometry(1.3, 2.81, 14, 0.05),
-      center: createPleatedCurtainGeometry(1.2, 2.81, 13, 0.044),
-      right: createPleatedCurtainGeometry(1.18, 2.81, 13, 0.05),
+      left: createPleatedCurtainGeometry(leftW, 2.81, 14, 0.05),
+      center: createPleatedCurtainGeometry(centerW, 2.81, 13, 0.044),
+      right: createPleatedCurtainGeometry(rightW, 2.81, 13, 0.05),
     }),
-    [],
+    [centerW, leftW, rightW],
   );
 
   const doorPivotRef = useRef<THREE.Group>(null);
@@ -79,9 +89,8 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
 
   useFrame(({ clock }, delta) => {
     if (doorPivotRef.current) {
-      // Bisagra en [-0.35, 0, 2.60]; hoja hacia -X (1.00m de ancho).
-      // Al rotar -2.18 rad (~125°) la hoja se repliega hacia el pilar frontal [+0.21, 1.80],
-      // enmarcando el borde derecho de Entrada Video sin bloquear TV, consola ni planta.
+      // Bisagra en [-0.62, 0, 2.75]; hoja hacia -X (0.98m de ancho).
+      // Al rotar -2.18 rad (~125°) la hoja se repliega hacia el pilar frontal sin bloquear TV, consola ni planta.
       const targetRot = doorOpen ? -2.18 : 0;
       doorPivotRef.current.rotation.y = THREE.MathUtils.damp(
         doorPivotRef.current.rotation.y,
@@ -98,25 +107,26 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
 
   const isDoorHighlighted = selectedItem === 'door' || hoveredItem === 'door';
 
-  // Dimensiones dentro del vano X[-1.35, -0.35], Y[0, 2.18]
-  const leafWidth = 0.96;
+  // Dimensiones dentro del vano X[-1.62, -0.62], Y[0, 2.18]
+  const leafWidth = 0.98;
   const leafHeight = 2.15;
   const leafThick = 0.046;
+  const doorFrameZ = zMax + 0.03;
 
   return (
     <group name="curtains-and-door">
       {/* CORTINAS DE 3 PAÑOS DE PISO A TECHO */}
       <group ref={curtainsGroupRef} name="back-wall-curtains">
         {/* Riel negro mate de techo */}
-        <mesh position={[curtainZone.center[0], 2.832, -2.51]}>
+        <mesh position={[curtainZone.center[0], 2.832, curtainZ]}>
           <boxGeometry args={[curtainZone.size[0], 0.022, 0.048]} />
           <meshStandardMaterial color="#0e1015" roughness={0.55} metalness={0.5} />
         </mesh>
 
-        {/* Paño izquierdo gris carbón oscuro: X[-2.08, -0.78] */}
+        {/* Paño izquierdo gris carbón oscuro */}
         <mesh
           geometry={curtainGeos.left}
-          position={[-1.43, 1.41, -2.505]}
+          position={[leftX, 1.41, curtainZ]}
           castShadow
           receiveShadow
         >
@@ -130,10 +140,10 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
           />
         </mesh>
 
-        {/* Paño central blanco traslúcido: X[-0.78, 0.42] */}
+        {/* Paño central blanco traslúcido */}
         <mesh
           geometry={curtainGeos.center}
-          position={[-0.18, 1.41, -2.514]}
+          position={[centerX, 1.41, curtainZ - 0.008]}
           castShadow
           receiveShadow
         >
@@ -148,10 +158,10 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
           />
         </mesh>
 
-        {/* Paño derecho gris carbón oscuro: X[0.42, 1.60] */}
+        {/* Paño derecho gris carbón oscuro */}
         <mesh
           geometry={curtainGeos.right}
-          position={[1.01, 1.41, -2.505]}
+          position={[rightX, 1.41, curtainZ]}
           castShadow
           receiveShadow
         >
@@ -166,7 +176,7 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
         </mesh>
 
         {/* Retroiluminación púrpura ambiental detrás del paño blanco */}
-        <mesh position={[-0.18, 1.48, -2.584]}>
+        <mesh position={[centerX, 1.48, curtainZone.min[2] - 0.004]}>
           <planeGeometry args={[1.38, 2.58]} />
           <meshBasicMaterial
             color="#9333ea"
@@ -175,7 +185,7 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
           />
         </mesh>
         <pointLight
-          position={[-0.18, 1.65, -2.32]}
+          position={[centerX, 1.65, curtainZone.max[2] + 0.12]}
           color="#a855f7"
           intensity={bedBacklight ? 0.58 : 0}
           distance={3.3}
@@ -183,11 +193,10 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
         />
       </group>
 
-      {/* PUERTA PRINCIPAL DE NOGAL OSCURO EN EL VANO X:[-1.35, -0.35] */}
+      {/* PUERTA PRINCIPAL DE NOGAL OSCURO EN EL VANO X:[-1.62, -0.62] */}
       <group name="entrance-door-assembly">
-        {/* Marco de nogal oscuro */}
-        <mesh position={[doorZone.min[0] + 0.015, doorZone.max[1] / 2, 2.63]} castShadow receiveShadow>
-          <boxGeometry args={[0.04, doorZone.max[1], 0.16]} />
+        <mesh position={[doorZone.min[0] + 0.01, doorZone.max[1] / 2, doorFrameZ]} castShadow receiveShadow>
+          <boxGeometry args={[0.036, doorZone.max[1], 0.16]} />
           <meshStandardMaterial
             map={textures.woodDoor.map}
             normalMap={textures.woodDoor.normalMap}
@@ -197,8 +206,8 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
             roughness={0.6}
           />
         </mesh>
-        <mesh position={[doorZone.max[0] - 0.015, doorZone.max[1] / 2, 2.63]} castShadow receiveShadow>
-          <boxGeometry args={[0.04, doorZone.max[1], 0.16]} />
+        <mesh position={[doorZone.max[0] - 0.01, doorZone.max[1] / 2, doorFrameZ]} castShadow receiveShadow>
+          <boxGeometry args={[0.036, doorZone.max[1], 0.16]} />
           <meshStandardMaterial
             map={textures.woodDoor.map}
             normalMap={textures.woodDoor.normalMap}
@@ -208,7 +217,7 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
             roughness={0.6}
           />
         </mesh>
-        <mesh position={[doorZone.center[0], doorZone.max[1] + 0.012, 2.63]} castShadow receiveShadow>
+        <mesh position={[doorZone.center[0], doorZone.max[1] + 0.012, doorFrameZ]} castShadow receiveShadow>
           <boxGeometry args={[doorZone.size[0] + 0.06, 0.055, 0.165]} />
           <meshStandardMaterial
             map={textures.woodDoor.map}
@@ -220,10 +229,10 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
           />
         </mesh>
 
-        {/* Hoja animada pivotando desde la bisagra derecha [-0.35, 0, 2.60] */}
+        {/* Hoja animada pivotando desde la bisagra derecha [-0.62, 0, 2.75] */}
         <group
           ref={doorPivotRef}
-          position={[doorZone.max[0], 0, 2.6]}
+          position={[doorZone.max[0], 0, zMax]}
           onClick={(e) => {
             e.stopPropagation();
             toggle('doorOpen');
@@ -240,9 +249,8 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
             document.body.style.cursor = 'auto';
           }}
         >
-          {/* Cuerpo principal de la puerta */}
           <mesh
-            position={[-leafWidth / 2 - 0.02, leafHeight / 2 + 0.008, 0]}
+            position={[-leafWidth / 2 - 0.01, leafHeight / 2 + 0.008, 0]}
             castShadow
             receiveShadow
           >
@@ -258,10 +266,11 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
             />
           </mesh>
 
-          {/* Doble panel clásico con moldura tallada en relieve en ambas caras */}
           {[-1, 1].map((faceSign) => (
-            <group key={faceSign} position={[-leafWidth / 2 - 0.02, 0, faceSign * (leafThick / 2 + 0.002)]}>
-              {/* Marco exterior panel superior */}
+            <group
+              key={faceSign}
+              position={[-leafWidth / 2 - 0.01, 0, faceSign * (leafThick / 2 + 0.002)]}
+            >
               <mesh position={[0, 1.48, 0]}>
                 <boxGeometry args={[0.68, 1.04, 0.012]} />
                 <meshStandardMaterial
@@ -272,7 +281,6 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
                   roughness={0.62}
                 />
               </mesh>
-              {/* Centro elevado panel superior */}
               <mesh position={[0, 1.48, faceSign * 0.006]}>
                 <boxGeometry args={[0.56, 0.92, 0.008]} />
                 <meshStandardMaterial
@@ -284,7 +292,6 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
                 />
               </mesh>
 
-              {/* Marco exterior panel inferior */}
               <mesh position={[0, 0.48, 0]}>
                 <boxGeometry args={[0.68, 0.64, 0.012]} />
                 <meshStandardMaterial
@@ -295,7 +302,6 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
                   roughness={0.62}
                 />
               </mesh>
-              {/* Centro elevado panel inferior */}
               <mesh position={[0, 0.48, faceSign * 0.006]}>
                 <boxGeometry args={[0.56, 0.52, 0.008]} />
                 <meshStandardMaterial
@@ -307,7 +313,6 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
                 />
               </mesh>
 
-              {/* Manija de latón dorado cepillado + bocallave */}
               <group position={[-0.39, 1.02, faceSign * 0.008]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
                   <cylinderGeometry args={[0.026, 0.028, 0.01, 20]} />
@@ -321,7 +326,6 @@ export function CurtainsAndDoor({ animateCurtainSway = false }: CurtainsAndDoorP
                   <boxGeometry args={[0.115, 0.018, 0.014]} />
                   <meshStandardMaterial color="#e5bc68" metalness={0.92} roughness={0.22} />
                 </mesh>
-                {/* Escudo inferior de cerradura */}
                 <mesh position={[0, -0.075, faceSign * 0.004]} rotation={[Math.PI / 2, 0, 0]}>
                   <cylinderGeometry args={[0.016, 0.016, 0.008, 16]} />
                   <meshStandardMaterial color="#cca044" metalness={0.9} roughness={0.26} />

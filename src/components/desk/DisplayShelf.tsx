@@ -11,8 +11,8 @@ export interface DisplayShelfProps {
 }
 
 const SHELF_RADIUS = 0.455;
-const CORNER_X = 2.08;
-const CORNER_Z = -2.58;
+const CORNER_X = 1.98;
+const CORNER_Z = -2.73;
 
 /**
  * Solid extruded quarter-circle slab in XZ (centered at corner 0,0, spanning -X and +Z).

@@ -322,7 +322,7 @@ export function BathroomVanityAndMirror() {
         )}
 
         {/* Dispensador de jabón ámbar/negro */}
-        <group position={[0.16, 0.78, 2.98]}>
+        <group position={[0.16, 0.78, vanityCenterZ - 0.37]}>
           <mesh position={[0, 0.055, 0]} castShadow>
             <cylinderGeometry args={[0.032, 0.034, 0.11, 20]} />
             <meshStandardMaterial color="#78350f" roughness={0.22} metalness={0.1} transparent opacity={0.88} />
@@ -338,7 +338,7 @@ export function BathroomVanityAndMirror() {
         </group>
 
         {/* Toallas de mano dobladas sobre bandeja oscura */}
-        <group position={[0.25, 0.78, 3.71]}>
+        <group position={[0.25, 0.78, vanityCenterZ + 0.36]}>
           <mesh position={[0, 0.008, 0]} receiveShadow>
             <boxGeometry args={[0.2, 0.014, 0.24]} />
             <meshStandardMaterial color="#17191f" roughness={0.75} />
@@ -550,32 +550,46 @@ export function BathroomShower() {
     });
   });
 
+  const showerZone = ROOM_ZONES.bathroomShower;
+  const bathroomZone = ROOM_ZONES.bathroom;
+  const showerMinX = showerZone.min[0]; // 0.92
+  const showerMinZ = showerZone.min[2]; // 4.00
+  const showerMaxZ = showerZone.max[2]; // 5.13
+  const showerCenterX = showerZone.center[0]; // 1.45
+  const showerCenterZ = showerZone.center[2]; // 4.565
+  const showerWidth = showerZone.size[0]; // 1.06
+  const showerDepth = showerZone.size[2]; // 1.13
+  const rightWallX = bathroomZone.max[0]; // 2.00
+  const backWallZ = bathroomZone.max[2]; // 5.15
+  const headX = showerCenterX + 0.04; // 1.49
+  const headZ = showerCenterZ + 0.12; // 4.685
+
   const glassHighlight = showerHit.isHovered || showerHit.isSelected;
   const frameColor = glassHighlight ? '#38bdf8' : '#14161b';
 
   return (
     <group name="bathroom-walk-in-shower" {...showerHit.handlers}>
       {/* Base / charola de piedra oscura con desnivel sutil y coladera lineal */}
-      <mesh position={[1.52, 0.01, 4.42]} receiveShadow>
-        <boxGeometry args={[1.13, 0.02, 1.13]} />
+      <mesh position={[showerCenterX, 0.01, showerCenterZ]} receiveShadow>
+        <boxGeometry args={[showerWidth, 0.02, showerDepth]} />
         <meshStandardMaterial color="#1a1d24" roughness={showerWater ? 0.18 : 0.55} metalness={0.12} />
       </mesh>
       {/* Sardinel / perfil negro delimitador */}
-      <mesh position={[1.52, 0.024, 3.86]} receiveShadow>
-        <boxGeometry args={[1.14, 0.028, 0.032]} />
+      <mesh position={[showerCenterX, 0.024, showerMinZ + 0.01]} receiveShadow>
+        <boxGeometry args={[showerWidth + 0.01, 0.028, 0.032]} />
         <meshStandardMaterial color="#12141a" roughness={0.45} metalness={0.5} />
       </mesh>
       {/* Coladera lineal acero cepillado negro junto a pared trasera */}
-      <mesh position={[1.53, 0.022, 4.86]} receiveShadow>
-        <boxGeometry args={[0.92, 0.005, 0.065]} />
+      <mesh position={[showerCenterX, 0.022, showerMaxZ - 0.12]} receiveShadow>
+        <boxGeometry args={[showerWidth - 0.18, 0.005, 0.065]} />
         <meshStandardMaterial color="#272b35" roughness={0.28} metalness={0.85} />
       </mesh>
 
       {/* ==================== CANCEL DE CRISTAL TEMPLADO + MARCO NEGRO ==================== */}
-      {/* Mampara lateral X = 0.96 (separa sanitario y ducha) */}
-      <group position={[0.96, 1.13, 4.42]}>
+      {/* Mampara lateral (separa sanitario y ducha) */}
+      <group position={[showerMinX + 0.01, 1.13, showerCenterZ]}>
         <mesh>
-          <boxGeometry args={[0.012, 2.2, 1.1]} />
+          <boxGeometry args={[0.012, 2.2, showerDepth - 0.03]} />
           <meshStandardMaterial
             color="#bce7ee"
             transparent
@@ -587,27 +601,27 @@ export function BathroomShower() {
         </mesh>
         {/* Perfiles U negro mate */}
         <mesh position={[0, -1.1, 0]}>
-          <boxGeometry args={[0.024, 0.024, 1.12]} />
+          <boxGeometry args={[0.024, 0.024, showerDepth - 0.01]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
         <mesh position={[0, 1.1, 0]}>
-          <boxGeometry args={[0.024, 0.024, 1.12]} />
+          <boxGeometry args={[0.024, 0.024, showerDepth - 0.01]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
-        <mesh position={[0, 0, -0.555]}>
+        <mesh position={[0, 0, -(showerDepth - 0.02) / 2]}>
           <boxGeometry args={[0.024, 2.22, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
-        <mesh position={[0, 0, 0.555]}>
+        <mesh position={[0, 0, (showerDepth - 0.02) / 2]}>
           <boxGeometry args={[0.024, 2.22, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
       </group>
 
-      {/* Mampara frontal Z = 3.86 (X: 0.96..1.58, acceso abierto en X: 1.58..2.09) */}
-      <group position={[1.27, 1.13, 3.86]}>
+      {/* Mampara frontal Z = 4.01 (X: 0.93..1.51, acceso abierto en X: 1.51..2.00) */}
+      <group position={[showerMinX + 0.3, 1.13, showerMinZ + 0.01]}>
         <mesh>
-          <boxGeometry args={[0.6, 2.2, 0.012]} />
+          <boxGeometry args={[0.56, 2.2, 0.012]} />
           <meshStandardMaterial
             color="#bce7ee"
             transparent
@@ -619,26 +633,26 @@ export function BathroomShower() {
         </mesh>
         {/* Marco perimetral negro mate */}
         <mesh position={[0, -1.1, 0]}>
-          <boxGeometry args={[0.62, 0.024, 0.024]} />
+          <boxGeometry args={[0.58, 0.024, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
         <mesh position={[0, 1.1, 0]}>
-          <boxGeometry args={[0.62, 0.024, 0.024]} />
+          <boxGeometry args={[0.58, 0.024, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
-        <mesh position={[0.305, 0, 0]}>
+        <mesh position={[0.285, 0, 0]}>
           <boxGeometry args={[0.024, 2.22, 0.024]} />
           <meshStandardMaterial color={frameColor} roughness={0.4} metalness={0.8} />
         </mesh>
         {/* Barra estabilizadora superior cruzando hacia pared derecha */}
-        <mesh position={[0.56, 1.1, 0]}>
-          <boxGeometry args={[0.52, 0.018, 0.018]} />
+        <mesh position={[0.53, 1.1, 0]}>
+          <boxGeometry args={[0.49, 0.018, 0.018]} />
           <meshStandardMaterial color={frameColor} roughness={0.38} metalness={0.85} />
         </mesh>
       </group>
 
       {/* ==================== NICHO EMPOTRADO ILUMINADO CON BOTELLAS ==================== */}
-      <group position={[1.68, 1.27, 5.025]} name="shower-shampoo-niche">
+      <group position={[1.6, 1.27, backWallZ + 0.025]} name="shower-shampoo-niche">
         {/* Fondo del nicho empotrado */}
         <mesh position={[0, 0, 0.045]} receiveShadow>
           <boxGeometry args={[0.52, 0.42, 0.016]} />
@@ -702,7 +716,7 @@ export function BathroomShower() {
 
       {/* ==================== REGADERA TIPO LLUVIA + TELEFONO MANUAL ==================== */}
       {/* Brazo superior y cabezal lluvia */}
-      <group position={[1.56, 2.34, 4.54]} name="rainfall-showerhead">
+      <group position={[headX, 2.34, headZ]} name="rainfall-showerhead">
         <mesh position={[0, 0.25, 0]} castShadow>
           <cylinderGeometry args={[0.014, 0.014, 0.5, 16]} />
           <meshStandardMaterial color="#15171c" roughness={0.32} metalness={0.88} />
@@ -720,8 +734,8 @@ export function BathroomShower() {
         </mesh>
       </group>
 
-      {/* Mezcladora termostática + regadera de mano en pared derecha (X = 2.08) */}
-      <group position={[2.08, 1.12, 4.5]} name="shower-mixer-and-wand">
+      {/* Mezcladora termostática + regadera de mano en pared derecha (X = rightWallX - 0.02) */}
+      <group position={[rightWallX - 0.02, 1.12, showerCenterZ + 0.08]} name="shower-mixer-and-wand">
         <RoundedBox args={[0.018, 0.24, 0.1]} radius={0.006} smoothness={2}>
           <meshStandardMaterial color="#15171c" roughness={0.32} metalness={0.88} />
         </RoundedBox>
@@ -747,7 +761,7 @@ export function BathroomShower() {
 
       {/* ==================== FLUJO DE AGUA ANIMADO DE LA REGADERA ==================== */}
       {showerWater && (
-        <group position={[1.56, 0, 4.54]} name="shower-water-stream">
+        <group position={[headX, 0, headZ]} name="shower-water-stream">
           {/* Hilos de lluvia continua desde boquillas */}
           <group ref={streamCoreRef}>
             {SHOWER_NOZZLE_OFFSETS.map(([nx, nz], idx) => (
