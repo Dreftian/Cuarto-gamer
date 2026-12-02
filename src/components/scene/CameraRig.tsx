@@ -67,19 +67,21 @@ function clampWalkPosition(
   // Baño en suite amplio (si la puerta del baño está abierta)
   const bathDoor = ROOM_ZONES.bathroomDoorway;
   const bath = ROOM_ZONES.bathroom;
-  if (
-    bathroomDoorOpen &&
-    ((pos.z <= bath.min[2] + 0.22 &&
-      pos.x >= bathDoor.min[0] + 0.08 &&
-      pos.x <= bathDoor.max[0] - 0.08) ||
-      (pos.z > bath.min[2] + 0.22 && pos.x >= bath.min[0] && pos.x <= bath.max[0]))
-  ) {
+  const inBathDoorX = pos.x >= bathDoor.min[0] + 0.08 && pos.x <= bathDoor.max[0] - 0.08;
+  if (bathroomDoorOpen && inBathDoorX) {
     if (pos.z <= bath.min[2] + 0.22) {
       pos.x = THREE.MathUtils.clamp(pos.x, bathDoor.min[0] + 0.12, bathDoor.max[0] - 0.12);
     } else {
       pos.x = THREE.MathUtils.clamp(pos.x, bath.min[0] + 0.24, bath.max[0] - 0.26);
     }
     pos.z = THREE.MathUtils.clamp(pos.z, zMin + wallPad, bath.max[2] - 0.26);
+    return;
+  }
+
+  // Ya dentro del baño amplio (fuera del eje de la puerta)
+  if (bathroomDoorOpen && pos.z > bath.min[2] + 0.22) {
+    pos.x = THREE.MathUtils.clamp(pos.x, bath.min[0] + 0.24, bath.max[0] - 0.26);
+    pos.z = THREE.MathUtils.clamp(pos.z, bath.min[2] + 0.24, bath.max[2] - 0.26);
     return;
   }
 

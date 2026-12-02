@@ -178,11 +178,11 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
     };
 
     const leftWrist = toChairLocalClamped(
-      new THREE.Vector3(deskFrontEdgeX - 0.14, deskTopY + 0.046, deskFocusZ + 0.2),
+      new THREE.Vector3(deskFrontEdgeX - 0.14, deskTopY + 0.046, deskFocusZ + 0.36),
       leftShoulder,
     );
     const rightWrist = toChairLocalClamped(
-      new THREE.Vector3(deskFrontEdgeX - 0.13, deskTopY + 0.044, deskFocusZ - 0.16),
+      new THREE.Vector3(deskFrontEdgeX - 0.13, deskTopY + 0.044, deskFocusZ),
       rightShoulder,
     );
 
@@ -365,9 +365,9 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
     }
 
     if (headRef.current && showHead) {
-      // Gentle relaxed look toward the 85" OLED TV (+X right wall) & ceiling
-      headRef.current.rotation.y = 0.14 + Math.sin(t * 0.4) * 0.08;
-      headRef.current.rotation.x = 0.34 + Math.sin(t * 0.32 + 0.5) * 0.04;
+      // Gentle relaxed gaze straight ahead toward the 85" OLED TV at +Z (Z=+2.65)
+      headRef.current.rotation.y = Math.sin(t * 0.35) * 0.05;
+      headRef.current.rotation.x = 0.36 + Math.sin(t * 0.28 + 0.5) * 0.04;
     }
   });
 

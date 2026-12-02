@@ -91,9 +91,9 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
       {/* Sombras de contacto estáticas (horneadas 1 vez solo en calidad alta) */}
       {!isPerformance && (
         <ContactShadows
-          position={[0.1, 0.001, 1.45]}
+          position={[0, 0.001, 1.5]}
           opacity={0.32}
-          scale={12.5}
+          scale={12.8}
           blur={2.2}
           far={2.2}
           frames={1}
@@ -109,7 +109,7 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
           intensity={1.4}
           color="#67e8f9"
           scale={[2.6, 1.8, 1]}
-          position={[-0.85, 2.8, -1.2]}
+          position={[-0.85, 2.8, -0.9]}
           rotation={[Math.PI / 2, 0, 0]}
         />
         <Lightformer
@@ -117,23 +117,23 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
           intensity={1.15}
           color="#ffb347"
           scale={[1.8, 1.2, 1]}
-          position={[-2.3, 1.8, -1.05]}
+          position={[-2.3, 1.8, -0.6]}
           rotation={[0, Math.PI / 2, 0]}
         />
         <Lightformer
           form="rect"
           intensity={1.2}
           color="#a855f7"
-          scale={[3.2, 1.6, 1]}
-          position={[2.3, 1.4, 0.94]}
-          rotation={[0, -Math.PI / 2, 0]}
+          scale={[2.6, 1.5, 1]}
+          position={[1.18, 1.4, 2.55]}
+          rotation={[0, Math.PI, 0]}
         />
         <Lightformer
           form="rect"
           intensity={0.75}
           color="#f8fafc"
           scale={[2.4, 1.8, 1]}
-          position={[1.25, 2.6, 4.3]}
+          position={[0.95, 2.6, 4.3]}
           rotation={[Math.PI / 2, 0, 0]}
         />
       </Environment>

@@ -35,49 +35,49 @@ function makeZone(
 }
 
 /**
- * Coordenadas delimitadoras sin solapamientos para las 5 secciones del proyecto:
+ * Coordenadas delimitadoras sin solapamientos para las 5 secciones del proyecto (V5):
  * - Dormitorio principal: X:[-2.35, 2.35], Y:[0, 2.85], Z:[-2.65, 2.65].
- * - Pasillo de entrada: X:[-1.45, -0.25], Z:[2.65, 4.15].
- * - Baño en suite amplio: X:[-0.10, 2.60], Y:[0, 2.85], Z:[2.65, 5.95].
+ * - Pasillo de entrada: X:[-1.65, -0.50], Z:[2.65, 4.15].
+ * - Baño en suite amplio: X:[-0.50, 2.35], Y:[0, 2.85], Z:[2.65, 5.95].
  */
 export const ROOM_ZONES = {
   // 1. Acceso principal y pasillo exterior (cero colisión con el escritorio)
-  doorway: makeZone(-1.35, 0, 2.59, -0.35, 2.18, 2.71),
-  doorSwing: makeZone(-0.6, 0, 1.62, -0.25, 2.18, 2.65),
-  hallway: makeZone(-1.45, 0, 2.65, -0.25, 2.85, 4.15),
+  doorway: makeZone(-1.55, 0, 2.59, -0.65, 2.18, 2.71),
+  doorSwing: makeZone(-0.9, 0, 1.72, -0.55, 2.18, 2.65),
+  hallway: makeZone(-1.65, 0, 2.65, -0.5, 2.85, 4.15),
 
-  // 2. Baño en suite amplio (frente-derecha detrás de Z=2.65: 2.70m × 3.30m)
-  bathroom: makeZone(-0.1, 0, 2.65, 2.6, 2.85, 5.95),
-  bathroomDoorway: makeZone(0.6, 0, 2.59, 1.5, 2.18, 2.71),
-  bathroomDoorSwing: makeZone(1.22, 0, 2.65, 1.58, 2.18, 3.6),
-  bathroomVanity: makeZone(-0.08, 0, 3.05, 0.58, 0.9, 4.45),
-  bathroomMirror: makeZone(-0.09, 1.05, 3.15, -0.02, 2.12, 4.35),
-  bathroomToilet: makeZone(-0.08, 0, 4.95, 0.68, 0.84, 5.78),
-  bathroomShower: makeZone(1.22, 0, 4.35, 2.58, 2.45, 5.93),
+  // 2. Baño en suite amplio (detrás de Z=2.65, desplazado a la izquierda: 2.85m × 3.30m)
+  bathroom: makeZone(-0.5, 0, 2.65, 2.35, 2.85, 5.95),
+  bathroomDoorway: makeZone(-0.45, 0, 2.59, 0.38, 2.18, 2.71),
+  bathroomDoorSwing: makeZone(0.12, 0, 2.65, 0.45, 2.18, 3.55),
+  bathroomVanity: makeZone(-0.48, 0, 3.05, 0.18, 0.9, 4.45),
+  bathroomMirror: makeZone(-0.49, 1.05, 3.15, -0.42, 2.12, 4.35),
+  bathroomToilet: makeZone(-0.48, 0, 4.95, 0.28, 0.84, 5.78),
+  bathroomShower: makeZone(0.97, 0, 4.35, 2.33, 2.45, 5.93),
 
-  // 3. Pared Izquierda (X=-2.35): Setup Gamer hacia esquina trasera
-  desk: makeZone(-2.33, 0, -2.58, -1.63, 2.2, 0.12),
-  gamingPc: makeZone(-2.27, 0.76, -2.55, -1.75, 1.38, -2.13),
-  chair: makeZone(-1.5, 0, -1.52, -0.74, 1.34, -0.8),
-  deskFeaturePanel: makeZone(-2.345, 0.76, -2.1, -2.27, 1.56, 0.1),
-  nanoleaf: makeZone(-2.345, 1.62, -1.62, -2.3, 2.42, -0.48),
+  // 3. Pared Izquierda (X=-2.35): Setup Gamer justo junto al clóset trasero (Z:[-2.05, 0.45])
+  desk: makeZone(-2.33, 0, -2.05, -1.63, 2.2, 0.45),
+  gamingPc: makeZone(-2.27, 0.76, -2.02, -1.75, 1.38, -1.6),
+  chair: makeZone(-1.5, 0, -1.18, -0.74, 1.34, -0.46),
+  deskFeaturePanel: makeZone(-2.345, 0.76, -1.62, -2.27, 1.56, 0.43),
+  nanoleaf: makeZone(-2.345, 1.62, -1.15, -2.3, 2.42, -0.02),
 
-  // 4. Pared del Fondo (Z=-2.65): Clóset -> Mesa de noche -> Cama doble
-  wardrobe: makeZone(-1.6, 0, -2.63, -0.28, 2.42, -2.07),
-  nightstand: makeZone(-0.18, 0, -2.62, 0.34, 0.56, -2.16),
+  // 4. Pared del Fondo (Z=-2.65): Clóset en esquina izq -> Mesa de noche -> Cama doble
+  wardrobe: makeZone(-2.33, 0, -2.63, -1.03, 2.42, -2.07),
+  nightstand: makeZone(-0.88, 0, -2.62, -0.36, 0.56, -2.16),
   bed: makeZone(0.48, 0, -2.62, 2.02, 0.95, -0.62),
 
-  // 5. Pared Derecha (X=+2.35): Cortinas junto a cama -> Vitrina -> TV -> Planta -> Espejo
-  curtains: makeZone(2.2, 0, -2.6, 2.34, 2.84, -0.52),
-  displayShelf: makeZone(1.88, 0.02, -0.48, 2.33, 2.38, -0.02),
-  tvConsole: makeZone(1.88, 0, 0.04, 2.33, 0.54, 1.84),
-  tvScreen: makeZone(2.22, 0.92, 0.14, 2.33, 2.04, 1.74),
-  snakePlant: makeZone(1.9, 0, 1.9, 2.28, 1.18, 2.28),
-  mirror: makeZone(2.3, 0.16, 2.32, 2.34, 2.38, 2.62),
+  // 5. Pared Derecha (X=+2.35) y Pared Frente-Derecha (Z=+2.65 frente a la cama)
+  curtains: makeZone(2.2, 0, -2.6, 2.34, 2.84, 0.35),
+  snakePlant: makeZone(1.9, 0, 0.55, 2.28, 1.18, 0.93),
+  mirror: makeZone(2.3, 0.16, 1.05, 2.34, 2.38, 2.05),
+  tvConsole: makeZone(0.48, 0, 2.18, 1.88, 0.54, 2.63),
+  tvScreen: makeZone(0.56, 0.92, 2.52, 1.8, 2.04, 2.63),
+  displayShelf: makeZone(1.9, 0.02, 2.18, 2.33, 2.38, 2.63),
 
   // Centro y techo
   rug: makeZone(-0.55, 0.002, -0.45, 1.35, 0.018, 1.15),
-  starfieldPanel: makeZone(-1.85, 2.81, -2.2, 0.15, 2.9, -0.25),
+  starfieldPanel: makeZone(-1.85, 2.81, -1.85, 0.15, 2.9, 0.1),
 } as const satisfies Record<string, ZoneBounds>;
 
 export interface ContinuousStripSpec {
@@ -129,43 +129,43 @@ export interface VideoTourKeyframe {
 export const VIDEO_TOUR_KEYFRAMES: readonly VideoTourKeyframe[] = [
   {
     label: 'Entrada por Puerta',
-    position: [-0.85, 1.44, 3.3],
-    target: [0.05, 1.18, -1.8],
+    position: [-1.1, 1.44, 3.3],
+    target: [0.1, 1.18, -1.8],
     fov: 58,
     durationSec: 3.6,
   },
   {
     label: 'Acceso al Cuarto',
-    position: [-0.75, 1.42, 1.6],
-    target: [-1.45, 1.22, -1.35],
+    position: [-0.85, 1.42, 1.6],
+    target: [-1.45, 1.22, -1.1],
     fov: 58,
     durationSec: 3.2,
   },
   {
     label: 'Escritorio y Setup Gamer',
-    position: [-0.15, 1.42, -0.15],
-    target: [-2.15, 1.18, -1.25],
+    position: [-0.15, 1.42, 0.15],
+    target: [-2.15, 1.18, -0.85],
     fov: 56,
     durationSec: 3.8,
   },
   {
     label: 'PC y Auto a Escala',
-    position: [-0.95, 1.24, -1.55],
-    target: [-2.0, 1.04, -2.34],
+    position: [-0.95, 1.24, -1.02],
+    target: [-2.0, 1.04, -1.81],
     fov: 46,
     durationSec: 3.4,
   },
   {
     label: "Nanoleaf 'M' y Techo Galaxia",
-    position: [-0.35, 0.95, -0.45],
-    target: [-1.25, 2.55, -1.15],
+    position: [-0.35, 0.95, -0.15],
+    target: [-1.25, 2.55, -0.85],
     fov: 64,
     durationSec: 3.6,
   },
   {
     label: 'Clóset y Mesa de Noche',
-    position: [-0.35, 1.44, -0.2],
-    target: [-0.45, 1.15, -2.35],
+    position: [-0.45, 1.44, -0.25],
+    target: [-1.1, 1.15, -2.35],
     fov: 58,
     durationSec: 3.4,
   },
@@ -178,30 +178,30 @@ export const VIDEO_TOUR_KEYFRAMES: readonly VideoTourKeyframe[] = [
   },
   {
     label: 'Cortinas y Vitrina',
-    position: [0.35, 1.32, -0.35],
-    target: [2.1, 1.22, -0.45],
+    position: [0.65, 1.34, 0.65],
+    target: [2.1, 1.2, 2.35],
     fov: 56,
     durationSec: 3.6,
   },
   {
     label: 'TV 85" y PS5',
-    position: [0.1, 1.32, 0.92],
-    target: [2.25, 1.15, 0.94],
+    position: [1.15, 1.38, 0.45],
+    target: [1.18, 1.18, 2.55],
     fov: 54,
     durationSec: 3.6,
   },
   {
     label: 'Acceso al Baño en Suite',
-    position: [0.95, 1.48, 2.05],
-    target: [1.15, 1.15, 4.35],
+    position: [-0.05, 1.48, 2.05],
+    target: [0.55, 1.15, 4.35],
     fov: 62,
     durationSec: 3.2,
   },
   {
     label: 'Lavabo, Espejo LED y Regadera',
-    position: [1.15, 1.5, 2.75],
-    target: [1.15, 1.1, 4.85],
-    fov: 66,
+    position: [0.22, 1.5, 3.54],
+    target: [0.72, 1.12, 4.95],
+    fov: 74,
     durationSec: 4.2,
   },
 ] as const;
@@ -229,81 +229,81 @@ export const CAMERA_PRESETS: Record<CameraPresetId, CameraPresetConfig> = {
   overview: {
     id: 'overview',
     label: 'Vista Libre',
-    position: [1.55, 1.85, 2.35],
+    position: [1.55, 1.85, 2.05],
     target: [-0.25, 1.05, -1.15],
     fov: 58,
   },
   doorway: {
     id: 'doorway',
     label: 'Entrada Video',
-    position: [-0.85, 1.44, 3.3],
-    target: [0.05, 1.18, -1.8],
+    position: [-1.1, 1.44, 3.3],
+    target: [-0.2, 1.18, -1.8],
     fov: 58,
   },
   desk: {
     id: 'desk',
     label: 'Setup Gamer',
-    position: [-0.15, 1.42, -0.15],
-    target: [-2.15, 1.18, -1.25],
+    position: [-0.15, 1.42, 0.3],
+    target: [-2.15, 1.18, -0.82],
     fov: 56,
   },
   pc: {
     id: 'pc',
     label: 'PC Panorámico',
-    position: [-0.95, 1.24, -1.55],
-    target: [-2.0, 1.04, -2.34],
+    position: [-0.95, 1.24, -1.05],
+    target: [-2.0, 1.04, -1.81],
     fov: 44,
   },
   tv: {
     id: 'tv',
     label: 'TV y PS5',
-    position: [0.1, 1.32, 0.92],
-    target: [2.25, 1.15, 0.94],
+    position: [1.18, 1.32, 0.45],
+    target: [1.18, 1.18, 2.55],
     fov: 54,
   },
   bed: {
     id: 'bed',
     label: 'Cama y Clóset',
     position: [0.15, 1.44, 0.45],
-    target: [0.45, 0.92, -2.35],
-    fov: 60,
+    target: [0.15, 0.92, -2.35],
+    fov: 62,
   },
   shelf: {
     id: 'shelf',
     label: 'Vitrina',
-    position: [0.45, 1.26, -0.25],
-    target: [2.1, 1.2, -0.25],
-    fov: 54,
+    position: [0.58, 1.24, 0.88],
+    target: [2.12, 1.2, 2.4],
+    fov: 60,
   },
   ceiling: {
     id: 'ceiling',
     label: 'Techo Galaxia',
-    position: [-0.25, 0.65, 0.85],
-    target: [0.05, 2.82, -1.25],
+    position: [-0.25, 0.65, 0.95],
+    target: [0.05, 2.82, -1.15],
     fov: 66,
   },
   bathroom: {
     id: 'bathroom',
     label: 'Baño en Suite',
-    position: [1.15, 1.52, 2.4],
-    target: [1.15, 1.1, 4.75],
-    fov: 66,
+    position: [0.22, 1.5, 3.54],
+    target: [0.72, 1.12, 4.95],
+    fov: 74,
   },
 };
 
 /**
  * Anclajes exactos en coordenadas del mundo para posicionar al personaje y sus cámaras
- * en 1ra/3ra persona alineados con silla (pared izquierda) y cama (pared del fondo).
+ * en 1ra/3ra persona alineados con silla (pared izquierda) y cama (pared del fondo frente al TV).
  */
 export const AVATAR_ANCHORS = {
   chair: {
-    origin: [-1.12, 0, -1.16] as readonly [number, number, number],
+    origin: [-1.12, 0, -0.82] as readonly [number, number, number],
     seatTopY: 0.46,
     backrestZOffset: -0.18,
     baseRotationY: -Math.PI / 2 - 0.18,
     swivelDeltaY: 0.95,
-    eyePosition: [-1.18, 1.12, -1.16] as readonly [number, number, number],
-    eyeTarget: [-2.18, 1.12, -1.16] as readonly [number, number, number],
+    eyePosition: [-1.18, 1.12, -0.82] as readonly [number, number, number],
+    eyeTarget: [-2.18, 1.12, -0.82] as readonly [number, number, number],
   },
   bed: {
     headPosition: [1.25, 0.48, -2.18] as readonly [number, number, number],
@@ -311,7 +311,7 @@ export const AVATAR_ANCHORS = {
     feetPosition: [1.25, 0.44, -0.96] as readonly [number, number, number],
     facingRotationY: 0,
     eyePosition: [1.25, 0.72, -2.02] as readonly [number, number, number],
-    eyeTarget: [1.25, 1.1, 1.2] as readonly [number, number, number],
+    eyeTarget: [1.18, 1.38, 2.55] as readonly [number, number, number],
   },
 } as const;
 
@@ -322,8 +322,8 @@ export const AVATAR_CAMERA_VIEWS: Record<
   seated: {
     'third-person': {
       label: 'Sentado (3ra Persona)',
-      position: [0.12, 1.44, -0.25],
-      target: [-1.35, 0.96, -1.16],
+      position: [0.12, 1.44, 0.12],
+      target: [-1.35, 0.96, -0.82],
       fov: 56,
     },
     'first-person': {
@@ -445,11 +445,11 @@ export const INTERACTIVE_ITEMS: Record<InteractiveItemId, InteractiveItemMeta> =
   },
   tv: {
     id: 'tv',
-    name: 'TV Gamer 4K de 85" en Pared',
+    name: 'TV Gamer 4K de 85" frente a Cama',
     category: 'gaming',
     description:
-      'Pantalla inteligente de bisel ultradelgado montada sobre paneles acústicos hexagonales en la pared derecha con gameplay FPS de Champs Network.',
-    specs: ['85" 4K 120Hz OLED', 'Champs Network FPS Selva', 'Retroiluminación Neón'],
+      'Pantalla inteligente de bisel ultradelgado montada en la pared frente-derecha directamente frente a la cama con gameplay FPS de Champs Network.',
+    specs: ['85" 4K 120Hz OLED', 'Champs Network FPS Selva', 'Frente a la Cama'],
     cameraPreset: 'tv',
     toggleKey: 'tvPower',
     actionLabel: 'Encender / Apagar TV',
@@ -623,11 +623,11 @@ export const INTERACTIVE_ITEMS: Record<InteractiveItemId, InteractiveItemMeta> =
   },
   wardrobe: {
     id: 'wardrobe',
-    name: 'Clóset Blanco en Pared del Fondo',
+    name: 'Clóset Blanco en Esquina Trasera',
     category: 'furniture',
     description:
-      'Clóset de piso a techo apoyado en la pared del fondo junto a la esquina del PC, con puertas corredizas blanco mate y columna abierta de repisas a su derecha.',
-    specs: ['Puertas Corredizas', 'Columna Abierta Derecha', 'Acabado Blanco Mate'],
+      'Clóset de piso a techo apoyado en la esquina trasera izquierda junto al escritorio, con puertas corredizas blanco mate y columna abierta de repisas a su derecha.',
+    specs: ['Esquina Trasera Izquierda', 'Columna Abierta Derecha', 'Acabado Blanco Mate'],
     cameraPreset: 'bed',
   },
   'snake-plant': {
@@ -664,7 +664,7 @@ export const INTERACTIVE_ITEMS: Record<InteractiveItemId, InteractiveItemMeta> =
     name: 'Puerta del Baño en Suite',
     category: 'architecture',
     description:
-      'Puerta interior que conecta el dormitorio con el baño amplio en suite ubicado en la pared frontal derecha.',
+      'Puerta interior que conecta el dormitorio con el baño amplio en suite ubicado en la pared frontal central-derecha.',
     specs: ['Acceso Baño Amplio en Suite', 'Manija Satinada', 'Clic para Abrir / Cerrar'],
     cameraPreset: 'bathroom',
     toggleKey: 'bathroomDoorOpen',
@@ -675,7 +675,7 @@ export const INTERACTIVE_ITEMS: Record<InteractiveItemId, InteractiveItemMeta> =
     name: 'Lavamanos Flotante Amplio',
     category: 'furniture',
     description:
-      'Mueble flotante amplio del baño en suite (2.70 m × 3.30 m) con cubierta de piedra oscura, lavabo rectangular y llave monomando con agua animada.',
+      'Mueble flotante amplio del baño en suite (2.85 m × 3.30 m) con cubierta de piedra oscura, lavabo rectangular y llave monomando con agua animada.',
     specs: ['Cubierta Mármol Oscuro', 'Grifería Negra Mate', 'Flujo de Agua Interactivo'],
     cameraPreset: 'bathroom',
     toggleKey: 'faucetWater',

@@ -700,7 +700,7 @@ export function BathroomShower() {
       </group>
 
       {/* ==================== NICHO EMPOTRADO ILUMINADO CON BOTELLAS ==================== */}
-      <group position={[1.9, 1.27, backWallZ + 0.025]} name="shower-shampoo-niche">
+      <group position={[showerCenterX, 1.27, backWallZ + 0.025]} name="shower-shampoo-niche">
         {/* Fondo del nicho empotrado */}
         <mesh position={[0, 0, 0.045]} receiveShadow>
           <boxGeometry args={[0.52, 0.42, 0.016]} />
@@ -861,16 +861,22 @@ export function BathroomShower() {
 
 /**
  * Toallero mural metálico oscuro con toallas dobladas, banca de listones y tapete
- * absorbente en la pared derecha (X:[2.22, 2.58], Z:[3.10, 4.05]).
+ * absorbente en la pared derecha del baño (derivado dinámicamente de ROOM_ZONES.bathroom).
  */
 export function BathroomTowelBench() {
   const textures = useMemo(() => getRoomTextures(), []);
-  const rightWallX = ROOM_ZONES.bathroom.max[0]; // 2.60
+  const bathroomZone = ROOM_ZONES.bathroom;
+  const rightWallX = bathroomZone.max[0]; // 2.35
+  const minZ = bathroomZone.min[2]; // 2.65
+  const benchX = rightWallX - 0.19; // 2.16
+  const benchZ = minZ + 0.92; // 3.57
+  const matX = rightWallX - 0.68; // 1.67
+  const matZ = minZ + 1.03; // 3.68
 
   return (
     <group name="bathroom-towel-rack-and-bench">
-      {/* Banca minimalista de nogal y acero negro mate (X:[2.24, 2.58], Z:[3.12, 4.02]) */}
-      <group position={[2.41, 0, 3.57]} name="bathroom-slatted-bench">
+      {/* Banca minimalista de nogal y acero negro mate junto a la pared derecha */}
+      <group position={[benchX, 0, benchZ]} name="bathroom-slatted-bench">
         {/* Patas en U de acero negro */}
         {[-0.36, 0.36].map((dz, idx) => (
           <group key={idx} position={[0, 0, dz]}>
@@ -895,7 +901,7 @@ export function BathroomTowelBench() {
             key={idx}
             args={[0.064, 0.028, 0.88]}
             radius={0.005}
-            smoothness={2}
+            smoothness={1}
             position={[dx, 0.434, 0]}
             castShadow
             receiveShadow
@@ -920,7 +926,7 @@ export function BathroomTowelBench() {
         args={[0.52, 0.014, 0.78]}
         radius={0.006}
         smoothness={1}
-        position={[1.92, 0.009, 3.68]}
+        position={[matX, 0.009, matZ]}
         receiveShadow
       >
         <meshStandardMaterial
@@ -931,8 +937,8 @@ export function BathroomTowelBench() {
         />
       </RoundedBox>
 
-      {/* Toallero mural metálico oscuro con repisa y toallas (pared derecha X = 2.60) */}
-      <group position={[rightWallX - 0.075, 1.38, 3.57]} name="wall-towel-rack">
+      {/* Toallero mural metálico oscuro con repisa y toallas (pared derecha) */}
+      <group position={[rightWallX - 0.075, 1.38, benchZ]} name="wall-towel-rack">
         {/* Rieles verticales */}
         {[-0.3, 0.3].map((dz, idx) => (
           <mesh key={idx} position={[0.045, 0, dz]}>

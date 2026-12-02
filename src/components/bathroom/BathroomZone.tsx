@@ -51,15 +51,28 @@ export function BathroomZone() {
 
   const bounds = ROOM_ZONES.bathroom;
   const doorZone = ROOM_ZONES.bathroomDoorway;
+  const showerZone = ROOM_ZONES.bathroomShower;
 
-  const minX = bounds.min[0]; // -0.10
-  const maxX = bounds.max[0]; // 2.60
+  const minX = bounds.min[0]; // -0.50
+  const maxX = bounds.max[0]; // 2.35
   const maxY = bounds.max[1]; // 2.85
   const minZ = bounds.min[2]; // 2.65
   const maxZ = bounds.max[2]; // 5.95
-  const width = bounds.size[0]; // 2.70
+  const width = bounds.size[0]; // 2.85
   const depth = bounds.size[2]; // 3.30
   const wallT = 0.1;
+
+  // Coordenadas dinámicas del nicho trasero centradas en la regadera
+  const nicheCenterX = showerZone.center[0];
+  const nicheHalfW = 0.28;
+  const nicheMinX = nicheCenterX - nicheHalfW;
+  const nicheMaxX = nicheCenterX + nicheHalfW;
+  const backLeftMin = minX - 0.02;
+  const backLeftW = nicheMinX - backLeftMin;
+  const backLeftCenterX = (backLeftMin + nicheMinX) / 2;
+  const backRightMax = maxX + 0.02;
+  const backRightW = backRightMax - nicheMaxX;
+  const backRightCenterX = (nicheMaxX + backRightMax) / 2;
 
   // Inicializar ángulo de puerta al montar para evitar animación brusca al cargar
   useEffect(() => {
@@ -71,7 +84,7 @@ export function BathroomZone() {
 
   useFrame(({ clock }, delta) => {
     if (doorPivotRef.current) {
-      // Bisagra en [1.50, 0, 2.65]; +1.48 rad abre hacia adentro (+Z) sobre X≈1.46
+      // Bisagra en [doorZone.max[0], 0, minZ]; +1.48 rad abre hacia adentro (+Z)
       const targetRot = bathroomDoorOpen ? 1.48 : 0;
       doorPivotRef.current.rotation.y = THREE.MathUtils.damp(
         doorPivotRef.current.rotation.y,
@@ -95,10 +108,15 @@ export function BathroomZone() {
   });
 
   const isDoorHighlighted = doorHit.isHovered || doorHit.isSelected;
-  const leafWidth = 0.87;
+  const leafWidth = doorZone.size[0] - 0.03; // 0.80m para vano de 0.83m
   const leafHeight = 2.15;
   const leafThick = 0.042;
+  const handleOffsetX = -leafWidth / 2 + 0.08;
   const spotlightColor = lightingPreset === 'warm-cozy' ? '#ffe0b8' : '#f4f7ff';
+  const spotLeftX = minX + width * 0.25;
+  const spotRightX = minX + width * 0.75;
+  const spotFrontZ = minZ + depth * 0.32;
+  const spotBackZ = minZ + depth * 0.74;
 
   return (
     <group name="bathroom-zone">
@@ -164,7 +182,7 @@ export function BathroomZone() {
         />
       </mesh>
 
-      {/* Muro trasero (Z = 5.95) segmentado limpiamente alrededor del nicho de regadera (X:[1.62,2.18], Y:[1.06,1.48]) */}
+      {/* Muro trasero (Z = maxZ) segmentado limpiamente alrededor del nicho de regadera */}
       <group name="bathroom-wall-back">
         {/* Respaldo estructural exterior para sellar por detrás del nicho */}
         <mesh position={[bounds.center[0], maxY / 2, maxZ + 0.1]}>
@@ -195,9 +213,9 @@ export function BathroomZone() {
             roughness={0.62}
           />
         </mesh>
-        {/* Segmento izquierdo del nicho X:[-0.12, 1.62], Y:[1.06, 1.48] */}
-        <mesh position={[0.75, 1.27, maxZ + 0.04]} receiveShadow>
-          <boxGeometry args={[1.74, 0.42, 0.08]} />
+        {/* Segmento izquierdo del nicho */}
+        <mesh position={[backLeftCenterX, 1.27, maxZ + 0.04]} receiveShadow>
+          <boxGeometry args={[backLeftW, 0.42, 0.08]} />
           <meshStandardMaterial
             map={textures.bathroomWall.map}
             normalMap={textures.bathroomWall.normalMap}
@@ -207,9 +225,9 @@ export function BathroomZone() {
             roughness={0.62}
           />
         </mesh>
-        {/* Segmento derecho del nicho X:[2.18, 2.62], Y:[1.06, 1.48] */}
-        <mesh position={[2.4, 1.27, maxZ + 0.04]} receiveShadow>
-          <boxGeometry args={[0.44, 0.42, 0.08]} />
+        {/* Segmento derecho del nicho */}
+        <mesh position={[backRightCenterX, 1.27, maxZ + 0.04]} receiveShadow>
+          <boxGeometry args={[backRightW, 0.42, 0.08]} />
           <meshStandardMaterial
             map={textures.bathroomWall.map}
             normalMap={textures.bathroomWall.normalMap}
@@ -290,10 +308,10 @@ export function BathroomZone() {
 
         {/* 4 Focos empotrados en techo */}
         {[
-          [0.58, maxY - 0.051, minZ + 1.05] as const,
-          [1.92, maxY - 0.051, minZ + 1.05] as const,
-          [0.58, maxY - 0.051, minZ + 2.45] as const,
-          [1.92, maxY - 0.051, minZ + 2.45] as const,
+          [spotLeftX, maxY - 0.051, spotFrontZ] as const,
+          [spotRightX, maxY - 0.051, spotFrontZ] as const,
+          [spotLeftX, maxY - 0.051, spotBackZ] as const,
+          [spotRightX, maxY - 0.051, spotBackZ] as const,
         ].map((pos, idx) => (
           <group key={idx} position={pos}>
             <mesh>
@@ -320,7 +338,7 @@ export function BathroomZone() {
           decay={2}
         />
         <pointLight
-          position={[1.86, 2.38, maxZ - 0.75]}
+          position={[showerZone.center[0], 2.38, maxZ - 0.75]}
           color="#a855f7"
           intensity={ceilingStrips ? 0.65 : 0}
           distance={3.8}
@@ -369,7 +387,7 @@ export function BathroomZone() {
               key={faceSign}
               position={[-leafWidth / 2 - 0.015, 0, 0.024 + faceSign * (leafThick / 2 + 0.002)]}
             >
-              {[-0.28, -0.14, 0, 0.14, 0.28].map((gx, gIdx) => (
+              {[-0.25, -0.125, 0, 0.125, 0.25].map((gx, gIdx) => (
                 <mesh key={gIdx} position={[gx, 1.08, 0]}>
                   <boxGeometry args={[0.006, 1.98, 0.004]} />
                   <meshStandardMaterial color="#16181e" roughness={0.6} />
@@ -377,7 +395,7 @@ export function BathroomZone() {
               ))}
 
               {/* Manija minimalista negro mate */}
-              <group position={[-0.36, 1.02, faceSign * 0.008]}>
+              <group position={[handleOffsetX, 1.02, faceSign * 0.008]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
                   <cylinderGeometry args={[0.022, 0.022, 0.01, 20]} />
                   <meshStandardMaterial color="#181a20" roughness={0.32} metalness={0.85} />

@@ -11,11 +11,11 @@ export interface DisplayShelfProps {
 }
 
 const SHELF_RADIUS = 0.455;
-// Positioned cleanly in ROOM_ZONES.displayShelf: X:[1.88,2.33], Z:[-0.48,-0.02]
-// Corner hugs right wall (X=2.33) and curtain edge (Z=-0.48), facing (-X, +Z) into room.
+// Positioned cleanly in ROOM_ZONES.displayShelf: X:[1.90,2.33], Z:[2.18,2.63]
+// Corner hugs front-right corner [2.33, 0, 2.63] rotated -PI/2 so curved glass faces (-X, -Z) into room.
 const CORNER_X = 2.33;
-const CORNER_Z = -0.48;
-const FIGURE_ROTATION_Y = -Math.PI * 0.35;
+const CORNER_Z = 2.63;
+const FIGURE_ROTATION_Y = -Math.PI * 0.25;
 
 function createQuarterRoundSlab(radius: number, thickness: number): THREE.ExtrudeGeometry {
   const shape = new THREE.Shape();
@@ -501,7 +501,11 @@ export function DisplayShelf({ shelfLeds: shelfLedsProp }: DisplayShelfProps) {
   const tierBottoms = [0.065, 0.525, 0.985, 1.445, 1.905];
 
   return (
-    <group position={[CORNER_X, 0, CORNER_Z]} name="display-shelf-group">
+    <group
+      position={[CORNER_X, 0, CORNER_Z]}
+      rotation={[0, -Math.PI / 2, 0]}
+      name="display-shelf-group"
+    >
       {/* Bottom plinth & Top crown cap */}
       <mesh geometry={capSlabGeo} position={[0, 0.02, 0]} castShadow receiveShadow>
         <meshStandardMaterial color="#121318" roughness={0.38} metalness={0.3} />
