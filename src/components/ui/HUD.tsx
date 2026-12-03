@@ -10,6 +10,7 @@ import {
   Droplets,
   Eye,
   EyeOff,
+  Fan,
   Film,
   Footprints,
   Gauge,
@@ -23,6 +24,7 @@ import {
   RotateCcw,
   ShowerHead,
   Sliders,
+  Sofa,
   Sparkles,
   Square,
   Tv,
@@ -94,6 +96,8 @@ const ROOM_TOGGLE_CONTROLS: readonly ToggleItemConfig[] = [
   { key: 'monitorsPower', label: 'Monitores', icon: Monitor, accent: 'text-sky-400' },
   { key: 'shelfLeds', label: 'LEDs Vitrina', icon: Sparkles, accent: 'text-purple-400' },
   { key: 'bedBacklight', label: 'Luz Cabecera', icon: Lightbulb, accent: 'text-violet-400' },
+  { key: 'ceilingFanOn', label: 'Ventilador Techo', icon: Fan, accent: 'text-cyan-300' },
+  { key: 'ceilingLampOn', label: 'Lámpara Techo', icon: Lightbulb, accent: 'text-amber-200' },
   { key: 'doorOpen', label: 'Puerta Entrada', icon: DoorOpen, accent: 'text-orange-300' },
 ];
 
@@ -284,8 +288,8 @@ export function HUD() {
         {/* Barra Superior */}
         <div className="flex flex-wrap items-start justify-between gap-2">
           {/* Insignia principal */}
-          <div className="pointer-events-auto flex items-center gap-2.5 rounded-2xl border border-white/10 bg-zinc-950/68 px-3 py-1.5 shadow-xl backdrop-blur-md sm:px-3.5 sm:py-2">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/30 via-fuchsia-500/25 to-cyan-500/30 ring-1 ring-white/15 sm:h-8 sm:w-8">
+          <div className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-2xl border border-white/10 bg-zinc-950/68 px-2.5 py-1.5 shadow-xl backdrop-blur-md sm:px-3">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/30 via-fuchsia-500/25 to-cyan-500/30 ring-1 ring-white/15">
               <span className="text-xs font-black tracking-tight text-amber-300 sm:text-sm">M</span>
             </div>
             <div className="min-w-0">
@@ -293,23 +297,23 @@ export function HUD() {
                 <h1 className="truncate text-xs font-bold tracking-wider text-white uppercase sm:text-sm">
                   Cuarto Gamer 3D
                 </h1>
-                <span className="hidden rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-medium text-cyan-300 md:inline-block">
+                <span className="hidden rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-medium text-cyan-300 xl:inline-block">
                   {LIGHTING_PRESET_PROFILES[lightingPreset].label}
                 </span>
               </div>
-              <p className="hidden truncate text-[10px] tracking-widest text-zinc-400 uppercase sm:block">
+              <p className="hidden truncate text-[10px] tracking-widest text-zinc-400 uppercase 2xl:block">
                 DOPEGAMINGSETUP · Toca cualquier objeto para inspeccionar
               </p>
             </div>
           </div>
 
           {/* Barra rápida de acciones, Modo Video y poses */}
-          <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
+          <div className="pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5">
             {/* Botón Modo Video */}
             <button
               type="button"
               onClick={() => (videoTourActive ? stopVideoTour() : startVideoTour())}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold backdrop-blur-md transition sm:px-3 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur-md transition sm:text-xs ${
                 videoTourActive
                   ? 'border-fuchsia-400/70 bg-gradient-to-r from-fuchsia-600/35 to-cyan-500/30 text-white shadow-[0_0_20px_rgba(217,70,239,0.3)]'
                   : 'border-white/15 bg-zinc-950/68 text-zinc-100 hover:border-fuchsia-400/45 hover:bg-fuchsia-500/15'
@@ -320,11 +324,11 @@ export function HUD() {
               <span>{videoTourActive ? 'Salir de Video' : 'Modo Video'}</span>
             </button>
 
-            {/* Botón Sentarse */}
+            {/* Botón Sentarse en silla */}
             <button
               type="button"
               onClick={() => setAvatarPose(avatarPose === 'seated' ? 'none' : 'seated')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium backdrop-blur-md transition sm:px-3 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-medium backdrop-blur-md transition sm:px-2.5 sm:text-xs ${
                 avatarPose === 'seated'
                   ? 'border-amber-400/60 bg-amber-500/20 text-amber-200 shadow-[0_0_16px_rgba(245,158,11,0.25)]'
                   : 'border-white/10 bg-zinc-950/68 text-zinc-200 hover:border-white/25 hover:bg-zinc-900/80'
@@ -337,11 +341,28 @@ export function HUD() {
               </span>
             </button>
 
-            {/* Botón Echarse */}
+            {/* Botón Sentarse en sofá */}
+            <button
+              type="button"
+              onClick={() => setAvatarPose(avatarPose === 'sofa' ? 'none' : 'sofa')}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-medium backdrop-blur-md transition sm:px-2.5 sm:text-xs ${
+                avatarPose === 'sofa'
+                  ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200 shadow-[0_0_16px_rgba(0,240,255,0.25)]'
+                  : 'border-white/10 bg-zinc-950/68 text-zinc-200 hover:border-white/25 hover:bg-zinc-900/80'
+              }`}
+              title="Sentarse en sofá frente a la TV"
+            >
+              <Sofa className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {avatarPose === 'sofa' ? 'Levantarse' : 'Sentarse en sofá'}
+              </span>
+            </button>
+
+            {/* Botón Echarse en cama */}
             <button
               type="button"
               onClick={() => setAvatarPose(avatarPose === 'lying' ? 'none' : 'lying')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium backdrop-blur-md transition sm:px-3 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-medium backdrop-blur-md transition sm:px-2.5 sm:text-xs ${
                 avatarPose === 'lying'
                   ? 'border-fuchsia-400/60 bg-fuchsia-500/20 text-fuchsia-200 shadow-[0_0_16px_rgba(217,70,239,0.25)]'
                   : 'border-white/10 bg-zinc-950/68 text-zinc-200 hover:border-white/25 hover:bg-zinc-900/80'
@@ -359,7 +380,7 @@ export function HUD() {
               <button
                 type="button"
                 onClick={toggleAvatarView}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/55 bg-cyan-500/20 px-2.5 py-2 text-xs font-semibold text-cyan-200 shadow-[0_0_16px_rgba(0,240,255,0.22)] backdrop-blur-md transition hover:bg-cyan-500/30 sm:px-3"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/55 bg-cyan-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-200 shadow-[0_0_16px_rgba(0,240,255,0.22)] backdrop-blur-md transition hover:bg-cyan-500/30 sm:text-xs"
                 title="Cambiar entre 3ra y 1ra Persona (V)"
               >
                 <User className="h-3.5 w-3.5" />
@@ -371,7 +392,7 @@ export function HUD() {
             <button
               type="button"
               onClick={() => setWalkMode(!walkMode)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium backdrop-blur-md transition sm:px-3 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-medium backdrop-blur-md transition sm:px-2.5 sm:text-xs ${
                 walkMode
                   ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200 shadow-[0_0_20px_rgba(0,240,255,0.22)]'
                   : 'border-white/10 bg-zinc-950/68 text-zinc-200 hover:border-white/25 hover:bg-zinc-900/80'
@@ -380,7 +401,7 @@ export function HUD() {
             >
               <Footprints className="h-3.5 w-3.5" />
               <span className="hidden md:inline">{walkMode ? 'Modo Caminar' : 'Modo Órbita'}</span>
-              <kbd className="hidden rounded bg-white/10 px-1 py-0.5 text-[10px] text-zinc-300 lg:inline">
+              <kbd className="hidden rounded bg-white/10 px-1 py-0.5 text-[10px] text-zinc-300 xl:inline">
                 F
               </kbd>
             </button>
@@ -389,7 +410,7 @@ export function HUD() {
             <button
               type="button"
               onClick={() => setControlsOpen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium backdrop-blur-md transition sm:px-3 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-medium backdrop-blur-md transition sm:px-2.5 sm:text-xs ${
                 controlsOpen
                   ? 'border-violet-400/50 bg-violet-500/20 text-violet-100'
                   : 'border-white/10 bg-zinc-950/68 text-zinc-200 hover:border-white/25 hover:bg-zinc-900/80'
@@ -403,7 +424,7 @@ export function HUD() {
             <button
               type="button"
               onClick={() => setHelpOpen((v) => !v)}
-              className={`inline-flex items-center justify-center rounded-xl border p-2 text-xs backdrop-blur-md transition ${
+              className={`inline-flex items-center justify-center rounded-xl border p-1.5 text-xs backdrop-blur-md transition ${
                 helpOpen
                   ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200'
                   : 'border-white/10 bg-zinc-950/68 text-zinc-300 hover:border-white/25 hover:text-white'
@@ -417,7 +438,7 @@ export function HUD() {
             <button
               type="button"
               onClick={resetDefaults}
-              className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-zinc-950/68 p-2 text-xs text-zinc-300 backdrop-blur-md transition hover:border-white/25 hover:text-white"
+              className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-zinc-950/68 p-1.5 text-xs text-zinc-300 backdrop-blur-md transition hover:border-white/25 hover:text-white"
               title="Reiniciar luces y vista"
               aria-label="Reiniciar"
             >
@@ -427,7 +448,7 @@ export function HUD() {
             <button
               type="button"
               onClick={() => setHudCollapsed(true)}
-              className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-zinc-950/68 p-2 text-xs text-zinc-300 backdrop-blur-md transition hover:border-white/25 hover:text-white"
+              className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-zinc-950/68 p-1.5 text-xs text-zinc-300 backdrop-blur-md transition hover:border-white/25 hover:text-white"
               title="Ocultar interfaz (H)"
               aria-label="Ocultar interfaz"
             >
@@ -499,7 +520,12 @@ export function HUD() {
           {!walkMode && !videoTourActive && avatarPose !== 'none' && avatarCameraView === 'first-person' && (
             <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 rounded-full border border-amber-400/35 bg-zinc-950/78 px-3.5 py-1.5 text-center text-[11px] text-amber-100 shadow-lg backdrop-blur-md sm:text-xs">
               <span className="font-semibold text-amber-300">
-                {avatarPose === 'seated' ? 'En silla' : 'En cama'} (1ra Persona):
+                {avatarPose === 'seated'
+                  ? 'En silla'
+                  : avatarPose === 'sofa'
+                    ? 'En sofá'
+                    : 'En cama'}{' '}
+                (1ra Persona):
               </span>{' '}
               <span>Arrastra para mirar alrededor · Toca V para 3ra Persona</span>
             </div>

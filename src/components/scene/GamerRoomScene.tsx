@@ -64,26 +64,26 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
         intensity={isDaylight ? 0.58 : 0.26}
       />
 
-      {/* Luz principal con sombras cubriendo dormitorio V4, pasillo y baño amplio */}
+      {/* Luz principal con sombras cubriendo dormitorio V6 (5.30x5.30), pasillo y baño */}
       <directionalLight
-        position={[0.45, 2.75, 1.35]}
+        position={[0.45, 2.78, 1.45]}
         color={profile.spotlightColor}
         intensity={spotlights ? (isDaylight ? 1.15 : 0.56) : 0.18}
         castShadow
         shadow-mapSize={isPerformance ? [1024, 1024] : [2048, 2048]}
         shadow-camera-near={0.2}
-        shadow-camera-far={9.5}
-        shadow-camera-left={-3.6}
-        shadow-camera-right={3.6}
-        shadow-camera-top={5.2}
-        shadow-camera-bottom={-5.2}
+        shadow-camera-far={10.5}
+        shadow-camera-left={-4.2}
+        shadow-camera-right={4.2}
+        shadow-camera-top={5.4}
+        shadow-camera-bottom={-6.2}
         shadow-bias={-0.00035}
         shadow-normalBias={0.018}
       />
 
-      {/* Luz de contorno sutil para dar relieve al avatar, silla y mobiliario */}
+      {/* Luz de contorno sutil para dar relieve al avatar, silla, sofá y mobiliario */}
       <directionalLight
-        position={[-1.5, 2.15, -1.9]}
+        position={[-1.6, 2.15, -1.9]}
         color={isDaylight ? '#dbeafe' : '#8b5cf6'}
         intensity={isDaylight ? 0.35 : 0.24}
       />
@@ -91,9 +91,9 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
       {/* Sombras de contacto estáticas (horneadas 1 vez solo en calidad alta) */}
       {!isPerformance && (
         <ContactShadows
-          position={[0, 0.001, 1.5]}
+          position={[0, 0.001, 1.65]}
           opacity={0.32}
-          scale={12.8}
+          scale={14.2}
           blur={2.2}
           far={2.2}
           frames={1}
@@ -109,7 +109,7 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
           intensity={1.4}
           color="#67e8f9"
           scale={[2.6, 1.8, 1]}
-          position={[-0.85, 2.8, -0.9]}
+          position={[-1.15, 2.8, -1.2]}
           rotation={[Math.PI / 2, 0, 0]}
         />
         <Lightformer
@@ -117,15 +117,15 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
           intensity={1.15}
           color="#ffb347"
           scale={[1.8, 1.2, 1]}
-          position={[-2.3, 1.8, -0.6]}
+          position={[-2.6, 1.8, -0.15]}
           rotation={[0, Math.PI / 2, 0]}
         />
         <Lightformer
           form="rect"
           intensity={1.2}
           color="#a855f7"
-          scale={[2.6, 1.5, 1]}
-          position={[1.18, 1.4, 2.55]}
+          scale={[2.8, 1.5, 1]}
+          position={[1.3, 1.4, 2.55]}
           rotation={[0, Math.PI, 0]}
         />
         <Lightformer
@@ -133,7 +133,7 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
           intensity={0.75}
           color="#f8fafc"
           scale={[2.4, 1.8, 1]}
-          position={[0.95, 2.6, 4.3]}
+          position={[0.85, 2.6, 4.4]}
           rotation={[Math.PI / 2, 0, 0]}
         />
       </Environment>

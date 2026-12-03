@@ -19,12 +19,12 @@ export interface CeilingAndLightsProps {
 const tempColor = new THREE.Color();
 
 /**
- * Techo e iluminación arquitectónica V4:
- * - Losas de techo gris carbón sobre X:[-2.35, 2.35] Z:[-2.65, 2.65]
- * - Panel Techo Galaxia (ROOM_ZONES.starfieldPanel X:[-1.85,0.15] Z:[-2.20,-0.25]) sobre clóset y silla gamer
- * - 3 canales LED RGB paralelos continuos (cian x=0.78, violeta x=1.25, magenta x=1.72)
- *   cruzando desde la pared del fondo (Z=-2.65) hasta Z=+0.35 sobre la cama
+ * Techo e iluminación arquitectónica V6:
+ * - Losas de techo gris carbón sobre X:[-2.65, 2.65] Z:[-2.65, 2.65]
+ * - Panel Techo Galaxia (ROOM_ZONES.starfieldPanel) sobre clóset y silla gamer
+ * - 3 canales LED RGB paralelos continuos (cian x=0.95, violeta x=1.45, magenta x=1.95) sobre la cama de 2 plazas
  * - 4 focos empotrados redondos (CEILING_SPOTLIGHT_POSITIONS)
+ * - Ventilador de techo interactivo con lámpara LED central en ROOM_ZONES.ceilingFan ([0.05, 2.84, 1.15])
  */
 export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const textures = useMemo(() => getRoomTextures(), []);
@@ -33,6 +33,8 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const starfield = useRoomStore((s) => s.starfield);
   const ceilingStrips = useRoomStore((s) => s.ceilingStrips);
   const spotlights = useRoomStore((s) => s.spotlights);
+  const ceilingFanOn = useRoomStore((s) => s.ceilingFanOn);
+  const ceilingLampOn = useRoomStore((s) => s.ceilingLampOn);
   const rgbHueShift = useRoomStore((s) => s.rgbHueShift);
   const selectedItem = useRoomStore((s) => s.selectedItem);
   const hoveredItem = useRoomStore((s) => s.hoveredItem);
@@ -43,6 +45,7 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const isParty = lightingPreset === 'rgb-party';
 
   const starZone = ROOM_ZONES.starfieldPanel;
+  const fanZone = ROOM_ZONES.ceilingFan;
   const { width, xMin, xMax, zMin, zMax, yMax, wallThickness } = ROOM_DIMENSIONS;
   const roomCenterX = (xMin + xMax) / 2;
   const slabThickness = 0.12;
@@ -54,7 +57,6 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const backOuterZ = zMin - wallThickness;
   const frontOuterZ = zMax + wallThickness;
 
-  // 3 tiras continuas en el techo corriendo a lo largo de Z desde -2.65 hasta +0.35
   const ceilingStripMinZ = zMin;
   const ceilingStripMaxZ = 0.35;
   const ceilingStripLenZ = ceilingStripMaxZ - ceilingStripMinZ;
@@ -97,8 +99,10 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
   const perimeterMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const stripMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const stripFillLightRef = useRef<THREE.PointLight>(null);
+  const fanRotorRef = useRef<THREE.Group>(null);
+  const fanSpeedRef = useRef(ceilingFanOn ? 5.2 : 0);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
 
     if (starPointsRef.current) {
@@ -137,9 +141,17 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           : 0;
       }
     });
+
+    // Giro suave del ventilador de techo con aceleración/frenado amortiguado
+    const targetSpeed = ceilingFanOn ? 5.2 : 0;
+    fanSpeedRef.current = THREE.MathUtils.damp(fanSpeedRef.current, targetSpeed, 2.8, delta);
+    if (fanRotorRef.current && fanSpeedRef.current > 0.002) {
+      fanRotorRef.current.rotation.y += fanSpeedRef.current * delta;
+    }
   });
 
   const isStarHighlighted = selectedItem === 'starfield' || hoveredItem === 'starfield';
+  const isFanHighlighted = selectedItem === 'ceiling-fan' || hoveredItem === 'ceiling-fan';
 
   return (
     <group name="ceiling-and-lights">
@@ -149,31 +161,31 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
         receiveShadow
       >
         <boxGeometry args={[width + wallThickness * 2, slabThickness, starZone.min[2] - backOuterZ]} />
-        <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
+        <meshStandardMaterial color="#181a22" roughness={0.88} metalness={0.04} />
       </mesh>
       <mesh
         position={[roomCenterX, yMax + slabThickness / 2, (starZone.max[2] + frontOuterZ) / 2]}
         receiveShadow
       >
         <boxGeometry args={[width + wallThickness * 2, slabThickness, frontOuterZ - starZone.max[2]]} />
-        <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
+        <meshStandardMaterial color="#181a22" roughness={0.88} metalness={0.04} />
       </mesh>
       <mesh
         position={[(leftOuterX + starZone.min[0]) / 2, yMax + slabThickness / 2, starZone.center[2]]}
         receiveShadow
       >
         <boxGeometry args={[starZone.min[0] - leftOuterX, slabThickness, starZone.size[2]]} />
-        <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
+        <meshStandardMaterial color="#181a22" roughness={0.88} metalness={0.04} />
       </mesh>
       <mesh
         position={[(starZone.max[0] + rightOuterX) / 2, yMax + slabThickness / 2, starZone.center[2]]}
         receiveShadow
       >
         <boxGeometry args={[rightOuterX - starZone.max[0], slabThickness, starZone.size[2]]} />
-        <meshStandardMaterial color="#14161c" roughness={0.88} metalness={0.04} />
+        <meshStandardMaterial color="#181a22" roughness={0.88} metalness={0.04} />
       </mesh>
 
-      {/* PANEL TECHO GALAXIA EMPOTRADO (sobre clóset y silla gamer) */}
+      {/* PANEL TECHO GALAXIA EMPOTRADO */}
       <group
         name="starfield-ceiling"
         onClick={(e) => {
@@ -205,7 +217,6 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           />
         </mesh>
 
-        {/* Paredes verticales del cajón empotrado */}
         <mesh position={[starZone.center[0], yMax + recessHeight / 2, starZone.min[2]]}>
           <boxGeometry args={[starZone.size[0], recessHeight, 0.018]} />
           <meshStandardMaterial color="#0c0e14" roughness={0.85} />
@@ -223,7 +234,6 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           <meshStandardMaterial color="#0c0e14" roughness={0.85} />
         </mesh>
 
-        {/* Moldura exterior oscura */}
         {[
           {
             pos: [starZone.center[0], yMax - 0.004, starZone.min[2] - 0.012] as const,
@@ -248,7 +258,6 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
           </mesh>
         ))}
 
-        {/* Marco LED cian luminoso */}
         {[
           {
             pos: [starZone.center[0], yMax - 0.004, starZone.min[2] + 0.014] as const,
@@ -311,7 +320,7 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
         />
       </group>
 
-      {/* 3 CANALES LED RGB PARALELOS EN EL TECHO (cian x=0.78, violeta x=1.25, magenta x=1.72, Z:[-2.65,0.35]) */}
+      {/* 3 CANALES LED RGB PARALELOS EN EL TECHO (cian x=0.95, violeta x=1.45, magenta x=1.95) */}
       {CONTINUOUS_RGB_STRIPS.map((strip, idx) => {
         const colorIdx = strip.id === 'cyan' ? 2 : strip.id === 'violet' ? 1 : 0;
         return (
@@ -340,22 +349,21 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
         );
       })}
 
-      {/* Luz de relleno única compartida para las 3 tiras sobre la cama */}
       <pointLight
         ref={stripFillLightRef}
-        position={[1.25, yMax - 0.25, ceilingStripCenterZ]}
+        position={[1.45, yMax - 0.25, ceilingStripCenterZ]}
         color={profile.stripColors[1]}
         intensity={ceilingStrips ? profile.stripIntensity * 0.45 * lightScale : 0}
-        distance={4.0}
+        distance={4.2}
         decay={2}
       />
 
-      {/* 4 FOCOS EMPOTRADOS REDONDOS CON BISEL METÁLICO ESCALONADO */}
+      {/* 4 FOCOS EMPOTRADOS REDONDOS */}
       {CEILING_SPOTLIGHT_POSITIONS.map((pos, idx) => (
         <group key={idx} position={[pos[0], pos[1], pos[2]]} name={`ceiling-spotlight-${idx}`}>
           <mesh>
             <cylinderGeometry args={[0.062, 0.066, 0.01, 18]} />
-            <meshStandardMaterial color="#1d2028" roughness={0.42} metalness={0.68} />
+            <meshStandardMaterial color="#9aa3b2" roughness={0.35} metalness={0.72} />
           </mesh>
           <mesh position={[0, 0.002, 0]}>
             <cylinderGeometry args={[0.044, 0.048, 0.014, 16]} />
@@ -374,11 +382,112 @@ export function CeilingAndLights({ lightScale = 1 }: CeilingAndLightsProps) {
             position={[0, -0.14, 0]}
             color={profile.spotlightColor}
             intensity={spotlights ? profile.spotlightIntensity * lightScale : 0}
-            distance={5.6}
+            distance={5.8}
             decay={1.8}
           />
         </group>
       ))}
+
+      {/* VENTILADOR DE TECHO CON LÁMPARA LED CENTRAL (ROOM_ZONES.ceilingFan [0.05, 2.84, 1.15]) */}
+      <group
+        position={[fanZone.center[0], yMax, fanZone.center[2]]}
+        name="ceiling-fan-lamp"
+        onClick={(e) => {
+          e.stopPropagation();
+          selectItem('ceiling-fan');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          hoverItem('ceiling-fan');
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          hoverItem(null);
+          document.body.style.cursor = 'auto';
+        }}
+      >
+        {/* Florón superior de techo en gris plata cepillado */}
+        <mesh position={[0, -0.014, 0]}>
+          <cylinderGeometry args={[0.085, 0.095, 0.028, 20]} />
+          <meshStandardMaterial
+            color={isFanHighlighted ? '#38bdf8' : '#b8c0ce'}
+            metalness={0.82}
+            roughness={0.28}
+          />
+        </mesh>
+
+        {/* Tija vertical negra mate */}
+        <mesh position={[0, -0.095, 0]}>
+          <cylinderGeometry args={[0.02, 0.02, 0.14, 14]} />
+          <meshStandardMaterial color="#181a20" metalness={0.7} roughness={0.35} />
+        </mesh>
+
+        {/* Carcasa fija del motor */}
+        <mesh position={[0, -0.175, 0]}>
+          <cylinderGeometry args={[0.14, 0.145, 0.075, 22]} />
+          <meshStandardMaterial
+            color={isFanHighlighted ? '#60a5fa' : '#252832'}
+            metalness={0.68}
+            roughness={0.34}
+          />
+        </mesh>
+        {/* Aro decorativo gris plata alrededor del motor */}
+        <mesh position={[0, -0.175, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.144, 0.008, 10, 28]} />
+          <meshStandardMaterial color="#c4ccd8" metalness={0.86} roughness={0.22} />
+        </mesh>
+
+        {/* Rotor animado de 5 aspas blanco/gris plata con ribete negro */}
+        <group ref={fanRotorRef} position={[0, -0.175, 0]}>
+          {[0, 1, 2, 3, 4].map((bladeIdx) => {
+            const angle = (bladeIdx * Math.PI * 2) / 5;
+            return (
+              <group key={bladeIdx} rotation={[0, angle, 0]}>
+                {/* Brazo metálico gris plata */}
+                <mesh position={[0.17, 0, 0]}>
+                  <boxGeometry args={[0.1, 0.01, 0.028]} />
+                  <meshStandardMaterial color="#b4bcc8" metalness={0.8} roughness={0.28} />
+                </mesh>
+                {/* Aspa blanca/gris plata inclinada para flujo de aire */}
+                <mesh position={[0.37, 0, 0]} rotation={[0.16, 0, 0]}>
+                  <boxGeometry args={[0.36, 0.009, 0.115]} />
+                  <meshStandardMaterial color="#e8ecf2" roughness={0.38} metalness={0.12} />
+                </mesh>
+                {/* Ribete negro mate en el borde exterior */}
+                <mesh position={[0.37, 0, 0.056]} rotation={[0.16, 0, 0]}>
+                  <boxGeometry args={[0.355, 0.011, 0.01]} />
+                  <meshStandardMaterial color="#16181f" roughness={0.5} />
+                </mesh>
+              </group>
+            );
+          })}
+        </group>
+
+        {/* Lámpara LED integrada inferior (aro metálico + domo esmerilado luminoso) */}
+        <mesh position={[0, -0.225, 0]}>
+          <cylinderGeometry args={[0.132, 0.125, 0.026, 22]} />
+          <meshStandardMaterial color="#1a1d24" metalness={0.72} roughness={0.32} />
+        </mesh>
+        <mesh position={[0, -0.242, 0]}>
+          <cylinderGeometry args={[0.105, 0.095, 0.022, 22]} />
+          <meshStandardMaterial
+            color={ceilingLampOn ? '#fffaf0' : '#4a4f5a'}
+            emissive="#fff2db"
+            emissiveIntensity={ceilingLampOn ? 1.9 : 0.02}
+            roughness={0.3}
+            toneMapped={!ceilingLampOn}
+          />
+        </mesh>
+
+        <pointLight
+          position={[0, -0.34, 0]}
+          color="#fff4e0"
+          intensity={ceilingLampOn ? 1.65 * lightScale : 0}
+          distance={6.2}
+          decay={1.8}
+        />
+      </group>
     </group>
   );
 }

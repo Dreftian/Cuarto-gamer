@@ -196,7 +196,7 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         </mesh>
       ))}
 
-      {/* Upholstered charcoal-grey platform frame */}
+      {/* Upholstered gris rata platform frame */}
       <RoundedBox
         args={[bedWidthX, 0.22, bedLengthZ - 0.02]}
         radius={0.035}
@@ -206,8 +206,8 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         receiveShadow={receiveShadow}
       >
         <meshStandardMaterial
-          color="#343740"
-          roughness={0.88}
+          color="#50545d"
+          roughness={0.86}
           metalness={0.04}
           emissive={highlightEmissive}
           emissiveIntensity={highlightIntensity}
@@ -224,15 +224,15 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         receiveShadow={receiveShadow}
       >
         <meshStandardMaterial
-          color="#32353e"
-          roughness={0.9}
+          color="#4c5059"
+          roughness={0.88}
           metalness={0.03}
           emissive={highlightEmissive}
           emissiveIntensity={highlightIntensity}
         />
       </RoundedBox>
 
-      {/* Twin plush headboard cushion panels with center seam */}
+      {/* Twin plush gris rata headboard cushion panels with gris plata piping seam */}
       {[-cushionOffsetX, cushionOffsetX].map((xOffset, idx) => (
         <RoundedBox
           key={idx}
@@ -243,11 +243,11 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
-          <meshStandardMaterial color="#3c404b" roughness={0.86} metalness={0.03} />
+          <meshStandardMaterial color="#5a5e66" roughness={0.85} metalness={0.04} />
         </RoundedBox>
       ))}
 
-      {/* Mattress with crisp light-grey / off-white fitted sheet (top at Y = 0.39) */}
+      {/* Mattress with crisp blanco / gris plata fitted sheet (top at Y = 0.39) */}
       <RoundedBox
         args={[mattressWidthX, 0.19, 1.76]}
         radius={0.04}
@@ -256,10 +256,10 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         castShadow={castShadow}
         receiveShadow={receiveShadow}
       >
-        <meshStandardMaterial color="#d8dce3" roughness={0.84} metalness={0.02} />
+        <meshStandardMaterial color="#e2e6ed" roughness={0.82} metalness={0.02} />
       </RoundedBox>
 
-      {/* Two sculpted plump white pillows leaning gently against headboard (-Z) */}
+      {/* Two sculpted plump blanco pillows leaning gently against headboard (-Z) */}
       {[-pillowOffsetX, pillowOffsetX].map((xOffset, idx) => (
         <mesh
           key={idx}
@@ -269,11 +269,11 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
           castShadow={castShadow}
           receiveShadow={receiveShadow}
         >
-          <meshStandardMaterial color="#f1f3f7" roughness={0.82} metalness={0.02} />
+          <meshStandardMaterial color="#f4f6fa" roughness={0.8} metalness={0.02} />
         </mesh>
       ))}
 
-      {/* Dark charcoal accent pillow */}
+      {/* Dark negro accent pillow */}
       <mesh
         geometry={accentPillowGeom}
         position={accentPillowPos}
@@ -281,10 +281,10 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         castShadow={castShadow}
         receiveShadow={receiveShadow}
       >
-        <meshStandardMaterial color="#1a1c22" roughness={0.84} metalness={0.05} />
+        <meshStandardMaterial color="#16181e" roughness={0.84} metalness={0.05} />
       </mesh>
 
-      {/* Folded light-grey top sheet cuff where the duvet folds back */}
+      {/* Folded gris plata top sheet cuff where the duvet folds back */}
       <RoundedBox
         args={[bedWidthX - 0.12, 0.05, 0.14]}
         radius={0.022}
@@ -293,10 +293,10 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         castShadow={castShadow}
         receiveShadow={receiveShadow}
       >
-        <meshStandardMaterial color="#d2d7df" roughness={0.84} />
+        <meshStandardMaterial color="#b8bec9" roughness={0.82} />
       </RoundedBox>
 
-      {/* Dark charcoal-grey duvet/comforter sculpted mesh (top Y = 0.402..0.420) */}
+      {/* Gris rata duvet/comforter sculpted mesh (top Y = 0.402..0.420) */}
       <mesh
         geometry={duvetGeom}
         position={[bedCenterX, 0.402, bedMinZ + 1.28]}
@@ -304,14 +304,14 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         receiveShadow={receiveShadow}
       >
         <meshStandardMaterial
-          color="#2c2f37"
-          roughness={0.86}
+          color="#535760"
+          roughness={0.85}
           metalness={0.04}
           side={THREE.DoubleSide}
         />
       </mesh>
 
-      {/* Rich black satin/velvet throw blanket draped across the foot of the bed (top Y = 0.424..0.439) */}
+      {/* Rich negro satin/velvet throw blanket with gris plata sheen (top Y = 0.424..0.439) */}
       <mesh
         geometry={throwGeom}
         position={[bedCenterX, 0.424, bedMinZ + 1.65]}
@@ -320,12 +320,12 @@ export function BedArea({ castShadow = true, receiveShadow = true }: BedAreaProp
         receiveShadow={receiveShadow}
       >
         <meshPhysicalMaterial
-          color="#0e1015"
+          color="#101217"
           roughness={0.34}
           metalness={0.08}
           sheen={0.85}
           sheenRoughness={0.3}
-          sheenColor="#4a5163"
+          sheenColor="#b8bec9"
           side={THREE.DoubleSide}
         />
       </mesh>

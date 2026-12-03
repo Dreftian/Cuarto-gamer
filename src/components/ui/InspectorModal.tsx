@@ -56,6 +56,7 @@ const NANOLEAF_LABELS: Record<NanoleafMode, string> = {
 export function InspectorModal() {
   const selectedItem = useRoomStore((s) => s.selectedItem);
   const nanoleafMode = useRoomStore((s) => s.nanoleafMode);
+  const ceilingLampOn = useRoomStore((s) => s.ceilingLampOn);
   const avatarPose = useRoomStore((s) => s.avatarPose);
   const avatarCameraView = useRoomStore((s) => s.avatarCameraView);
   const selectItem = useRoomStore((s) => s.selectItem);
@@ -95,6 +96,12 @@ export function InspectorModal() {
     }
     if (meta.toggleKey === 'chairSwivel') {
       return 'Girar silla';
+    }
+    if (meta.toggleKey === 'ceilingFanOn') {
+      return toggleValue ? 'Apagar ventilador' : 'Encender ventilador';
+    }
+    if (meta.toggleKey === 'ceilingLampOn') {
+      return toggleValue ? 'Apagar lámpara' : 'Encender lámpara';
     }
     return toggleValue ? 'Apagar' : 'Encender';
   };
@@ -177,7 +184,23 @@ export function InspectorModal() {
             )
           )}
 
-          {/* Acciones directas de postura para Silla Gamer y Cama */}
+          {/* Control adicional de Lámpara Techo al inspeccionar el Ventilador */}
+          {meta.id === 'ceiling-fan' && (
+            <button
+              type="button"
+              onClick={() => toggle('ceilingLampOn')}
+              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition sm:py-1.5 ${
+                ceilingLampOn
+                  ? 'border-amber-400/50 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30'
+                  : 'border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10'
+              }`}
+            >
+              <Lightbulb className="h-3.5 w-3.5" />
+              <span>{ceilingLampOn ? 'Apagar lámpara techo' : 'Encender lámpara techo'}</span>
+            </button>
+          )}
+
+          {/* Acciones directas de postura para Silla Gamer, Sofá y Cama */}
           {meta.id === 'gaming-chair' && (
             <button
               type="button"
@@ -190,6 +213,21 @@ export function InspectorModal() {
             >
               <Armchair className="h-3.5 w-3.5" />
               <span>{avatarPose === 'seated' ? 'Levantarse de la silla' : 'Sentarse en silla'}</span>
+            </button>
+          )}
+
+          {meta.id === 'loveseat' && (
+            <button
+              type="button"
+              onClick={() => setAvatarPose(avatarPose === 'sofa' ? 'none' : 'sofa')}
+              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition sm:py-1.5 ${
+                avatarPose === 'sofa'
+                  ? 'border-cyan-400/55 bg-cyan-500/25 text-cyan-200 hover:bg-cyan-500/35'
+                  : 'border-violet-400/45 bg-violet-500/20 text-violet-100 hover:bg-violet-500/30'
+              }`}
+            >
+              <Sofa className="h-3.5 w-3.5" />
+              <span>{avatarPose === 'sofa' ? 'Levantarse del sofá' : 'Sentarse en sofá'}</span>
             </button>
           )}
 
@@ -209,6 +247,7 @@ export function InspectorModal() {
           )}
 
           {((meta.id === 'gaming-chair' && avatarPose === 'seated') ||
+            (meta.id === 'loveseat' && avatarPose === 'sofa') ||
             (meta.id === 'bed' && avatarPose === 'lying')) && (
             <button
               type="button"

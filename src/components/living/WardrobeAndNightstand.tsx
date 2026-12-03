@@ -15,15 +15,15 @@ interface CubbyItemSpec {
   colors: readonly string[];
 }
 
-// Stocked cubbies: dark suitcase at bottom, shoes, folded clothes, books & small objects on top
+// Stocked cubbies: negro suitcase at bottom, shoes, gris rata/plata/blanco folded clothes & decor
 const CUBBY_ITEMS: readonly CubbyItemSpec[] = [
-  { cubbyIndex: 0, type: 'luggage', colors: ['#3b1820', '#181a20'] },
-  { cubbyIndex: 1, type: 'shoes', colors: ['#181a20', '#272a34'] },
-  { cubbyIndex: 2, type: 'shoes', colors: ['#111318', '#1f232c'] },
-  { cubbyIndex: 3, type: 'folded-stack', colors: ['#1e293b', '#991b1b', '#334155', '#cbd5e1', '#1e222b'] },
-  { cubbyIndex: 4, type: 'tray', colors: ['#262932', '#991b1b'] },
-  { cubbyIndex: 5, type: 'folded-stack', colors: ['#eab308', '#ca8a04', '#d8dce3'] },
-  { cubbyIndex: 6, type: 'bottles', colors: ['#f1f5f9', '#38bdf8', '#1e293b'] },
+  { cubbyIndex: 0, type: 'luggage', colors: ['#4e525a', '#14161b'] },
+  { cubbyIndex: 1, type: 'shoes', colors: ['#14161b', '#5a5e66'] },
+  { cubbyIndex: 2, type: 'shoes', colors: ['#111318', '#b8bec9'] },
+  { cubbyIndex: 3, type: 'folded-stack', colors: ['#181a20', '#5a5e66', '#b8bec9', '#f1f3f6', '#2a2e36'] },
+  { cubbyIndex: 4, type: 'tray', colors: ['#52565e', '#181a20'] },
+  { cubbyIndex: 5, type: 'folded-stack', colors: ['#b8bec9', '#5a5e66', '#f4f5f8'] },
+  { cubbyIndex: 6, type: 'bottles', colors: ['#f4f5f8', '#b8bec9', '#181a20'] },
 ];
 
 const TWIG_SPECS: readonly {

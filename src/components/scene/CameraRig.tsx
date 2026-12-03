@@ -642,7 +642,7 @@ export function CameraRig() {
       rotateSpeed={0.72}
       zoomSpeed={0.85}
       minDistance={0.45}
-      maxDistance={8.5}
+      maxDistance={9.5}
       minPolarAngle={0.12}
       maxPolarAngle={Math.PI * 0.88}
       onStart={() => {

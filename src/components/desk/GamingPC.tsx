@@ -353,9 +353,9 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
     }
   });
 
-  // Fits cleanly inside ROOM_ZONES.gamingPc: X:[-2.27,-1.75], Y:[0.76,1.38], Z:[-2.02,-1.60]
+  // Fits cleanly inside ROOM_ZONES.gamingPc: X:[-2.55,-2.02], Y:[0.76,1.38], Z:[-1.50,-1.06]
   return (
-    <group position={[-2.01, DESK_TOP_Y, -1.81]}>
+    <group position={[-2.28, DESK_TOP_Y, -1.28]}>
       <group {...pc.bind}>
         {[
           [-0.1, -0.165],

@@ -152,6 +152,8 @@ export interface RoomState {
   bathroomMirrorLed: boolean;
   showerWater: boolean;
   faucetWater: boolean;
+  ceilingFanOn: boolean;
+  ceilingLampOn: boolean;
   avatarPose: AvatarPose;
   avatarCameraView: AvatarCameraView;
   selectedItem: InteractiveItemId | null;
@@ -204,6 +206,8 @@ const DEFAULT_STATE = {
   bathroomMirrorLed: true,
   showerWater: false,
   faucetWater: false,
+  ceilingFanOn: true,
+  ceilingLampOn: true,
   avatarPose: 'none' as AvatarPose,
   avatarCameraView: 'third-person' as AvatarCameraView,
   selectedItem: null as InteractiveItemId | null,

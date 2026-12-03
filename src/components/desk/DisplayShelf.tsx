@@ -11,9 +11,9 @@ export interface DisplayShelfProps {
 }
 
 const SHELF_RADIUS = 0.455;
-// Positioned cleanly in ROOM_ZONES.displayShelf: X:[1.90,2.33], Z:[2.18,2.63]
-// Corner hugs front-right corner [2.33, 0, 2.63] rotated -PI/2 so curved glass faces (-X, -Z) into room.
-const CORNER_X = 2.33;
+// Positioned cleanly in ROOM_ZONES.displayShelf: X:[2.20,2.63], Z:[2.18,2.63]
+// Corner hugs front-right corner [2.63, 0, 2.63] rotated -PI/2 so curved glass faces (-X, -Z) into room.
+const CORNER_X = 2.63;
 const CORNER_Z = 2.63;
 const FIGURE_ROTATION_Y = -Math.PI * 0.25;
 

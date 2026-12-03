@@ -178,11 +178,11 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
     };
 
     const leftWrist = toChairLocalClamped(
-      new THREE.Vector3(deskFrontEdgeX - 0.14, deskTopY + 0.046, deskFocusZ + 0.36),
+      new THREE.Vector3(deskFrontEdgeX - 0.14, deskTopY + 0.046, deskFocusZ + 0.12),
       leftShoulder,
     );
     const rightWrist = toChairLocalClamped(
-      new THREE.Vector3(deskFrontEdgeX - 0.13, deskTopY + 0.044, deskFocusZ),
+      new THREE.Vector3(deskFrontEdgeX - 0.13, deskTopY + 0.044, deskFocusZ - 0.28),
       rightShoulder,
     );
 
@@ -433,8 +433,137 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
 }
 
 /**
- * Articulated 3D gamer avatar supporting seated (at gaming desk/chair) and lying
- * (on platform bed) poses, with head/neck hidden in first-person camera mode.
+ * Relaxed sofa pose aligned to AVATAR_ANCHORS.sofa facing +Z toward the 80" OLED TV
+ * and PlayStation/Nintendo console collection.
+ */
+function SofaAvatar({ showHead }: { showHead: boolean }) {
+  const torsoBreathRef = useRef<THREE.Group>(null);
+  const headRef = useRef<THREE.Group>(null);
+
+  const seatPelvisY = AVATAR_ANCHORS.sofa.seatTopY + AVATAR_METRICS.pelvisRadius;
+
+  const poseCoords = useMemo(() => {
+    const hipY = seatPelvisY - 0.008;
+    const leftHip = new THREE.Vector3(0.1, hipY, -0.03);
+    const rightHip = new THREE.Vector3(-0.1, hipY, -0.03);
+    const leftKnee = new THREE.Vector3(0.135, seatPelvisY - 0.035, 0.36);
+    const rightKnee = new THREE.Vector3(-0.135, seatPelvisY - 0.035, 0.36);
+    const leftAnkle = new THREE.Vector3(0.145, AVATAR_METRICS.ankleHeight, 0.42);
+    const rightAnkle = new THREE.Vector3(-0.145, AVATAR_METRICS.ankleHeight, 0.42);
+
+    const thighFwd = new THREE.Vector3(0, 1, 0);
+    const calfFwd = new THREE.Vector3(0, 0.1, 1).normalize();
+
+    const leftShoulder = new THREE.Vector3(AVATAR_METRICS.shoulderOffsetX, seatPelvisY + 0.395, -0.085);
+    const rightShoulder = new THREE.Vector3(-AVATAR_METRICS.shoulderOffsetX, seatPelvisY + 0.395, -0.085);
+
+    // Hands resting naturally on lap / upper thighs
+    const leftWrist = new THREE.Vector3(0.205, seatPelvisY + 0.07, 0.23);
+    const rightWrist = new THREE.Vector3(-0.205, seatPelvisY + 0.07, 0.23);
+
+    const leftElbowPole = new THREE.Vector3(0.28, seatPelvisY + 0.14, 0.02);
+    const rightElbowPole = new THREE.Vector3(-0.28, seatPelvisY + 0.14, 0.02);
+
+    const armFwd = new THREE.Vector3(0, 1, 0.3).normalize();
+
+    return {
+      leftHip,
+      rightHip,
+      leftKnee,
+      rightKnee,
+      leftAnkle,
+      rightAnkle,
+      thighFwd,
+      calfFwd,
+      leftShoulder,
+      rightShoulder,
+      leftWrist,
+      rightWrist,
+      leftElbowPole,
+      rightElbowPole,
+      armFwd,
+    };
+  }, [seatPelvisY]);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+
+    if (torsoBreathRef.current) {
+      const breath = Math.sin(t * 1.45);
+      torsoBreathRef.current.scale.set(1 + breath * 0.008, 1, 1 + breath * 0.016);
+      torsoBreathRef.current.rotation.x = -0.1 + breath * 0.007;
+    }
+
+    if (headRef.current && showHead) {
+      headRef.current.rotation.y = Math.sin(t * 0.32) * 0.07;
+      headRef.current.rotation.x = 0.02 + Math.sin(t * 0.26 + 0.4) * 0.03;
+    }
+  });
+
+  return (
+    <group
+      name="gamer-avatar-sofa"
+      position={AVATAR_ANCHORS.sofa.origin}
+      rotation={[0, AVATAR_ANCHORS.sofa.facingRotationY, 0]}
+    >
+      {/* Pelvis & Torso seated comfortably back on loveseat cushion */}
+      <group position={[0, seatPelvisY, -0.05]}>
+        <group ref={torsoBreathRef} rotation={[-0.1, 0, 0]}>
+          <AvatarHoodieTorso showHead={showHead} />
+
+          {/* Articulated Head (hidden in 1st-person camera) */}
+          <group ref={headRef} position={[0, 0.575, 0.01]}>
+            <AvatarHead visible={showHead} />
+          </group>
+        </group>
+      </group>
+
+      {/* Relaxed arms resting near lap */}
+      <ArticulatedArm
+        side="left"
+        shoulder={poseCoords.leftShoulder}
+        wristTarget={poseCoords.leftWrist}
+        elbowPole={poseCoords.leftElbowPole}
+        upperForward={poseCoords.armFwd}
+        forearmForward={poseCoords.armFwd}
+        handPitch={0.18}
+        handRoll={0.35}
+      />
+      <ArticulatedArm
+        side="right"
+        shoulder={poseCoords.rightShoulder}
+        wristTarget={poseCoords.rightWrist}
+        elbowPole={poseCoords.rightElbowPole}
+        upperForward={poseCoords.armFwd}
+        forearmForward={poseCoords.armFwd}
+        handPitch={0.18}
+        handRoll={-0.35}
+      />
+
+      {/* Legs resting in front of loveseat with sneakers flat on rug/floor */}
+      <ArticulatedLeg
+        hip={poseCoords.leftHip}
+        knee={poseCoords.leftKnee}
+        ankle={poseCoords.leftAnkle}
+        thighForward={poseCoords.thighFwd}
+        calfForward={poseCoords.calfFwd}
+        footEuler={[0, 0.12, 0]}
+      />
+      <ArticulatedLeg
+        hip={poseCoords.rightHip}
+        knee={poseCoords.rightKnee}
+        ankle={poseCoords.rightAnkle}
+        thighForward={poseCoords.thighFwd}
+        calfForward={poseCoords.calfFwd}
+        footEuler={[0, -0.12, 0]}
+      />
+    </group>
+  );
+}
+
+/**
+ * Articulated 3D gamer avatar supporting seated (chair), sofa (loveseat), and lying
+ * (bed) poses, with head/neck hidden in first-person camera mode.
  */
 export function GamerAvatar({ pose: poseProp, cameraView: viewProp }: GamerAvatarProps) {
   const storePose = useRoomStore((s) => s.avatarPose);
@@ -451,6 +580,10 @@ export function GamerAvatar({ pose: poseProp, cameraView: viewProp }: GamerAvata
 
   if (pose === 'seated') {
     return <SeatedAvatar showHead={showHead} />;
+  }
+
+  if (pose === 'sofa') {
+    return <SofaAvatar showHead={showHead} />;
   }
 
   return <LyingAvatar showHead={showHead} />;

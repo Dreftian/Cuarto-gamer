@@ -24,8 +24,8 @@ function shiftHexHue(hex: string, hueShiftDeg: number): string {
 }
 
 /**
- * Baño en suite amplio dentro de ROOM_ZONES.bathroom (X:[-0.10, 2.60], Y:[0, 2.85], Z:[2.65, 5.95]):
- * - Puerta en ROOM_ZONES.bathroomDoorway con bisagra en [1.50, 0, 2.65] y apertura suave
+ * Baño en suite amplio dentro de ROOM_ZONES.bathroom (X:[-0.65, 2.35], Y:[0, 2.85], Z:[2.65, 6.05]):
+ * - Puerta en ROOM_ZONES.bathroomDoorway con bisagra izquierda en [-0.60, 0, 2.65] y apertura -1.50 rad
  * - Piso porcelanato pizarra oscuro, muros cerámicos grises y techo oscuro con focos + LED cian/violeta
  * - Lavabo amplio flotante, espejo LED retroiluminado, sanitario, regadera walk-in con banca y toallero mural
  */
@@ -53,13 +53,13 @@ export function BathroomZone() {
   const doorZone = ROOM_ZONES.bathroomDoorway;
   const showerZone = ROOM_ZONES.bathroomShower;
 
-  const minX = bounds.min[0]; // -0.50
+  const minX = bounds.min[0]; // -0.65
   const maxX = bounds.max[0]; // 2.35
   const maxY = bounds.max[1]; // 2.85
   const minZ = bounds.min[2]; // 2.65
-  const maxZ = bounds.max[2]; // 5.95
-  const width = bounds.size[0]; // 2.85
-  const depth = bounds.size[2]; // 3.30
+  const maxZ = bounds.max[2]; // 6.05
+  const width = bounds.size[0]; // 3.00
+  const depth = bounds.size[2]; // 3.40
   const wallT = 0.1;
 
   // Coordenadas dinámicas del nicho trasero centradas en la regadera
@@ -77,15 +77,15 @@ export function BathroomZone() {
   // Inicializar ángulo de puerta al montar para evitar animación brusca al cargar
   useEffect(() => {
     if (doorPivotRef.current) {
-      doorPivotRef.current.rotation.y = bathroomDoorOpen ? 1.48 : 0;
+      doorPivotRef.current.rotation.y = bathroomDoorOpen ? -1.5 : 0;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useFrame(({ clock }, delta) => {
     if (doorPivotRef.current) {
-      // Bisagra en [doorZone.max[0], 0, minZ]; +1.48 rad abre hacia adentro (+Z)
-      const targetRot = bathroomDoorOpen ? 1.48 : 0;
+      // Bisagra izquierda en [doorZone.min[0], 0, minZ]; -1.50 rad abre hacia adentro (+Z) contra pared izquierda
+      const targetRot = bathroomDoorOpen ? -1.5 : 0;
       doorPivotRef.current.rotation.y = THREE.MathUtils.damp(
         doorPivotRef.current.rotation.y,
         targetRot,
@@ -108,10 +108,10 @@ export function BathroomZone() {
   });
 
   const isDoorHighlighted = doorHit.isHovered || doorHit.isSelected;
-  const leafWidth = doorZone.size[0] - 0.03; // 0.80m para vano de 0.83m
+  const leafWidth = doorZone.size[0] - 0.03; // 0.82m para vano de 0.85m
   const leafHeight = 2.15;
   const leafThick = 0.042;
-  const handleOffsetX = -leafWidth / 2 + 0.08;
+  const handleOffsetX = leafWidth / 2 - 0.08;
   const spotlightColor = lightingPreset === 'warm-cozy' ? '#ffe0b8' : '#f4f7ff';
   const spotLeftX = minX + width * 0.25;
   const spotRightX = minX + width * 0.75;
@@ -362,14 +362,14 @@ export function BathroomZone() {
           <meshStandardMaterial color="#1c1f26" roughness={0.55} metalness={0.2} />
         </mesh>
 
-        {/* Hoja pivotante con bisagra exacta en [1.45, 0, 2.75] */}
+        {/* Hoja pivotante con bisagra izquierda exacta en [doorZone.min[0], 0, minZ] */}
         <group
           ref={doorPivotRef}
-          position={[doorZone.max[0], 0, minZ]}
+          position={[doorZone.min[0], 0, minZ]}
           {...doorHit.handlers}
         >
-          {/* Hoja principal */}
-          <mesh position={[-leafWidth / 2 - 0.015, leafHeight / 2 + 0.008, 0.024]} castShadow receiveShadow>
+          {/* Hoja principal extendiéndose hacia +X */}
+          <mesh position={[leafWidth / 2 + 0.015, leafHeight / 2 + 0.008, 0.024]} castShadow receiveShadow>
             <boxGeometry args={[leafWidth, leafHeight, leafThick]} />
             <meshStandardMaterial
               map={textures.woodDoor.map}
@@ -385,7 +385,7 @@ export function BathroomZone() {
           {[-1, 1].map((faceSign) => (
             <group
               key={faceSign}
-              position={[-leafWidth / 2 - 0.015, 0, 0.024 + faceSign * (leafThick / 2 + 0.002)]}
+              position={[leafWidth / 2 + 0.015, 0, 0.024 + faceSign * (leafThick / 2 + 0.002)]}
             >
               {[-0.25, -0.125, 0, 0.125, 0.25].map((gx, gIdx) => (
                 <mesh key={gIdx} position={[gx, 1.08, 0]}>
@@ -394,7 +394,7 @@ export function BathroomZone() {
                 </mesh>
               ))}
 
-              {/* Manija minimalista negro mate */}
+              {/* Manija minimalista negro mate en el borde derecho */}
               <group position={[handleOffsetX, 1.02, faceSign * 0.008]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
                   <cylinderGeometry args={[0.022, 0.022, 0.01, 20]} />
@@ -404,7 +404,7 @@ export function BathroomZone() {
                   <cylinderGeometry args={[0.009, 0.009, 0.04, 14]} />
                   <meshStandardMaterial color="#181a20" roughness={0.32} metalness={0.85} />
                 </mesh>
-                <mesh position={[0.048, 0, faceSign * 0.038]}>
+                <mesh position={[-0.048, 0, faceSign * 0.038]}>
                   <boxGeometry args={[0.105, 0.015, 0.013]} />
                   <meshStandardMaterial color="#232730" roughness={0.28} metalness={0.88} />
                 </mesh>

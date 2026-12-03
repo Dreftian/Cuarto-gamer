@@ -1,27 +1,27 @@
 # Cuarto Gamer 3D — DopeGamingSetup
 
-Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basado en `Cuarto.mp4`), con piso de madera oscura, iluminación neón atmosférica, **baño amplio en suite** totalmente funcional, **avatar interactivo** con poses en silla y cama (1ra y 3ra persona), **Modo Video** cinematográfico automático, selector de **Calidad Gráfica** (`Auto / Alta / Fluida`), inspector de objetos en 3D y controles responsivos para **escritorio, tablet y móvil**.
+Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** amplio y detallado (inspirado en `Cuarto.mp4`), con paleta refinada en blanco, negro, gris rata y gris plata, piso de madera oscura, iluminación neón atmosférica, **baño en suite amplio (`3.00m × 3.40m`)**, **avatar interactivo** con poses en silla, sofá y cama (1ra y 3ra persona), **Modo Video** cinematográfico automático, selector de **Calidad Gráfica** (`Auto / Alta / Fluida`), inspector de 32 objetos en 3D y controles responsivos para **escritorio, tablet y móvil**.
 
 ---
 
 ## Características Principales
 
-- **Dormitorio Gamer Fiel al Video (`4.70m × 5.30m × 2.85m`)**:
+- **Dormitorio Gamer Expandido (`5.30m × 5.30m × 2.85m`)**:
   - **Piso y Alfombra Central**: Duelas de madera oscura espresso/ébano satinada (`darkWoodFloor`) con alfombra gris texturizada rectangular en el centro de la habitación.
-  - **Pared Izquierda — Setup Gamer (`X = -2.35`, junto al clóset de la esquina trasera)**: Escritorio negro (`Z:[-2.05, 0.45]`) con cajonera blanca Alex de **4 cajones** (lata de Coca-Cola y audífonos encima), iluminación LED rojo/naranja bajo el escritorio, monitor curvo ultrawide de 34" (juego de carreras), monitor vertical de 24" (Discord), mini pantalla ultrawide inferior (arte cyberpunk), parlantes blancos, teclado mecánico 65%, mouse RGB, silla ergonómica **DOPEGAMINGSETUP** giratoria, panel geométrico 3D dorado detrás de los monitores, paneles triangulares **Nanoleaf 'M'** y **PC Gamer Panorámico** junto al clóset con 4 ventiladores RGB arcoíris y auto deportivo blanco a escala en la parte superior.
-  - **Pared del Fondo (`Z = -2.65`, izquierda a derecha)**: Clóset blanco apoyado al ras de la esquina trasera izquierda (`X = -2.35, Z = -2.65`) con puertas corredizas y columna derecha de repisas abiertas, mesa de noche blanca de **1 cajón** en nicho cian-púrpura con florero de ramas y libros, y **cama doble** orientada hacia el frente (`+Z`) bajo un panel oscuro con **3 tiras LED RGB escalonadas** (`cian`, `violeta`, `magenta`).
-  - **Pared Derecha (`X = +2.35`) y Pared Frente-Derecha (`Z = +2.65` frente a la cama)**: Cortinas largas gris oscuro de piso a techo junto a la cama, lengua de suegra en maceta, espejo alto de cuerpo completo y — directamente frente a los pies de la cama — la **TV OLED de 85"** sobre paneles acústicos hexagonales (gameplay FPS de *Champs Network*), mueble blanco de 3 cajones con consola PS5 + DualSense, lámparas cilíndricas ámbar y la vitrina curva de 5 niveles en la esquina frente-derecha (Dragón, Goku, Iron Man, Gundam y cajas Pop).
-  - **Techo Galaxia y Puertas Frontales**: Panel estrellado empotrado sobre el clóset y la silla gamer, continuación en 90° de las 3 tiras RGB sobre la cama, 4 focos empotrados y puertas desplazadas limpiamente en el frente izquierdo (`X:[-1.55, -0.65]`) y central-izquierdo hacia el baño (`X:[-0.45, 0.38]`) sin colisión con el escritorio ni la TV.
-- **Baño Amplio en Suite (`2.85m × 3.30m`, `X:[-0.50, 2.35], Z:[2.65, 5.95]`)**:
-  - Puerta independiente hacia el baño, pisos y paredes de loseta/pizarra procedural, lavamanos flotante amplio con llave interactiva (flujo de agua animado), espejo con aro LED retroiluminado, sanitario moderno, toallero con banca de madera y cabina walk-in de cristal templado con regadera de lluvia activa.
+  - **Pared Izquierda — Escritorio Pro Mad Catz / Rubius (`2.90m`, `Z:[-1.55, 1.35]`)**: Cubierta negro carbón con biseles rojo carmesí/gris plata/blanco, emblema luminoso **Mad Kat** de 3 garras, soporte K/Z de acero, cajonera blanca Alex de **4 cajones** (lata de Coca-Cola y audífonos encima), iluminación LED rojo/naranja inferior, monitor curvo ultrawide de 34" (juego de carreras), monitor vertical de 24" (Discord), mini pantalla ultrawide inferior (arte cyberpunk), parlantes blanco/gris plata, teclado mecánico 65%, mouse RGB, silla ergonómica **DOPEGAMINGSETUP**, panel geométrico 3D dorado detrás de los monitores, paneles **Nanoleaf 'M'** y **PC Gamer Panorámico** con auto deportivo blanco a escala, dejando `0.52m` de espacio libre antes del clóset esquinero.
+  - **Pared del Fondo (`Z = -2.65`, izquierda a derecha)**: Clóset blanco al ras de la esquina trasera izquierda (`X = -2.65, Z = -2.65`) con puertas corredizas y columna derecha de repisas abiertas, mesa de noche blanca de **1 cajón** en nicho cian-púrpura con florero de ramas y libros, y **cama de 2 plazas (`1.60m × 2.00m`)** en tonos gris rata, gris plata, blanco y negro bajo un panel oscuro con **3 tiras LED RGB escalonadas** (`cian`, `violeta`, `magenta`).
+  - **Pared Derecha (`X = +2.65`), Sofá Pareja y Pared Frente-Derecha (`Z = +2.65`)**: Cortinas largas gris rata de piso a techo junto a la cama, lengua de suegra en maceta, espejo alto, **mini sofá tipo pareja (*loveseat*)** tapizado en gris rata/plata frente al televisor y — directamente frente a la cama y al sofá — la **TV OLED de 80" (`1.76m × 1.02m`)** sobre paneles acústicos hexagonales, vitrina curva de 5 niveles (Dragón, Goku, Iron Man, Gundam y cajas Pop) y mueble extendido de `1.76m` con lámparas ámbar y colección completa de consolas (**PS5, DualSense, PS4, PS3, PS2, PS1 y Nintendo Switch**).
+  - **Techo Galaxia, Ventilador con Lámpara y Puertas sin Colisión**: Panel estrellado empotrado sobre el clóset y la silla, continuación en 90° de las 3 tiras RGB sobre la cama, **ventilador de techo de 5 aspas con lámpara LED central**, 4 focos empotrados y puertas con **bisagra izquierda** (`doorway` `X:[-1.75, -0.85]`, `bathroomDoorway` `X:[-0.60, 0.25]`) que abren hacia paredes despejadas sin estorbar el escritorio ni el baño.
+- **Baño Amplio en Suite (`3.00m × 3.40m`, `X:[-0.65, 2.35], Z:[2.65, 6.05]`)**:
+  - Puerta con apertura limpia contra pared lateral vacía, pisos y paredes de loseta/pizarra procedural, lavamanos flotante amplio más allá del giro de puerta (flujo de agua animado), espejo con aro LED retroiluminado, sanitario moderno, toallero con banca de madera y cabina walk-in de cristal templado con regadera de lluvia activa.
 - **Modo Video Automático (`R`)**:
   - Recorrido cinematográfico continuo por las 11 zonas principales del dormitorio y baño con apertura automática de puertas, controles de Pausa/Reanudar y Reiniciar, e indicador en pantalla de la zona filmada.
-- **Avatar Interactivo (`Sentarse en silla` / `Echarse en cama`)**:
-  - Personaje 3D articulado que se sienta frente al setup gamer o se recuesta en la cama mirando hacia el cuarto, con cambio instantáneo entre vista en **3ra Persona** y **1ra Persona** (con giro libre mediante arrastre).
+- **Avatar Interactivo (`Sentarse en silla` / `Sentarse en sofá` / `Echarse en cama`)**:
+  - Personaje 3D articulado que se sienta frente al setup gamer, se relaja en el mini sofá pareja frente a la TV de 80" o se recuesta en la cama de 2 plazas, con cambio instantáneo entre vista en **3ra Persona** y **1ra Persona** (`V`).
 - **Motor Visual, Calidad Gráfica y Texturas Procedurales**:
-  - Selector **Calidad Gráfica (`Auto / Alta / Fluida`)** que adapta resolución (`dpr`), sombras de contacto, reflejos y postprocesado (**Bloom** selectivo, **Vignette**, **ACES Filmic**) tanto en PC como en dispositivos móviles, usando texturas Canvas2D generadas 100% en código sin imágenes externas.
+  - Selector **Calidad Gráfica (`Auto / Alta / Fluida`)** que adapta resolución (`dpr`), sombras de contacto, reflejos y postprocesado (**Bloom** selectivo, **Vignette**, **ACES Filmic**) en PC y móvil, usando texturas Canvas2D generadas 100% en código sin imágenes externas.
 - **Interfaz 100% en Español (Latinoamérica) y Responsiva**:
-  - Barra inferior deslizable de vistas rápidas, hoja inferior (*bottom sheet*) en móvil/tablet, panel lateral en escritorio, inspector interactivo al hacer clic sobre 29 elementos de la habitación y D-pad táctil virtual en **Modo Caminar**.
+  - Barra superior compacta sin recortes (`1280×800` a `1440×900+` y móvil `390×844`), barra inferior deslizable de vistas rápidas, hoja inferior (*bottom sheet*) en móvil/tablet, inspector interactivo sobre 32 elementos y D-pad táctil virtual en **Modo Caminar**.
 
 ---
 
@@ -30,7 +30,7 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
 - **React 19** + **TypeScript**
 - **Three.js** + **@react-three/fiber** + **@react-three/drei**
 - **@react-three/postprocessing** + **postprocessing**
-- **Zustand** (gestión de estado global de iluminación, calidad gráfica, Modo Video, baño, poses y cámara)
+- **Zustand** (gestión de estado global de iluminación, calidad gráfica, Modo Video, ventilador/lámpara, baño, poses y cámara)
 - **Tailwind CSS v4** + **Lucide React**
 - **Vite 6**
 
@@ -48,17 +48,17 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
     ├── index.css                  # Estilos base y Tailwind CSS v4
     ├── main.tsx                   # Punto de entrada React
     ├── types/
-    │   └── room.ts                # Dimensiones, zonas sin solapamiento, cámaras, keyframes de video y 29 ítems
+    │   └── room.ts                # Dimensiones 5.30×5.30m, zonas sin solapamiento, cámaras, video y 32 ítems
     ├── state/
-    │   └── roomStore.ts           # Store Zustand (presets de luz, calidad gráfica, Modo Video, baño y poses)
+    │   └── roomStore.ts           # Store Zustand (presets de luz, calidad, Modo Video, ventilador, baño y poses)
     ├── textures/
     │   └── proceduralTextures.ts  # Generadores CanvasTexture (madera oscura, pantallas, losetas, alfombra, etc.)
     └── components/
-        ├── avatar/                # Personaje 3D articulado (GamerAvatar, AvatarBodyParts)
+        ├── avatar/                # Personaje 3D articulado (GamerAvatar, AvatarBodyParts, avatarMath)
         ├── bathroom/              # Baño amplio en suite (BathroomZone, BathroomFixtures)
-        ├── desk/                  # Escritorio 4 cajones, monitores, PC RGB, silla y vitrina coleccionable
-        ├── living/                # Cama, clóset, mesa de noche, mueble de TV, PS5 y planta
-        ├── room/                  # Cascarón arquitectónico, techo galaxia, cortinas, puertas y Nanoleaf 'M'
+        ├── desk/                  # Escritorio Mad Catz 2.90m, monitores, PC RGB, silla y vitrina
+        ├── living/                # Cama 2 plazas, clóset, mesa de noche, TV 80", PS1-5 + Nintendo, Loveseat y planta
+        ├── room/                  # Cascarón, techo galaxia, ventilador con lámpara, cortinas, puertas y Nanoleaf 'M'
         ├── scene/                 # Escena R3F (GamerRoomScene) y controlador de cámara/video (CameraRig)
         └── ui/                    # HUD responsivo, InspectorModal y controles táctiles (MobileControls)
 ```
@@ -71,10 +71,10 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
 | :--- | :--- |
 | **Clic / Toque en objeto** | Abre el inspector del elemento con especificaciones y controles rápidos |
 | **Arrastrar / Rueda / Pellizco** | Orbitar y hacer zoom alrededor de la habitación (`Modo Órbita`) |
-| **`1` – `9`** | Cambiar entre las 9 vistas de cámara (`Entrada Video`, `Setup Gamer`, `PC Panorámico`, `TV y PS5`, `Cama y Clóset`, `Vitrina`, `Techo Galaxia`, `Baño en Suite`, `Vista Libre`) |
+| **`1` – `9`** | Cambiar entre las 9 vistas de cámara (`Entrada Video`, `Setup Gamer`, `PC Panorámico`, `TV 80" y Consolas`, `Cama y Clóset`, `Vitrina`, `Techo y Ventilador`, `Baño en Suite`, `Vista Libre`) |
 | **`R`** | Iniciar / salir de **Modo Video** (tour cinematográfico automático) |
 | **`F`** | Activar / desactivar **Modo Caminar** (`WASD` o flechas en PC; D-pad virtual en móvil) |
-| **`V`** | Alternar entre **3ra Persona** y **1ra Persona** cuando el avatar está sentado o acostado |
+| **`V`** | Alternar entre **3ra Persona** y **1ra Persona** cuando el avatar está en silla, sofá o cama |
 | **`N`** | Cambiar patrón / estado de los paneles **Nanoleaf 'M'** |
 | **`O`** | Abrir / cerrar la **puerta principal** |
 | **`L`** | Encender / apagar las **lámparas ámbar** |
@@ -88,7 +88,7 @@ Recreación 3D interactiva en tiempo real de un **Cuarto Gamer** completo (basad
 ## Instalación y Uso Local
 
 ### Requisitos previos
-- **Node.js** `>= 20` (probado con Node `v24.20.0`) y **npm**.
+- **Node.js** `>= 20` (probado con Node `v24.20.0` / `v25.5.0`) y **npm**.
 
 ### Comandos
 

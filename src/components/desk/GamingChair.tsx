@@ -101,7 +101,7 @@ export function GamingChair({ swiveled: swiveledProp }: GamingChairProps) {
               position={[0, 0.097, 0.16]}
               rotation={[0.15, 0, 0]}
             >
-              <meshStandardMaterial color="#d4d8e0" roughness={0.35} metalness={0.4} />
+              <meshStandardMaterial color="#cbd1db" roughness={0.28} metalness={0.58} />
             </RoundedBox>
             <mesh position={[0, 0.046, 0.275]}>
               <cylinderGeometry args={[0.008, 0.008, 0.038, 8]} />
@@ -173,7 +173,7 @@ export function GamingChair({ swiveled: swiveledProp }: GamingChairProps) {
               <meshStandardMaterial color="#1b1d24" roughness={0.4} metalness={0.6} />
             </RoundedBox>
             <RoundedBox args={[0.034, 0.21, 0.044]} radius={0.01} smoothness={1} position={[0, 0.02, 0]}>
-              <meshStandardMaterial color="#1b1d24" roughness={0.45} metalness={0.45} />
+              <meshStandardMaterial color="#cbd1db" roughness={0.3} metalness={0.62} />
             </RoundedBox>
             <RoundedBox
               args={[0.082, 0.03, 0.24]}

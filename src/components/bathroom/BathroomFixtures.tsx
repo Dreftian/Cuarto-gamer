@@ -869,9 +869,9 @@ export function BathroomTowelBench() {
   const rightWallX = bathroomZone.max[0]; // 2.35
   const minZ = bathroomZone.min[2]; // 2.65
   const benchX = rightWallX - 0.19; // 2.16
-  const benchZ = minZ + 0.92; // 3.57
+  const benchZ = minZ + 0.825; // 3.475 (Z:[3.035, 3.915])
   const matX = rightWallX - 0.68; // 1.67
-  const matZ = minZ + 1.03; // 3.68
+  const matZ = minZ + 0.92; // 3.57
 
   return (
     <group name="bathroom-towel-rack-and-bench">

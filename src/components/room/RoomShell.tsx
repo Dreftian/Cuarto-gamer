@@ -8,18 +8,18 @@ import { getRoomTextures } from '../../textures/proceduralTextures';
 export interface RoomShellProps {
   /** Activa espejo con MeshReflectorMaterial en escritorio (automáticamente desactivado en móvil/táctil). */
   reflectiveMirror?: boolean;
-  /** Compatibilidad retroactiva (el piso de madera oscura usa meshPhysicalMaterial para máximo rendimiento). */
+  /** Compatibilidad retroactiva. */
   reflectiveFloor?: boolean;
 }
 
 /**
- * Envolvente arquitectónica principal V5 del dormitorio gamer:
+ * Envolvente arquitectónica principal V6 (5.30m × 5.30m × 2.85m):
  * - Piso de duelas de madera oscura (textures.darkWoodFloor) con acabado satinado rápido en GPU
  * - Alfombra gris acanalada central (ROOM_ZONES.rug)
- * - Pared izquierda (X=-2.35): azul cobalto en zona setup (Z:[-2.07,0.55]) + carbón en esquina clóset y frente
- * - Pared trasera (Z=-2.65): carbón detrás del clóset y neutro claro detrás de buró y cama
- * - Pared derecha (X=+2.35): carbón + espejo de cuerpo completo (ROOM_ZONES.mirror)
- * - Pared frontal (Z=+2.65): vanos reales para puerta principal (X:[-1.55,-0.65]), puerta de baño (X:[-0.45,0.38]) y pared TV frente-derecha
+ * - Paleta gris rata, gris oscuro, negro, blanco y gris plata en paredes, zócalos y espejo
+ * - Pared izquierda (X=-2.65): azul cobalto en zona escritorio (Z:[-2.07,1.45]) y gris oscuro/rata en el resto
+ * - Pared trasera (Z=-2.65): gris oscuro detrás del clóset y neutro claro detrás de buró y cama de 2 plazas
+ * - Pared frontal (Z=+2.65): vanos reales para puerta principal (X:[-1.75,-0.85]), puerta de baño (X:[-0.60,0.25]) y TV 80"
  */
 export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
   const textures = useMemo(() => getRoomTextures(), []);
@@ -50,7 +50,7 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
   const leftOuterX = xMin - wallThickness;
   const rightOuterX = xMax + wallThickness;
 
-  // Segmentos de pared frontal alrededor de doorway X:[-1.55,-0.65] y bathroomDoorway X:[-0.45,0.38]
+  // Segmentos de pared frontal alrededor de doorway X:[-1.75,-0.85] y bathroomDoorway X:[-0.60,0.25]
   const frontLeftSpanW = doorZone.min[0] - leftOuterX;
   const frontLeftSpanX = (leftOuterX + doorZone.min[0]) / 2;
   const frontCenterPierW = bathDoorZone.min[0] - doorZone.max[0];
@@ -58,9 +58,9 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
   const frontRightSpanW = rightOuterX - bathDoorZone.max[0];
   const frontRightSpanX = (bathDoorZone.max[0] + rightOuterX) / 2;
 
-  // Pared izquierda V5: azul en zona setup (Z:[-2.07, 0.55]), carbón detrás de clóset ([-2.65, -2.07]) y frente ([0.55, 2.65])
+  // Pared izquierda V6: azul en zona setup (Z:[-2.07, 1.45]), gris rata oscuro detrás de clóset y frente
   const blueMinZ = -2.07;
-  const blueMaxZ = 0.55;
+  const blueMaxZ = 1.45;
   const leftBackDepth = blueMinZ - zMin;
   const leftBackCenterZ = (zMin + blueMinZ) / 2;
   const leftBlueDepth = blueMaxZ - blueMinZ;
@@ -68,8 +68,8 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
   const leftFrontDepth = zMax - blueMaxZ;
   const leftFrontCenterZ = (blueMaxZ + zMax) / 2;
 
-  // Pared trasera V5: carbón detrás de clóset [-2.35, -1.03] y neutro claro detrás de buró/cama [-1.03, 2.35]
-  const backSplitX = -1.03;
+  // Pared trasera V6: gris rata oscuro detrás de clóset [-2.65, -1.33] y neutro claro [-1.33, 2.65]
+  const backSplitX = -1.33;
   const backLeftW = backSplitX - leftOuterX;
   const backLeftX = (leftOuterX + backSplitX) / 2;
   const backRightW = rightOuterX - backSplitX;
@@ -98,7 +98,7 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         />
       </mesh>
 
-      {/* Pasillo / vestíbulo exterior de entrada (ROOM_ZONES.hallway: X[-1.65,-0.50], Z[2.65,4.15]) */}
+      {/* Pasillo / vestíbulo exterior de entrada (ROOM_ZONES.hallway: X[-1.85,-0.75], Z[2.65,4.15]) */}
       <group name="entrance-hallway">
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
@@ -116,7 +116,7 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
             metalness={0.06}
           />
         </mesh>
-        {/* Pared izquierda del pasillo (X < -1.65) */}
+        {/* Pared izquierda del pasillo */}
         <mesh
           position={[
             hallwayZone.min[0] - 0.04,
@@ -126,34 +126,29 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
           receiveShadow
         >
           <boxGeometry args={[0.08, height, hallwayZone.size[2] - wallThickness]} />
-          <meshStandardMaterial color="#181a22" roughness={0.86} />
+          <meshStandardMaterial color="#252830" roughness={0.86} />
         </mesh>
-        {/* Pared divisoria derecha del pasillo en lado pasillo (X[-0.58, -0.50], sin invadir bathroom X>=-0.50) */}
+        {/* Pared derecha del pasillo (X=-0.75..-0.67, libre respecto a bathroom X>=-0.65) */}
         <mesh
           position={[
-            hallwayZone.max[0] - 0.04,
+            hallwayZone.max[0] + 0.04,
             height / 2,
             (zMax + wallThickness + hallwayZone.max[2]) / 2,
           ]}
           receiveShadow
         >
           <boxGeometry args={[0.08, height, hallwayZone.size[2] - wallThickness]} />
-          <meshStandardMaterial color="#181a22" roughness={0.86} />
+          <meshStandardMaterial color="#252830" roughness={0.86} />
         </mesh>
         {/* Pared trasera del pasillo */}
-        <mesh
-          position={[hallwayZone.center[0] - 0.04, height / 2, hallwayZone.max[2] + 0.04]}
-          receiveShadow
-        >
-          <boxGeometry args={[hallwayZone.size[0] + 0.08, height, 0.08]} />
-          <meshStandardMaterial color="#161820" roughness={0.88} />
+        <mesh position={[hallwayZone.center[0], height / 2, hallwayZone.max[2] + 0.04]} receiveShadow>
+          <boxGeometry args={[hallwayZone.size[0] + 0.16, height, 0.08]} />
+          <meshStandardMaterial color="#22252c" roughness={0.88} />
         </mesh>
         {/* Techo del pasillo */}
-        <mesh
-          position={[hallwayZone.center[0] - 0.04, height + 0.05, (zMax + hallwayZone.max[2]) / 2]}
-        >
-          <boxGeometry args={[hallwayZone.size[0] + 0.08, 0.1, hallwayZone.size[2]]} />
-          <meshStandardMaterial color="#14161c" roughness={0.88} />
+        <mesh position={[hallwayZone.center[0], height + 0.05, (zMax + hallwayZone.max[2]) / 2]}>
+          <boxGeometry args={[hallwayZone.size[0] + 0.16, 0.1, hallwayZone.size[2]]} />
+          <meshStandardMaterial color="#181a20" roughness={0.88} />
         </mesh>
         {/* Luminaria sutil de pasillo */}
         <mesh position={[hallwayZone.center[0], height - 0.004, zMax + 0.65]}>
@@ -169,7 +164,7 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         />
       </group>
 
-      {/* Alfombra gris acanalada central (entre cama y silla gamer) */}
+      {/* Alfombra gris acanalada central */}
       <group position={rugZone.center} name="area-rug">
         <mesh receiveShadow>
           <boxGeometry args={[rugZone.size[0], rugZone.size[1], rugZone.size[2]]} />
@@ -187,18 +182,18 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
           <boxGeometry
             args={[rugZone.size[0] + 0.014, rugZone.size[1] * 0.72, rugZone.size[2] + 0.014]}
           />
-          <meshStandardMaterial color="#32353d" roughness={0.95} />
+          <meshStandardMaterial color="#3c4048" roughness={0.95} />
         </mesh>
       </group>
 
-      {/* PARED IZQUIERDA (X = -2.35): carbón detrás de clóset, azul cobalto en setup (Z:[-2.07,0.55]), carbón adelante */}
+      {/* PARED IZQUIERDA (X = -2.65): gris oscuro en esquina clóset, azul cobalto en setup (Z:[-2.07,1.45]), gris rata adelante */}
       <mesh
         position={[xMin - wallThickness / 2, height / 2, leftBackCenterZ]}
         receiveShadow
         name="left-wall-wardrobe-corner"
       >
         <boxGeometry args={[wallThickness, height, leftBackDepth]} />
-        <meshStandardMaterial color="#181a22" roughness={0.86} metalness={0.04} />
+        <meshStandardMaterial color="#23262e" roughness={0.86} metalness={0.04} />
       </mesh>
       <mesh
         position={[xMin - wallThickness / 2, height / 2, leftBlueCenterZ]}
@@ -214,17 +209,17 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         name="left-wall-charcoal"
       >
         <boxGeometry args={[wallThickness, height, leftFrontDepth]} />
-        <meshStandardMaterial color="#181a22" roughness={0.86} metalness={0.04} />
+        <meshStandardMaterial color="#252830" roughness={0.86} metalness={0.04} />
       </mesh>
 
-      {/* PARED TRASERA (Z = -2.65): carbón detrás de clóset y neutro claro detrás de buró/cama */}
+      {/* PARED TRASERA (Z = -2.65): gris oscuro detrás del clóset y neutro claro detrás de buró y cama */}
       <mesh
         position={[backLeftX, height / 2, zMin - wallThickness / 2]}
         receiveShadow
         name="back-wall-wardrobe"
       >
         <boxGeometry args={[backLeftW, height, wallThickness]} />
-        <meshStandardMaterial color="#1a1c24" roughness={0.86} />
+        <meshStandardMaterial color="#22252c" roughness={0.86} />
       </mesh>
       <mesh
         position={[backRightX, height / 2, zMin - wallThickness / 2]}
@@ -235,20 +230,20 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         <meshStandardMaterial color="#cfd5e2" roughness={0.86} metalness={0.02} />
       </mesh>
 
-      {/* PARED DERECHA (X = +2.35): carbón oscuro zona cortinas/planta/espejo */}
+      {/* PARED DERECHA (X = +2.65): gris rata oscuro */}
       <mesh
         position={[xMax + wallThickness / 2, height / 2, 0]}
         receiveShadow
         name="right-wall"
       >
         <boxGeometry args={[wallThickness, height, depth]} />
-        <meshStandardMaterial color="#171920" roughness={0.86} metalness={0.05} />
+        <meshStandardMaterial color="#23262e" roughness={0.86} metalness={0.05} />
       </mesh>
 
-      {/* PARED FRONTAL (Z = +2.65): 5 segmentos que enmarcan puerta principal, puerta de baño y pared TV frente-derecha */}
+      {/* PARED FRONTAL (Z = +2.65): 5 segmentos que enmarcan puerta principal, puerta de baño y pared TV 80" */}
       <mesh position={[frontLeftSpanX, height / 2, frontWallZ]} receiveShadow name="front-wall-left">
         <boxGeometry args={[frontLeftSpanW, height, wallThickness]} />
-        <meshStandardMaterial color="#1a1c24" roughness={0.86} />
+        <meshStandardMaterial color="#252830" roughness={0.86} />
       </mesh>
       <mesh
         position={[doorZone.center[0], (height + doorZone.max[1]) / 2, frontWallZ]}
@@ -256,7 +251,7 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         name="front-wall-main-lintel"
       >
         <boxGeometry args={[doorZone.size[0], height - doorZone.max[1], wallThickness]} />
-        <meshStandardMaterial color="#1a1c24" roughness={0.86} />
+        <meshStandardMaterial color="#252830" roughness={0.86} />
       </mesh>
       <mesh
         position={[frontCenterPierX, height / 2, frontWallZ]}
@@ -264,7 +259,7 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         name="front-wall-center-pier"
       >
         <boxGeometry args={[frontCenterPierW, height, wallThickness]} />
-        <meshStandardMaterial color="#1a1c24" roughness={0.86} />
+        <meshStandardMaterial color="#252830" roughness={0.86} />
       </mesh>
       <mesh
         position={[bathDoorZone.center[0], (height + bathDoorZone.max[1]) / 2, frontWallZ]}
@@ -272,36 +267,36 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         name="front-wall-bath-lintel"
       >
         <boxGeometry args={[bathDoorZone.size[0], height - bathDoorZone.max[1], wallThickness]} />
-        <meshStandardMaterial color="#1a1c24" roughness={0.86} />
+        <meshStandardMaterial color="#252830" roughness={0.86} />
       </mesh>
       <mesh position={[frontRightSpanX, height / 2, frontWallZ]} receiveShadow name="front-wall-right">
         <boxGeometry args={[frontRightSpanW, height, wallThickness]} />
-        <meshStandardMaterial color="#1a1c24" roughness={0.86} />
+        <meshStandardMaterial color="#252830" roughness={0.86} />
       </mesh>
 
-      {/* Zócalos negro mate */}
+      {/* Zócalos gris plata satinado */}
       <mesh position={[xMin + 0.006, 0.038, 0]} receiveShadow>
         <boxGeometry args={[0.012, 0.076, depth]} />
-        <meshStandardMaterial color="#0d0e12" roughness={0.7} />
+        <meshStandardMaterial color="#9aa3b2" roughness={0.45} metalness={0.35} />
       </mesh>
       <mesh position={[xMax - 0.006, 0.038, 0]} receiveShadow>
         <boxGeometry args={[0.012, 0.076, depth]} />
-        <meshStandardMaterial color="#0d0e12" roughness={0.7} />
+        <meshStandardMaterial color="#9aa3b2" roughness={0.45} metalness={0.35} />
       </mesh>
       <mesh position={[(xMin + doorZone.min[0]) / 2, 0.038, zMax - 0.006]} receiveShadow>
         <boxGeometry args={[doorZone.min[0] - xMin, 0.076, 0.012]} />
-        <meshStandardMaterial color="#0d0e12" roughness={0.7} />
+        <meshStandardMaterial color="#9aa3b2" roughness={0.45} metalness={0.35} />
       </mesh>
       <mesh position={[frontCenterPierX, 0.038, zMax - 0.006]} receiveShadow>
         <boxGeometry args={[frontCenterPierW, 0.076, 0.012]} />
-        <meshStandardMaterial color="#0d0e12" roughness={0.7} />
+        <meshStandardMaterial color="#9aa3b2" roughness={0.45} metalness={0.35} />
       </mesh>
       <mesh position={[(bathDoorZone.max[0] + xMax) / 2, 0.038, zMax - 0.006]} receiveShadow>
         <boxGeometry args={[xMax - bathDoorZone.max[0], 0.076, 0.012]} />
-        <meshStandardMaterial color="#0d0e12" roughness={0.7} />
+        <meshStandardMaterial color="#9aa3b2" roughness={0.45} metalness={0.35} />
       </mesh>
 
-      {/* ESPEJO DE CUERPO COMPLETO en pared derecha (ROOM_ZONES.mirror Z:[1.05,2.05]) */}
+      {/* ESPEJO DE CUERPO COMPLETO en pared derecha con marco metálico gris plata */}
       <group
         position={[mirrorZone.max[0] - 0.012, mirrorZone.center[1], mirrorZone.center[2]]}
         name="frameless-mirror"
@@ -323,9 +318,9 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
         <mesh position={[0.007, 0, 0]}>
           <boxGeometry args={[0.012, mirrorZone.size[1], mirrorZone.size[2]]} />
           <meshStandardMaterial
-            color={isMirrorHighlighted ? '#38bdf8' : '#1b1e26'}
+            color={isMirrorHighlighted ? '#38bdf8' : '#2b303a'}
             metalness={0.85}
-            roughness={0.32}
+            roughness={0.3}
           />
         </mesh>
 
@@ -350,9 +345,9 @@ export function RoomShell({ reflectiveMirror = true }: RoomShellProps) {
           <mesh key={idx} position={trim.pos}>
             <boxGeometry args={trim.args} />
             <meshStandardMaterial
-              color={isMirrorHighlighted ? '#38bdf8' : '#14171f'}
-              metalness={0.88}
-              roughness={0.28}
+              color={isMirrorHighlighted ? '#38bdf8' : '#b8c0ce'}
+              metalness={0.86}
+              roughness={0.24}
             />
           </mesh>
         ))}
