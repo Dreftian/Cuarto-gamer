@@ -16,11 +16,16 @@ export function Loveseat({ castShadow = true, receiveShadow = true }: LoveseatPr
   const { isHovered, isSelected, handlers } = useLivingInteraction({ itemId: 'loveseat' });
 
   const bounds = ROOM_ZONES.loveseat;
-  const centerX = bounds.center[0]; // 1.30 (aligned with AVATAR_ANCHORS.sofa)
+  const centerX = bounds.center[0]; // 0.94 (centered in front of 98" TV & AVATAR_ANCHORS.sofa)
   const centerZ = bounds.center[2]; // 0.96
-  const widthX = bounds.size[0]; // 1.44
+  const widthX = bounds.size[0]; // 1.56
   const depthZ = bounds.size[2]; // 0.76
   const seatTopY = AVATAR_ANCHORS.sofa.seatTopY; // 0.42
+
+  const innerWidth = widthX - 0.28; // 1.28 between armrests
+  const cushionWidth = innerWidth / 2 - 0.015; // ~0.625
+  const cushionOffsetX = cushionWidth / 2 + 0.01;
+  const pillowOffsetX = widthX / 2 - 0.25; // ~0.53
 
   const highlightEmissive = isHovered || isSelected ? '#312e81' : '#000000';
   const highlightInt = isSelected ? 0.14 : isHovered ? 0.08 : 0;
@@ -64,10 +69,10 @@ export function Loveseat({ castShadow = true, receiveShadow = true }: LoveseatPr
       </mesh>
 
       {/* Twin plush gris rata seat cushions (top surface at Y = seatTopY = 0.42) */}
-      {[-0.295, 0.295].map((cx, idx) => (
+      {[-cushionOffsetX, cushionOffsetX].map((cx, idx) => (
         <RoundedBox
           key={idx}
-          args={[0.57, 0.14, depthZ - 0.16]}
+          args={[cushionWidth, 0.14, depthZ - 0.16]}
           radius={0.036}
           smoothness={2}
           position={[cx, seatTopY - 0.07, 0.03]}
@@ -101,10 +106,10 @@ export function Loveseat({ castShadow = true, receiveShadow = true }: LoveseatPr
       </RoundedBox>
 
       {/* Twin plush backrest cushions facing +Z */}
-      {[-0.295, 0.295].map((cx, idx) => (
+      {[-cushionOffsetX, cushionOffsetX].map((cx, idx) => (
         <RoundedBox
           key={idx}
-          args={[0.56, 0.38, 0.14]}
+          args={[cushionWidth - 0.01, 0.38, 0.14]}
           radius={0.04}
           smoothness={2}
           position={[cx, 0.58, -depthZ / 2 + 0.18]}
@@ -140,7 +145,7 @@ export function Loveseat({ castShadow = true, receiveShadow = true }: LoveseatPr
         args={[0.24, 0.22, 0.09]}
         radius={0.032}
         smoothness={2}
-        position={[-0.47, 0.52, -0.06]}
+        position={[-pillowOffsetX, 0.52, -0.06]}
         rotation={[-0.22, 0.38, -0.1]}
       >
         <meshStandardMaterial color="#16181d" roughness={0.82} />
@@ -149,7 +154,7 @@ export function Loveseat({ castShadow = true, receiveShadow = true }: LoveseatPr
         args={[0.22, 0.2, 0.085]}
         radius={0.03}
         smoothness={2}
-        position={[0.47, 0.51, -0.06]}
+        position={[pillowOffsetX, 0.51, -0.06]}
         rotation={[-0.22, -0.38, 0.1]}
       >
         <meshStandardMaterial color="#f1f3f6" roughness={0.8} />

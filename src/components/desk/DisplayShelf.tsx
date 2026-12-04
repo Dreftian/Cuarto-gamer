@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { useRoomStore } from '../../state/roomStore';
+import { ROOM_ZONES } from '../../types/room';
 import { setShiftedHsl, useDeskItemHandlers } from './deskInteraction';
 
 export interface DisplayShelfProps {
@@ -11,10 +12,10 @@ export interface DisplayShelfProps {
 }
 
 const SHELF_RADIUS = 0.455;
-// Positioned cleanly in ROOM_ZONES.displayShelf: X:[2.20,2.63], Z:[2.18,2.63]
-// Corner hugs front-right corner [2.63, 0, 2.63] rotated -PI/2 so curved glass faces (-X, -Z) into room.
-const CORNER_X = 2.63;
-const CORNER_Z = 2.63;
+// Dynamic corner from ROOM_ZONES.displayShelf: X:[2.40,2.83], Z:[2.18,2.63]
+// Corner hugs front-right corner [2.83, 0, 2.63] rotated -PI/2 so curved glass faces (-X, -Z) into room.
+const CORNER_X = ROOM_ZONES.displayShelf.max[0];
+const CORNER_Z = ROOM_ZONES.displayShelf.max[2];
 const FIGURE_ROTATION_Y = -Math.PI * 0.25;
 
 function createQuarterRoundSlab(radius: number, thickness: number): THREE.ExtrudeGeometry {

@@ -58,16 +58,20 @@ export function WardrobeAndNightstand({
   const wBounds = ROOM_ZONES.wardrobe;
   const nBounds = ROOM_ZONES.nightstand;
 
+  // Ribbed cylindrical-tapered dark vase
   const vaseGeometry = useMemo(() => {
     const pts = [
       new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.042, 0.0),
-      new THREE.Vector2(0.046, 0.04),
-      new THREE.Vector2(0.044, 0.11),
+      new THREE.Vector2(0.044, 0.0),
+      new THREE.Vector2(0.048, 0.025),
+      new THREE.Vector2(0.045, 0.05),
+      new THREE.Vector2(0.048, 0.075),
+      new THREE.Vector2(0.044, 0.1),
+      new THREE.Vector2(0.038, 0.125),
       new THREE.Vector2(0.03, 0.155),
       new THREE.Vector2(0.024, 0.185),
-      new THREE.Vector2(0.027, 0.195),
-      new THREE.Vector2(0.021, 0.195),
+      new THREE.Vector2(0.028, 0.198),
+      new THREE.Vector2(0.021, 0.198),
     ];
     return new THREE.LatheGeometry(pts, 16);
   }, []);
@@ -355,7 +359,7 @@ export function WardrobeAndNightstand({
           <meshStandardMaterial color="#f1f2f5" roughness={0.45} metalness={0.03} />
         </RoundedBox>
 
-        {/* 1 Horizontal handleless drawer front on +Z face */}
+        {/* 1 Horizontal drawer front on +Z face with gris plata bar handle */}
         <group position={[nBounds.center[0], 0.395, nBounds.max[2] - 0.008]}>
           <RoundedBox
             args={[nBounds.size[0] - 0.028, 0.21, 0.02]}
@@ -365,6 +369,11 @@ export function WardrobeAndNightstand({
           >
             <meshStandardMaterial color="#f6f7fa" roughness={0.42} />
           </RoundedBox>
+          {/* Gris plata horizontal handle bar */}
+          <mesh position={[0, 0.05, 0.014]}>
+            <boxGeometry args={[0.18, 0.01, 0.01]} />
+            <meshStandardMaterial color="#b8bec9" roughness={0.32} metalness={0.72} />
+          </mesh>
           {/* Dark recessed finger-pull shadow gap along top of drawer */}
           <mesh position={[0, 0.108, -0.004]}>
             <boxGeometry args={[nBounds.size[0] - 0.024, 0.012, 0.014]} />
@@ -372,8 +381,8 @@ export function WardrobeAndNightstand({
           </mesh>
         </group>
 
-        {/* Dark matte vase with dried twigs (left/back side of nightstand top) */}
-        <group position={[nBounds.center[0] - 0.12, 0.52, nBounds.center[2] - 0.08]}>
+        {/* Ribbed dark matte vase with dried twigs (left/back side of wider 0.64m nightstand top) */}
+        <group position={[nBounds.center[0] - 0.17, 0.52, nBounds.center[2] - 0.08]}>
           <mesh geometry={vaseGeometry} castShadow={castShadow} receiveShadow={receiveShadow}>
             <meshStandardMaterial color="#181a1f" roughness={0.54} metalness={0.1} />
           </mesh>
@@ -385,22 +394,44 @@ export function WardrobeAndNightstand({
           ))}
         </group>
 
-        {/* Stacked books + small sculptural decor on nightstand top */}
-        <group position={[nBounds.center[0] + 0.09, 0.52, nBounds.center[2] + 0.04]} rotation={[0, -0.1, 0]}>
-          <RoundedBox args={[0.19, 0.02, 0.14]} radius={0.003} smoothness={1} position={[0, 0.01, 0]}>
+        {/* Stacked hardcover books in center of nightstand top */}
+        <group position={[nBounds.center[0] + 0.02, 0.52, nBounds.center[2] + 0.04]} rotation={[0, -0.08, 0]}>
+          <RoundedBox args={[0.19, 0.022, 0.14]} radius={0.003} smoothness={1} position={[0, 0.011, 0]}>
             <meshStandardMaterial color="#e8eaef" roughness={0.62} />
           </RoundedBox>
-          <RoundedBox args={[0.16, 0.018, 0.12]} radius={0.003} smoothness={1} position={[-0.01, 0.029, 0.005]} rotation={[0, 0.08, 0]}>
-            <meshStandardMaterial color="#cbd5e1" roughness={0.62} />
+          <RoundedBox args={[0.16, 0.018, 0.12]} radius={0.003} smoothness={1} position={[-0.008, 0.031, 0.005]} rotation={[0, 0.08, 0]}>
+            <meshStandardMaterial color="#5a5e66" roughness={0.62} />
           </RoundedBox>
-          <mesh position={[-0.02, 0.042, -0.01]}>
-            <cylinderGeometry args={[0.028, 0.032, 0.008, 14]} />
-            <meshStandardMaterial color="#1b1d23" roughness={0.58} />
-          </mesh>
-          <mesh position={[-0.02, 0.064, -0.01]}>
-            <sphereGeometry args={[0.02, 12, 12]} />
-            <meshStandardMaterial color="#181a20" roughness={0.45} />
-          </mesh>
+        </group>
+
+        {/* Minimalist digital bedside clock + mini warm accent lamp on right side */}
+        <group position={[nBounds.center[0] + 0.2, 0.52, nBounds.center[2] - 0.02]}>
+          {/* Digital bedside clock */}
+          <group position={[-0.02, 0.024, 0.08]} rotation={[0, -0.22, 0]}>
+            <RoundedBox args={[0.1, 0.044, 0.034]} radius={0.004} smoothness={1}>
+              <meshStandardMaterial color="#16181e" roughness={0.45} />
+            </RoundedBox>
+            <mesh position={[0, 0.002, 0.018]}>
+              <boxGeometry args={[0.072, 0.018, 0.002]} />
+              <meshStandardMaterial color="#7dd3fc" emissive="#38bdf8" emissiveIntensity={1.25} />
+            </mesh>
+          </group>
+
+          {/* Mini warm minimalist bedside lamp */}
+          <group position={[0.03, 0, -0.04]}>
+            <mesh position={[0, 0.01, 0]}>
+              <cylinderGeometry args={[0.038, 0.042, 0.02, 12]} />
+              <meshStandardMaterial color="#181a20" roughness={0.4} metalness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.068, 0]}>
+              <cylinderGeometry args={[0.032, 0.032, 0.095, 14]} />
+              <meshStandardMaterial color="#fde68a" emissive="#f59e0b" emissiveIntensity={1.55} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, 0.12, 0]}>
+              <cylinderGeometry args={[0.036, 0.036, 0.012, 12]} />
+              <meshStandardMaterial color="#b8bec9" roughness={0.35} metalness={0.6} />
+            </mesh>
+          </group>
         </group>
       </group>
     </group>

@@ -64,9 +64,9 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
         intensity={isDaylight ? 0.58 : 0.26}
       />
 
-      {/* Luz principal con sombras cubriendo dormitorio V6 (5.30x5.30), pasillo y baño */}
+      {/* Luz principal con sombras cubriendo dormitorio V7 (5.60x5.30), pasillo y baño */}
       <directionalLight
-        position={[0.45, 2.78, 1.45]}
+        position={[0.05, 2.78, 1.45]}
         color={profile.spotlightColor}
         intensity={spotlights ? (isDaylight ? 1.15 : 0.56) : 0.18}
         castShadow
@@ -91,9 +91,9 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
       {/* Sombras de contacto estáticas (horneadas 1 vez solo en calidad alta) */}
       {!isPerformance && (
         <ContactShadows
-          position={[0, 0.001, 1.65]}
+          position={[0.05, 0.001, 1.65]}
           opacity={0.32}
-          scale={14.2}
+          scale={14.8}
           blur={2.2}
           far={2.2}
           frames={1}
@@ -109,7 +109,7 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
           intensity={1.4}
           color="#67e8f9"
           scale={[2.6, 1.8, 1]}
-          position={[-1.15, 2.8, -1.2]}
+          position={[-1.2, 2.8, -1.2]}
           rotation={[Math.PI / 2, 0, 0]}
         />
         <Lightformer
@@ -117,23 +117,23 @@ function SceneLightingAndEnvironment({ isPerformance }: { isPerformance: boolean
           intensity={1.15}
           color="#ffb347"
           scale={[1.8, 1.2, 1]}
-          position={[-2.6, 1.8, -0.15]}
+          position={[-2.7, 1.8, -0.15]}
           rotation={[0, Math.PI / 2, 0]}
         />
         <Lightformer
           form="rect"
           intensity={1.2}
           color="#a855f7"
-          scale={[2.8, 1.5, 1]}
-          position={[1.3, 1.4, 2.55]}
+          scale={[3.0, 1.5, 1]}
+          position={[0.94, 1.4, 2.55]}
           rotation={[0, Math.PI, 0]}
         />
         <Lightformer
           form="rect"
           intensity={0.75}
           color="#f8fafc"
-          scale={[2.4, 1.8, 1]}
-          position={[0.85, 2.6, 4.4]}
+          scale={[2.6, 1.8, 1]}
+          position={[0.4, 2.6, 4.4]}
           rotation={[Math.PI / 2, 0, 0]}
         />
       </Environment>

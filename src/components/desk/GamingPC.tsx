@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { useRoomStore } from '../../state/roomStore';
+import { ROOM_ZONES } from '../../types/room';
 import { setShiftedHsl, useDeskItemHandlers } from './deskInteraction';
 
 export interface GamingPCProps {
@@ -353,9 +354,9 @@ export function GamingPC({ pcRgb: pcRgbProp }: GamingPCProps) {
     }
   });
 
-  // Fits cleanly inside ROOM_ZONES.gamingPc: X:[-2.55,-2.02], Y:[0.76,1.38], Z:[-1.50,-1.06]
+  // Dynamic bounds from ROOM_ZONES.gamingPc: X:[-2.65,-2.12], Y:[0.76,1.38], Z:[-1.50,-1.06]
   return (
-    <group position={[-2.28, DESK_TOP_Y, -1.28]}>
+    <group position={[ROOM_ZONES.gamingPc.center[0], DESK_TOP_Y, ROOM_ZONES.gamingPc.center[2]]}>
       <group {...pc.bind}>
         {[
           [-0.1, -0.165],

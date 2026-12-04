@@ -163,9 +163,9 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
       new THREE.Vector3(0, 1, 0),
       -AVATAR_ANCHORS.chair.baseRotationY,
     );
-    const deskTopY = ROOM_ZONES.deskFeaturePanel.min[1]; // 0.76
-    const deskFrontEdgeX = ROOM_ZONES.desk.max[0]; // -1.36
-    const deskFocusZ = AVATAR_ANCHORS.chair.eyeTarget[2]; // 1.72
+    const deskTopY = ROOM_ZONES.deskFeaturePanel.min[1];
+    const deskFrontEdgeX = ROOM_ZONES.desk.max[0];
+    const deskFocusZ = AVATAR_ANCHORS.chair.eyeTarget[2];
 
     const toChairLocalClamped = (worldPt: THREE.Vector3, shoulder: THREE.Vector3) => {
       const local = worldPt.clone().sub(chairOrigin).applyQuaternion(invChairQuat);
@@ -298,8 +298,8 @@ function SeatedAvatar({ showHead }: { showHead: boolean }) {
 }
 
 /**
- * Lying pose aligned to AVATAR_ANCHORS.bed on top of the dark duvet and throw blanket,
- * head propped cleanly on the pillows and legs extended along +X with zero clipping.
+ * Lying pose aligned to AVATAR_ANCHORS.bed on top of the duvet and throw blanket,
+ * head propped cleanly on the pillows and legs extended toward the foot of the bed.
  */
 function LyingAvatar({ showHead }: { showHead: boolean }) {
   const chestBreathRef = useRef<THREE.Group>(null);
@@ -382,7 +382,7 @@ function LyingAvatar({ showHead }: { showHead: boolean }) {
         <group ref={chestBreathRef}>
           <AvatarHoodieTorso showHead={showHead} />
 
-          {/* Head resting on white pillows (world X ≈ -1.60, Y ≈ 0.615) */}
+          {/* Head resting on pillows */}
           <group ref={headRef} position={[0, 0.565, 0.045]}>
             <AvatarHead visible={showHead} />
           </group>

@@ -4,18 +4,18 @@ import { useLivingInteraction } from './useLivingInteraction';
 export interface RetroConsolesProps {
   consoleTopY: number;
   consoleCenterZ: number;
-  maxX: number;
+  minX: number;
   receiveShadow?: boolean;
 }
 
 /**
  * Historical PlayStation (PS1, PS2, PS3, PS4) & docked Nintendo Switch lineup
- * arranged side-by-side along the 1.76m media console (`clickable` as `'retro-consoles'`).
+ * generously spaced across the wide 2.16m media console (`clickable` as `'retro-consoles'`).
  */
 export function RetroConsoles({
   consoleTopY,
   consoleCenterZ,
-  maxX,
+  minX,
   receiveShadow = true,
 }: RetroConsolesProps) {
   const { isHovered, isSelected, handlers } = useLivingInteraction({ itemId: 'retro-consoles' });
@@ -24,12 +24,12 @@ export function RetroConsoles({
   const hoverInt = isSelected ? 0.2 : isHovered ? 0.12 : 0;
   const z = consoleCenterZ + 0.01;
 
-  // Positioned left-to-right alongside PS5 (0.56), DualSense (0.75), and lamps (1.98, 2.10)
-  const ps4X = maxX - 1.22; // 0.96
-  const ps3X = maxX - 0.96; // 1.22
-  const ps2X = maxX - 0.78; // 1.40
-  const ps1X = maxX - 0.60; // 1.58
-  const switchX = maxX - 0.37; // 1.81
+  // Generously spaced across the 2.16m console alongside PS5 (minX+0.16), DualSense (+0.39), and lamps (maxX-0.25, -0.11)
+  const ps4X = minX + 0.67;
+  const ps3X = minX + 0.96;
+  const ps2X = minX + 1.20;
+  const ps1X = minX + 1.42;
+  const switchX = minX + 1.69;
 
   return (
     <group name="retro-consoles" {...handlers}>

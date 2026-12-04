@@ -66,17 +66,17 @@ export function MediaConsoleAndTV({
   const tvBounds = ROOM_ZONES.tvScreen;
   const conBounds = ROOM_ZONES.tvConsole;
 
-  // True 80" TV (1.74m x 1.00m) on Front-Right Wall (Z=+2.65), facing -Z
-  const tvCenterX = tvBounds.center[0]; // 1.30
-  const tvCenterY = tvBounds.center[1]; // 1.43
+  // Massive 98" OLED TV (2.10m x 1.18m) on Front-Right Wall (Z=+2.65), facing -Z
+  const tvCenterX = tvBounds.center[0]; // 0.94
+  const tvCenterY = tvBounds.center[1]; // 1.48
   const tvCenterZ = tvBounds.center[2]; // 2.575
-  const tvWidth = tvBounds.size[0] - 0.02; // 1.74
-  const tvHeight = tvBounds.size[1] - 0.02; // 1.00
+  const tvWidth = tvBounds.size[0] - 0.02; // 2.10
+  const tvHeight = tvBounds.size[1] - 0.02; // 1.18
 
-  // Wide 1.76m Console (X:[0.42, 2.18], Z:[2.16, 2.63]), front face at -Z (2.16)
-  const conCenterX = conBounds.center[0]; // 1.30
+  // Wide 2.16m Console (X:[-0.14, 2.02], Z:[2.16, 2.63]), front face at -Z (2.16)
+  const conCenterX = conBounds.center[0]; // 0.94
   const conCenterZ = conBounds.center[2]; // 2.395
-  const conLengthX = conBounds.size[0] - 0.02; // 1.74
+  const conLengthX = conBounds.size[0] - 0.02; // 2.14
   const conDepthZ = conBounds.size[2] - 0.02; // 0.45
   const conTopY = 0.48;
   const conFrontZ = conBounds.min[2]; // 2.16
@@ -221,9 +221,9 @@ export function MediaConsoleAndTV({
         ))}
       </group>
 
-      {/* ==================== TWIN AMBER PILLAR LAMPS (Right-most on +X beside shelf) ==================== */}
+      {/* ==================== TWIN AMBER PILLAR LAMPS (Right-most on +X toward vitrina) ==================== */}
       <group name="console-amber-lamps" {...lampsHit.handlers}>
-        {[conBounds.max[0] - 0.09, conBounds.max[0] - 0.21].map((lampX, idx) => (
+        {[conBounds.max[0] - 0.11, conBounds.max[0] - 0.25].map((lampX, idx) => (
           <group key={idx} position={[lampX, conTopY, conCenterZ - 0.01]}>
             <mesh position={[0, 0.015, 0]}>
               <cylinderGeometry args={[0.042, 0.044, 0.03, 6]} />
@@ -247,7 +247,7 @@ export function MediaConsoleAndTV({
 
         {lamps && (
           <pointLight
-            position={[conBounds.max[0] - 0.15, conTopY + 0.26, conCenterZ - 0.14]}
+            position={[conBounds.max[0] - 0.18, conTopY + 0.26, conCenterZ - 0.14]}
             color="#ffaa38"
             intensity={1.45}
             distance={2.3}
@@ -256,11 +256,11 @@ export function MediaConsoleAndTV({
         )}
       </group>
 
-      {/* ==================== PS5 & DUALSENSE (Left side at X=0.56 & 0.75) ==================== */}
+      {/* ==================== PS5 & DUALSENSE (Left side generously spaced) ==================== */}
       <group name="ps5-and-dualsense" {...ps5Hit.handlers}>
         {/* DualSense controller */}
         <group
-          position={[conBounds.min[0] + 0.33, conTopY + 0.016, conCenterZ - 0.06]}
+          position={[conBounds.min[0] + 0.39, conTopY + 0.016, conCenterZ - 0.06]}
           rotation={[0, Math.PI + 0.2, 0]}
         >
           <RoundedBox args={[0.108, 0.024, 0.068]} radius={0.008} smoothness={1}>
@@ -307,7 +307,7 @@ export function MediaConsoleAndTV({
 
         {/* Vertical PlayStation 5 (PS5) */}
         <group
-          position={[conBounds.min[0] + 0.14, conTopY, conCenterZ]}
+          position={[conBounds.min[0] + 0.16, conTopY, conCenterZ]}
           rotation={[0, -Math.PI / 2 - 0.16, 0]}
         >
           <mesh position={[0, 0.008, 0]} receiveShadow={receiveShadow}>
@@ -358,7 +358,7 @@ export function MediaConsoleAndTV({
       <RetroConsoles
         consoleTopY={conTopY}
         consoleCenterZ={conCenterZ}
-        maxX={conBounds.max[0]}
+        minX={conBounds.min[0]}
         receiveShadow={receiveShadow}
       />
 
